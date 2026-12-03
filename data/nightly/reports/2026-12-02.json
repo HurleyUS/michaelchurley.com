@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-02",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 2, 2026 · 5:00 AM EST → Dec 3, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-02T10:00:00Z → 2026-12-03T10:00:00Z",
+    "tldr": "A heavy shipping day on the public repos: the Omadesign hardening and test-green consolidation landed on master, the Omadesign site moved to a Cloudflare Workers target with a homepage cut from 788 KB to 64 KB, and the Yab browser merged two Qi pull requests (Chrome extensions and profiles, then ACP agent mode)"
+  },
+  "shipped": [
+    {
+      "title": "Omadesign · site on Cloudflare Workers, homepage 788 KB → 64 KB",
+      "kind": "shipped",
+      "summary": "Merged the site move to a Cloudflare Workers target, took Clerk off the public pages, and shrank the homepage payload from 788 KB to 64 KB, followed by a guard so the GitHub token lookup never evaluates in browser modules.",
+      "when": "Dec 2 · 11:07 AM EST",
+      "links": [
+        {
+          "label": "Public source",
+          "href": "https://github.com/HurleyUS/omadesign/pull/493"
+        }
+      ]
+    },
+    {
+      "title": "Omadesign · hardening stack and green library tests consolidated into master",
+      "kind": "shipped",
+      "summary": "Consolidated the #486 hardening stack into master: unsafe-cleanup fixes, sub-pixel resize for thin outlined strokes, correct Transform width/height on objects rotated ±90°, a Cargo workspace with Little CMS and LibRaw bridges in their own crates, and the pinned library-test failures (#452–#484) brought back to green. Test expectations were then reconciled on the consolidated master.",
+      "when": "Dec 2 · 11:07 AM–2:04 PM EST",
+      "links": [
+        {
+          "label": "Hardening, resize, rotation fixes",
+          "href": "https://github.com/HurleyUS/omadesign/pull/489"
+        },
+        {
+          "label": "Cargo workspace crates",
+          "href": "https://github.com/HurleyUS/omadesign/pull/490"
+        },
+        {
+          "label": "Library tests green",
+          "href": "https://github.com/HurleyUS/omadesign/pull/485"
+        }
+      ]
+    },
+    {
+      "title": "Yab · Chrome extensions and profiles in Qi",
+      "kind": "shipped",
+      "summary": "Merged real Chrome extension support and Chrome profiles in the Qi browser.",
+      "when": "Dec 2 · 10:15 AM EST",
+      "links": [
+        {
+          "label": "Public source",
+          "href": "https://github.com/michaelmonetized/yab/pull/4"
+        }
+      ]
+    },
+    {
+      "title": "Yab · Qi 2.1.0 official ACP agent mode",
+      "kind": "shipped",
+      "summary": "Merged Qi 2.1.0 with official ACP agent mode, including installed harness, model, and effort selectors.",
+      "when": "Dec 2 · 1:05 PM EST",
+      "links": [
+        {
+          "label": "Public source",
+          "href": "https://github.com/michaelmonetized/yab/pull/5"
+        }
+      ]
+    }
+  ],
+  "landed": []
+}

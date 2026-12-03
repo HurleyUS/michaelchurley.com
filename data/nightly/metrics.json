@@ -755,5 +755,17 @@
     "productivity": 0,
     "audience": {},
     "source": "public-project-cards"
+  },
+  {
+    "date": "2026-12-02",
+    "productivity": 4,
+    "audience": {},
+    "source": "public-project-cards",
+    "links": [
+      {
+        "label": "Public source",
+        "href": "https://github.com/HurleyUS/omadesign/pull/493"
+      }
+    ]
   }
 ]
