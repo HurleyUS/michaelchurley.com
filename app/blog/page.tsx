@@ -7,7 +7,7 @@ import { TagFilter } from "@/components/blog/tag-filter";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Blog — Michael C. Hurley",
+  title: "Blog",
   description: "Thoughts, tutorials, and insights from Michael C. Hurley.",
   alternates: { canonical: "/blog" },
 };
@@ -114,17 +114,17 @@ export default async function BlogPage({
               <Link
                 key={post._id}
                 href={`/blog/${post.slug}`}
-                className="group rounded-lg border bg-card overflow-hidden hover:shadow-lg transition-shadow"
+                className="group rounded-lg border bg-card text-card-foreground hover:text-card-foreground overflow-hidden hover:shadow-lg transition-shadow"
               >
                 {post.coverImage && (
                   <div className="aspect-video relative overflow-hidden">
                     <img
                       src={post.coverImage}
-                      alt={post.title}
+                      alt=""
                       width={1200}
                       height={630}
-                      fetchPriority={index === 0 ? "high" : undefined}
                       loading={index < 3 ? "eager" : "lazy"}
+                      fetchPriority={index === 0 ? "high" : undefined}
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
@@ -140,19 +140,22 @@ export default async function BlogPage({
                       </>
                     )}
                   </div>
-                  <h2 className="text-lg font-bold group-hover:text-primary transition-colors">
+                  <h2 className="text-lg font-bold text-card-foreground group-hover:underline dark:group-hover:text-cyan transition-colors">
                     {post.title}
                   </h2>
                   <p className="text-sm text-muted-foreground line-clamp-2">{post.excerpt}</p>
                   <div className="flex flex-wrap gap-1">
                     {post.tags.slice(0, 3).map((tag) => (
-                      <span key={tag} className="text-xs px-2 py-0.5 bg-muted rounded">
+                      <span
+                        key={tag}
+                        className="text-xs px-2 py-0.5 bg-Surface0 text-foreground rounded"
+                      >
                         {tag}
                       </span>
                     ))}
                   </div>
                   {post.featured && (
-                    <span className="inline-block text-xs px-2 py-0.5 bg-primary/10 text-primary rounded">
+                    <span className="inline-block text-xs px-2 py-0.5 bg-primary text-primary-foreground rounded">
                       Featured
                     </span>
                   )}

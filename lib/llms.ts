@@ -1,8 +1,9 @@
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
-import { getStaticPostBySlug, getStaticPosts } from "@/lib/static-posts";
+import { getGuidePosts } from "@/lib/guide-posts";
 import { contactMarkdown, RESUME, resumeSectionsMarkdown } from "@/lib/resume";
 import { PROFILE, SITE_URL } from "@/lib/site-profile";
+import { getStaticPostBySlug, getStaticPosts } from "@/lib/static-posts";
 
 export type SitePost = {
   title: string;
@@ -15,11 +16,11 @@ export type SitePost = {
   published: boolean;
 };
 
-/** Published posts from Convex plus static posts, newest first, de-duplicated by slug. */
+/** Published posts (static first, then Convex), newest first, de-duplicated by slug. */
 export async function getLlmsPosts(): Promise<SitePost[]> {
   const remote = await fetchQuery(api.blog.list, { onlyPublished: true }).catch(() => []);
   const bySlug = new Map<string, SitePost>();
-  for (const post of [...remote, ...getStaticPosts()]) {
+  for (const post of [...getStaticPosts(), ...remote]) {
     if (!post.published || bySlug.has(post.slug)) continue;
     bySlug.set(post.slug, post);
   }
@@ -67,6 +68,15 @@ export function llmsTxt() {
   const endpoints = MACHINE_ENDPOINTS.map(
     ([path, desc]) => `- [${path}](${SITE_URL}${path}): ${desc}`,
   ).join("\n");
+  const guides = getGuidePosts()
+    .filter((post) => post.published)
+    .sort((a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0))
+    .slice(0, 10)
+    .map((post) => `- [${post.title}](${SITE_URL}/blog/${post.slug}): ${post.excerpt}`)
+    .join("\n");
+  const guideSection = guides
+    ? `\n## Engineering Guides\n\n- [All engineering guides](${SITE_URL}/blog?tag=guide): Deep-dive architecture guides built from real production repositories\n${guides}\n`
+    : "";
   return `# ${PROFILE.name}
 
 > ${RESUME.headline}. ${RESUME.summary}
@@ -82,7 +92,7 @@ ${resumeSectionsMarkdown()}
 - [Blog](${SITE_URL}/blog): Build logs and notes on web development, SEO, and AI agents
 - [How this site is built for AI search and agents](${SITE_URL}/aeo): Every machine-readable surface, with live links and why each exists
 - [Technical SEO Field Guide](${PROFILE.fieldGuideUrl}): Technical SEO in the Age of Agentic AI (68 pages, workbook, toolkit)
-
+${guideSection}
 ## Machine-readable
 
 ${endpoints}

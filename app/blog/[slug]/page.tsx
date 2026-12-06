@@ -1,26 +1,42 @@
 import { fetchQuery } from "convex/nextjs";
-import { api } from "@/convex/_generated/api";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ContainerBoxedCenter } from "@/components/layout/containers";
 import CommentSection from "@/components/comments/comment-section";
-import { getStaticPostBySlug } from "@/lib/static-posts";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
+import { ContainerBoxedCenter } from "@/components/layout/containers";
 import { JsonLd } from "@/components/seo/json-ld";
+import { api } from "@/convex/_generated/api";
+import { getGuidePosts } from "@/lib/guide-posts";
+import { createHeadingIdFactory } from "@/lib/heading-id";
+import { PROFILE } from "@/lib/site-profile";
+import { getStaticPostBySlug } from "@/lib/static-posts";
 import { blogPostingSchema, breadcrumbSchema } from "@/lib/structured-data";
 
+export const dynamic = "force-static";
 export const revalidate = 3600;
 
+export function generateStaticParams() {
+  return getGuidePosts()
+    .filter((post) => post.published)
+    .map((post) => ({ slug: post.slug }));
+}
+
+const getBlogPost = cache(async (slug: string) => {
+  const staticPost = getStaticPostBySlug(slug);
+  if (staticPost) return staticPost;
+  if (!process.env.NEXT_PUBLIC_CONVEX_URL) return null;
+  return fetchQuery(api.blog.getBySlug, { slug });
+});
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post =
-    getStaticPostBySlug(slug) ?? (await fetchQuery(api.blog.getBySlug, { slug }).catch(() => null));
+  const post = await getBlogPost(slug);
 
   if (!post || !post.published) {
     return { title: "Post Not Found" };
@@ -37,26 +53,20 @@ export async function generateMetadata({
       title: post.title,
       description,
       url: `/blog/${post.slug}`,
-      siteName: "Michael C. Hurley",
+      siteName: PROFILE.name,
       locale: "en_US",
       type: "article",
       publishedTime: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined,
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: post.title,
-        },
-      ],
+      tags: post.tags,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: post.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description,
-      images: [ogImage],
       site: "@michaelh_rley",
       creator: "@michaelh_rley",
+      images: [ogImage],
     },
   };
 }
@@ -72,12 +82,13 @@ function formatDate(timestamp: number | undefined) {
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post =
-    getStaticPostBySlug(slug) ?? (await fetchQuery(api.blog.getBySlug, { slug }).catch(() => null));
+  const post = await getBlogPost(slug);
 
   if (!post || !post.published) {
     notFound();
   }
+
+  const nextHeadingId = createHeadingIdFactory();
 
   return (
     <section className="flex flex-col py-4xl bg-gradient-to-b from-Base to-Crust">
@@ -146,7 +157,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <Link
                 key={tag}
                 href={`/blog?tag=${encodeURIComponent(tag)}`}
-                className="px-3 py-1 bg-muted rounded-full text-sm hover:bg-muted/80 transition-colors"
+                className="px-3 py-1 bg-Surface0 text-foreground rounded-full text-sm hover:bg-Surface0/80 hover:text-foreground transition-colors"
               >
                 {tag}
               </Link>
@@ -177,9 +188,31 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   />
                 );
               },
+              h2: ({ node: _node, children, ...props }) => (
+                <h2 id={nextHeadingId(children)} className="scroll-mt-36" {...props}>
+                  {children}
+                </h2>
+              ),
+              h3: ({ node: _node, children, ...props }) => (
+                <h3 id={nextHeadingId(children)} className="scroll-mt-36" {...props}>
+                  {children}
+                </h3>
+              ),
+              pre: ({ node: _node, className, ...props }) => (
+                <pre
+                  tabIndex={0}
+                  className={`${className ?? ""} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground`.trim()}
+                  {...props}
+                />
+              ),
               table: ({ node: _node, ...props }) => (
-                <div className="my-6 max-w-full overflow-x-auto">
-                  <table {...props} className="my-0 min-w-lg" />
+                <div
+                  role="group"
+                  aria-label="Scrollable table"
+                  tabIndex={0}
+                  className="my-6 max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                >
+                  <table {...props} className="my-0 min-w-144 [overflow-wrap:normal]" />
                 </div>
               ),
             }}

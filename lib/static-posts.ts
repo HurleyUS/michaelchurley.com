@@ -1,6 +1,7 @@
-import { getOmaFeaturePosts } from "./oma-feature-posts";
-import { codexBudgetPost } from "./codex-budget-post";
 import { bestwncGuidePost } from "./bestwnc-guide-post";
+import { codexBudgetPost } from "./codex-budget-post";
+import { getGuidePosts } from "./guide-posts";
+import { getOmaFeaturePosts } from "./oma-feature-posts";
 
 export type StaticPost = {
   _id: string;
@@ -9492,9 +9493,14 @@ export const staticPosts: StaticPost[] = [
 ];
 
 function publishedStaticPosts() {
-  const seen = new Set(staticPosts.map((post) => post.slug));
-  const series = getOmaFeaturePosts().filter((post) => !seen.has(post.slug));
-  return [...staticPosts, ...series].filter((post) => post.published);
+  const seen = new Set<string>();
+  const posts: StaticPost[] = [];
+  for (const post of [...staticPosts, ...getGuidePosts(), ...getOmaFeaturePosts()]) {
+    if (!post.published || seen.has(post.slug)) continue;
+    seen.add(post.slug);
+    posts.push(post);
+  }
+  return posts;
 }
 
 export function getStaticPosts(tag?: string) {
@@ -9503,10 +9509,19 @@ export function getStaticPosts(tag?: string) {
   return posts.filter((post) => post.tags.includes(tag));
 }
 
+function findPublishedBySlug(posts: readonly StaticPost[], slug: string): StaticPost | null {
+  for (const post of posts) {
+    if (post.published && post.slug === slug) return post;
+  }
+  return null;
+}
+
 export function getStaticPostBySlug(slug: string) {
-  const inline = staticPosts.find((post) => post.slug === slug);
-  if (inline) return inline.published ? inline : null;
-  return getOmaFeaturePosts().find((post) => post.published && post.slug === slug) ?? null;
+  return (
+    findPublishedBySlug(staticPosts, slug) ??
+    findPublishedBySlug(getGuidePosts(), slug) ??
+    findPublishedBySlug(getOmaFeaturePosts(), slug)
+  );
 }
 
 export function getStaticTags() {
