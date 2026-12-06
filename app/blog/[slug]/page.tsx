@@ -11,6 +11,8 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { blogPostingSchema, breadcrumbSchema } from "@/lib/structured-data";
 
+export const revalidate = 3600;
+
 export async function generateMetadata({
   params,
 }: {
@@ -24,16 +26,37 @@ export async function generateMetadata({
     return { title: "Post Not Found" };
   }
 
+  const description = post.excerpt || post.title;
+  const ogImage = post.coverImage || "/og-image.png";
+
   return {
-    title: `${post.title} — Michael C. Hurley`,
-    description: post.excerpt || post.title,
+    title: post.title,
+    description,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       title: post.title,
-      description: post.excerpt || post.title,
+      description,
+      url: `/blog/${post.slug}`,
+      siteName: "Michael C. Hurley",
+      locale: "en_US",
       type: "article",
       publishedTime: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined,
-      ...(post.coverImage ? { images: [post.coverImage] } : {}),
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: post.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description,
+      images: [ogImage],
+      site: "@michaelh_rley",
+      creator: "@michaelh_rley",
     },
   };
 }
@@ -91,7 +114,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         ) : (
           post.coverImage && (
             <div className="aspect-video relative rounded-lg overflow-hidden">
-              <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover" />
+              <img
+                src={post.coverImage}
+                alt={post.title}
+                width={1200}
+                height={630}
+                fetchPriority="high"
+                className="w-full h-full object-cover"
+              />
             </div>
           )
         )}
@@ -129,6 +159,24 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
+              img: ({ node: _node, src, alt, width, height, ...props }) => {
+                const dims =
+                  "imageDimensions" in post && typeof src === "string"
+                    ? post.imageDimensions?.[src]
+                    : undefined;
+                return (
+                  <img
+                    {...props}
+                    src={src}
+                    alt={alt ?? ""}
+                    width={dims?.width ?? width}
+                    height={dims?.height ?? height}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-auto rounded-lg"
+                  />
+                );
+              },
               table: ({ node: _node, ...props }) => (
                 <div className="my-6 max-w-full overflow-x-auto">
                   <table {...props} className="my-0 min-w-lg" />

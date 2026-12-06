@@ -1,5 +1,6 @@
 import { getOmaFeaturePosts } from "./oma-feature-posts";
 import { codexBudgetPost } from "./codex-budget-post";
+import { bestwncGuidePost } from "./bestwnc-guide-post";
 
 export type StaticPost = {
   _id: string;
@@ -8,6 +9,7 @@ export type StaticPost = {
   excerpt: string;
   content: string;
   coverImage?: string;
+  imageDimensions?: Record<string, { width: number; height: number }>;
   video?: string;
   tags: string[];
   featured: boolean;
@@ -9486,6 +9488,7 @@ export const staticPosts: StaticPost[] = [
     publishedAt: Date.parse("2026-09-03T00:00:00Z"),
     readingTime: 3,
   },
+  bestwncGuidePost,
 ];
 
 function publishedStaticPosts() {
@@ -9501,7 +9504,9 @@ export function getStaticPosts(tag?: string) {
 }
 
 export function getStaticPostBySlug(slug: string) {
-  return publishedStaticPosts().find((post) => post.slug === slug) ?? null;
+  const inline = staticPosts.find((post) => post.slug === slug);
+  if (inline) return inline.published ? inline : null;
+  return getOmaFeaturePosts().find((post) => post.published && post.slug === slug) ?? null;
 }
 
 export function getStaticTags() {

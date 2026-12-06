@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="trust-bridge-title trust-bridge-desc">
+  <title id="trust-bridge-title">BestWNC Server-Authoritative Stripe Billing and Convex Capability Bridge</title>
+  <desc id="trust-bridge-desc">Architecture diagram showing Next.js 16 proxy allowlist separating Clerk-protected checkout routes from signed Stripe webhooks, a fail-closed HTTP 503 branch for unimplemented boosts before session creation, server-side signature and paid-status validation, an authenticated server bridge to Convex HTTP actions, and an internalMutation verifying business ownership before patching entitlements.</desc>
+  <rect x="2" y="2" width="956" height="416" rx="16" fill="#1e1e2e" stroke="#6c7086" stroke-width="2" />
+
+  <text x="40" y="44" fill="#cdd6f4" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700">Server-Authoritative Stripe Billing &amp; Convex Capability Bridge</text>
+  <text x="40" y="66" fill="#bac2de" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13">Browser sessions stop at Next.js proxy allowlists; billing writes cross a signed, server-only capability boundary.</text>
+
+  <!-- Dashed Fail-Closed Branch from Stage 2 above Stage 3 into Fail-Closed Guard -->
+  <path d="M 380 116 L 380 90 L 827 90 L 827 106" fill="none" stroke="#f38ba8" stroke-width="2" stroke-dasharray="6 4" />
+  <polygon points="822,106 827,116 832,106" fill="#f38ba8" />
+  <text x="604" y="84" text-anchor="middle" fill="#f38ba8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600">Unimplemented boost -&gt; short-circuit before Stripe</text>
+
+  <!-- Row 1: Browser Checkout Path -->
+  <rect x="40" y="116" width="194" height="86" rx="10" fill="#313244" stroke="#89b4fa" stroke-width="2" />
+  <text x="54" y="140" fill="#89b4fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">1. OWNER BROWSER</text>
+  <text x="54" y="162" fill="#cdd6f4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Selects plan / add-on</text>
+  <text x="54" y="182" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">/api/stripe/checkout</text>
+
+  <line x1="234" y1="159" x2="262" y2="159" stroke="#89b4fa" stroke-width="2" />
+  <polygon points="262,154 272,159 262,164" fill="#89b4fa" />
+
+  <rect x="272" y="116" width="216" height="86" rx="10" fill="#313244" stroke="#89b4fa" stroke-width="2" />
+  <text x="286" y="140" fill="#89b4fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">2. NEXT.JS PROXY + ROUTE</text>
+  <text x="286" y="162" fill="#cdd6f4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Clerk auth + owner check</text>
+  <text x="286" y="182" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">lib/billing.ts price_data</text>
+
+  <line x1="488" y1="159" x2="516" y2="159" stroke="#89b4fa" stroke-width="2" />
+  <polygon points="516,154 526,159 516,164" fill="#89b4fa" />
+
+  <rect x="526" y="116" width="186" height="86" rx="10" fill="#313244" stroke="#f9e2af" stroke-width="2" />
+  <text x="540" y="140" fill="#f9e2af" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">3. STRIPE CHECKOUT</text>
+  <text x="540" y="162" fill="#cdd6f4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Hosted payment session</text>
+  <text x="540" y="182" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">metadata: businessId</text>
+
+  <rect x="734" y="116" width="186" height="86" rx="10" fill="#313244" stroke="#f38ba8" stroke-width="2" />
+  <text x="748" y="140" fill="#f38ba8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">FAIL-CLOSED GUARD</text>
+  <text x="748" y="162" fill="#cdd6f4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Unimplemented boosts</text>
+  <text x="748" y="182" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">HTTP 503 before session</text>
+
+  <!-- Connector down from Stripe to Webhook -->
+  <line x1="619" y1="202" x2="619" y2="236" stroke="#f9e2af" stroke-width="2" />
+  <line x1="619" y1="236" x2="145" y2="236" stroke="#f9e2af" stroke-width="2" />
+  <line x1="145" y1="236" x2="145" y2="256" stroke="#f9e2af" stroke-width="2" />
+  <polygon points="140,256 145,266 150,256" fill="#f9e2af" />
+  <text x="382" y="226" text-anchor="middle" fill="#f9e2af" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600">Signed Stripe webhook bypasses Clerk proxy.ts allowlist</text>
+
+  <!-- Row 2: Webhook Fulfillment Bridge -->
+  <rect x="40" y="266" width="212" height="110" rx="10" fill="#313244" stroke="#a6e3a1" stroke-width="2" />
+  <text x="54" y="292" fill="#a6e3a1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">4. WEBHOOK VERIFIER</text>
+  <text x="54" y="314" fill="#cdd6f4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Signature + paid check</text>
+  <text x="54" y="334" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">/api/stripe/webhook</text>
+  <text x="54" y="354" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">payment_status === paid</text>
+
+  <line x1="252" y1="321" x2="290" y2="321" stroke="#a6e3a1" stroke-width="2" />
+  <polygon points="290,316 300,321 290,326" fill="#a6e3a1" />
+
+  <rect x="300" y="266" width="268" height="110" rx="10" fill="#313244" stroke="#a6e3a1" stroke-width="2" />
+  <text x="314" y="292" fill="#a6e3a1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">5. SERVER CAPABILITY BRIDGE</text>
+  <text x="314" y="314" fill="#cdd6f4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Authenticated HTTP action</text>
+  <text x="314" y="334" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">lib/server/billing-sync.ts</text>
+  <text x="314" y="354" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">convex/http.ts (server secret)</text>
+
+  <line x1="568" y1="321" x2="606" y2="321" stroke="#a6e3a1" stroke-width="2" />
+  <polygon points="606,316 616,321 606,326" fill="#a6e3a1" />
+
+  <rect x="616" y="266" width="304" height="110" rx="10" fill="#313244" stroke="#a6e3a1" stroke-width="2" />
+  <text x="630" y="292" fill="#a6e3a1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">6. CONVEX INTERNAL MUTATION</text>
+  <text x="630" y="314" fill="#cdd6f4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Owner check &amp; entitlement patch</text>
+  <text x="630" y="334" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">syncSubscription: isClaimed &amp; ownerId</text>
+  <text x="630" y="354" fill="#bac2de" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Manual add-ons stay pending fulfillment</text>
+</svg>

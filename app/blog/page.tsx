@@ -49,9 +49,7 @@ export default async function BlogPage({
         tag: selectedTag || undefined,
       }),
       fetchQuery(api.blog.getAllTags),
-      selectedTag
-        ? fetchQuery(api.blog.list, { onlyPublished: true })
-        : Promise.resolve(null),
+      selectedTag ? fetchQuery(api.blog.list, { onlyPublished: true }) : Promise.resolve(null),
     ]);
     remotePosts = (posts ?? []).map((p) => ({
       _id: String(p._id),
@@ -100,9 +98,7 @@ export default async function BlogPage({
           <p className="text-lg text-muted-foreground">Thoughts, tutorials, and insights</p>
         </div>
 
-        {tagsWithCounts.length > 0 && (
-          <TagFilter tags={tagsWithCounts} selectedTag={selectedTag} />
-        )}
+        {tagsWithCounts.length > 0 && <TagFilter tags={tagsWithCounts} selectedTag={selectedTag} />}
 
         {blogPosts.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">
@@ -114,7 +110,7 @@ export default async function BlogPage({
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {blogPosts.map((post) => (
+            {blogPosts.map((post, index) => (
               <Link
                 key={post._id}
                 href={`/blog/${post.slug}`}
@@ -125,6 +121,11 @@ export default async function BlogPage({
                     <img
                       src={post.coverImage}
                       alt={post.title}
+                      width={1200}
+                      height={630}
+                      fetchPriority={index === 0 ? "high" : undefined}
+                      loading={index < 3 ? "eager" : "lazy"}
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
