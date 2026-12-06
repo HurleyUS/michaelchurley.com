@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-28",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Nov 28, 2026 · 5:00 AM EST → Nov 29, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-11-28T10:00:00Z → 2026-11-29T10:00:00Z",
+    "tldr": "Qi kept moving on its still-open Chromium (CEF) pull request: a sidebar click no longer crashes while the splash is drawing, private windows keep cookies in memory, the chrome stays dark, and a busy profile's session files are left alone while Chrome holds the lock"
+  },
+  "shipped": [],
+  "landed": [
+    {
+      "title": "Open PR · Qi browser: sidebar click crash and busy-profile session files",
+      "kind": "outside",
+      "summary": "Two more commits on the Qi (CEF) pull request. A sidebar click no longer rebuilds the row before Chrome finishes the splash, which had freed the button and crashed. Private windows keep cookies in memory, and the sidebar, palette, and new tab use the dark chrome. If Chrome takes the profile before the wrapper puts the session back, the wrapper now leaves the manifest in place instead of deleting Chrome's files. Still open at the end of the window.",
+      "bullets": [
+        "2 commits in the window, about +346 / −52 lines",
+        "Pull request still open at the end of the window"
+      ],
+      "when": "Nov 28 · 6:57 AM EST",
+      "links": [
+        {
+          "label": "Qi pull request 4",
+          "href": "https://github.com/michaelmonetized/yab/pull/4"
+        },
+        {
+          "label": "Sidebar click and window chrome commit",
+          "href": "https://github.com/michaelmonetized/yab/commit/a279110"
+        },
+        {
+          "label": "Busy profile session files commit",
+          "href": "https://github.com/michaelmonetized/yab/commit/3effa24"
+        }
+      ]
+    }
+  ]
+}

@@ -757,6 +757,30 @@
     "source": "public-project-cards"
   },
   {
+    "date": "2026-11-28",
+    "productivity": 0,
+    "audience": {},
+    "source": "public-project-cards"
+  },
+  {
+    "date": "2026-11-29",
+    "productivity": 0,
+    "audience": {},
+    "source": "public-project-cards"
+  },
+  {
+    "date": "2026-11-30",
+    "productivity": 0,
+    "audience": {},
+    "source": "public-project-cards"
+  },
+  {
+    "date": "2026-12-01",
+    "productivity": 0,
+    "audience": {},
+    "source": "public-project-cards"
+  },
+  {
     "date": "2026-12-02",
     "productivity": 4,
     "audience": {},
@@ -767,6 +791,12 @@
         "href": "https://github.com/HurleyUS/omadesign/pull/493"
       }
     ]
+  },
+  {
+    "date": "2026-12-03",
+    "productivity": 0,
+    "audience": {},
+    "source": "public-project-cards"
   },
   {
     "date": "2026-12-04",
