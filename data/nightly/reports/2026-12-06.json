@@ -80,7 +80,7 @@
   "landed": [
     {
       "title": "michaelchurley.com · new engineering guides",
-      "kind": "landed",
+      "kind": "shipped",
       "summary": "Published the BestWNC engineering guide, a Field Guide audit and a getat.me production engineering guide with a reusable guide loader, then cleaned up a legacy post, scrubbed broken assets and moved tests to bun test.",
       "when": "Dec 6 · 4:31 PM – Dec 7 · 3:10 AM EST",
       "links": [
@@ -90,7 +90,5 @@
         }
       ]
     }
-  ],
-  "inbox": [],
-  "loops": []
+  ]
 }
