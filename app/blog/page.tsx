@@ -1,10 +1,10 @@
 import { fetchQuery } from "convex/nextjs";
-import { api } from "@/convex/_generated/api";
-import Link from "next/link";
-import { ContainerBoxedCenter } from "@/components/layout/containers";
-import { getStaticPosts, getStaticTags } from "@/lib/static-posts";
-import { TagFilter } from "@/components/blog/tag-filter";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { TagFilter } from "@/components/blog/tag-filter";
+import { ContainerBoxedCenter } from "@/components/layout/containers";
+import { api } from "@/convex/_generated/api";
+import { getStaticPosts, getStaticTags, versionedCoverUrl } from "@/lib/static-posts";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -21,37 +21,35 @@ function formatDate(timestamp: number | undefined) {
   });
 }
 
-export default async function BlogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tag?: string }>;
-}) {
-  const { tag: selectedTag } = await searchParams;
+type BlogListItem = {
+  _id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  coverImage?: string;
+  coverVersion?: string;
+  tags: string[];
+  featured: boolean;
+  publishedAt?: number;
+  readingTime?: number;
+};
 
-  const staticPosts = getStaticPosts(selectedTag);
-  let remotePosts: {
-    _id: string;
-    slug: string;
-    title: string;
-    excerpt: string;
-    coverImage?: string;
-    tags: string[];
-    featured: boolean;
-    publishedAt?: number;
-    readingTime?: number;
-  }[] = [];
-  let remoteTags: string[] = [];
-  let remoteAllForCounts: { tags: string[] }[] = [];
+async function loadRemoteBlogData(selectedTag?: string): Promise<{
+  remotePosts: BlogListItem[];
+  remoteAllForCounts: { slug: string; tags: string[] }[];
+}> {
+  if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
+    return { remotePosts: [], remoteAllForCounts: [] };
+  }
   try {
-    const [posts, t, allRemote] = await Promise.all([
+    const [posts, allRemote] = await Promise.all([
       fetchQuery(api.blog.list, {
         onlyPublished: true,
         tag: selectedTag || undefined,
       }),
-      fetchQuery(api.blog.getAllTags),
       selectedTag ? fetchQuery(api.blog.list, { onlyPublished: true }) : Promise.resolve(null),
     ]);
-    remotePosts = (posts ?? []).map((p) => ({
+    const remotePosts: BlogListItem[] = (posts ?? []).map((p) => ({
       _id: String(p._id),
       slug: p.slug,
       title: p.title,
@@ -62,29 +60,47 @@ export default async function BlogPage({
       publishedAt: p.publishedAt,
       readingTime: p.readingTime,
     }));
-    remoteTags = t ?? [];
-    remoteAllForCounts = (allRemote ?? posts ?? []).map((p) => ({ tags: p.tags }));
+    const remoteAllForCounts = (allRemote ?? posts ?? []).map((p) => ({
+      slug: p.slug,
+      tags: p.tags,
+    }));
+    return { remotePosts, remoteAllForCounts };
   } catch {
-    remotePosts = [];
-    remoteTags = [];
-    remoteAllForCounts = [];
+    return { remotePosts: [], remoteAllForCounts: [] };
   }
-  const seen = new Set(staticPosts.map((p) => p.slug));
-  const blogPosts = [...staticPosts, ...remotePosts.filter((p) => !seen.has(p.slug))].sort(
-    (a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0),
-  );
-  const tags = Array.from(new Set([...getStaticTags(), ...remoteTags])).sort();
+}
 
+function buildTagsWithCounts(posts: { slug: string; tags: string[] }[]) {
   const tagCounts = new Map<string, number>();
-  for (const post of [...getStaticPosts(), ...remoteAllForCounts]) {
+  const countedSlugs = new Set<string>();
+  for (const post of posts) {
+    if (countedSlugs.has(post.slug)) continue;
+    countedSlugs.add(post.slug);
     for (const tag of post.tags) {
       tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
     }
   }
-  const tagsWithCounts = tags.map((tag) => ({
-    tag,
-    count: tagCounts.get(tag) ?? 0,
-  }));
+  const tags = Array.from(new Set([...getStaticTags(), ...tagCounts.keys()])).sort();
+  return tags.map((tag) => ({ tag, count: tagCounts.get(tag) ?? 0 }));
+}
+
+export default async function BlogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tag?: string }>;
+}) {
+  const { tag: selectedTag } = await searchParams;
+
+  const allStaticPosts = getStaticPosts();
+  const staticPosts = selectedTag
+    ? allStaticPosts.filter((p) => p.tags.includes(selectedTag))
+    : allStaticPosts;
+  const { remotePosts, remoteAllForCounts } = await loadRemoteBlogData(selectedTag);
+  const seen = new Set(allStaticPosts.map((p) => p.slug));
+  const blogPosts = [...staticPosts, ...remotePosts.filter((p) => !seen.has(p.slug))].sort(
+    (a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0),
+  );
+  const tagsWithCounts = buildTagsWithCounts([...allStaticPosts, ...remoteAllForCounts]);
 
   return (
     <section className="flex flex-col py-4xl bg-gradient-to-b from-Base to-Crust">
@@ -119,7 +135,7 @@ export default async function BlogPage({
                 {post.coverImage && (
                   <div className="aspect-video relative overflow-hidden">
                     <img
-                      src={post.coverImage}
+                      src={versionedCoverUrl(post.coverImage, post.coverVersion)}
                       alt=""
                       width={1200}
                       height={630}

@@ -28,7 +28,7 @@ type ResumeEducation = {
 };
 
 /** Date the resume content was last revised (used for lastmod and dateModified). */
-export const RESUME_UPDATED = "2026-09-27";
+export const RESUME_UPDATED = "2026-12-06";
 
 export const RESUME = {
   location: `${PROFILE.locality}, ${PROFILE.region}`,
@@ -191,7 +191,7 @@ export const RESUME = {
       endDate: "2014-05",
       earlier: true,
       highlights: [
-        "Rebranded and relaunched his restaurant, ran operations, marketing, and SEO; grew annual revenue from $1.3M to $5.33M.",
+        "Rebranded and relaunched his restaurant, ran operations, marketing, and SEO; grew annual revenue more than 4x.",
       ],
     },
     {
@@ -202,7 +202,7 @@ export const RESUME = {
       endDate: "2010",
       earlier: true,
       highlights: [
-        "Web design and local SEO for small businesses in South Florida; grew annual net profit from $50K to $387K.",
+        "Web design and local SEO for small businesses in South Florida; grew annual net profit more than 7x.",
       ],
     },
     {

@@ -2,25 +2,29 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
-    // Basic health checks
+    const checkResults = {
+      database: await checkDatabase(),
+      api: checkAPI(),
+      memory: checkMemory(),
+    };
+    const statuses = Object.values(checkResults).map((check) => check.status);
+    const overallStatus = statuses.includes("unhealthy")
+      ? "unhealthy"
+      : statuses.includes("degraded")
+        ? "degraded"
+        : "healthy";
+
     const checks = {
       timestamp: new Date().toISOString(),
-      status: "healthy",
+      status: overallStatus,
       uptime: process.uptime(),
       environment: process.env.NODE_ENV || "unknown",
       version: process.env.npm_package_version || "unknown",
-      checks: {
-        database: await checkDatabase(),
-        api: checkAPI(),
-        memory: checkMemory(),
-      },
+      checks: checkResults,
     };
 
-    // Determine overall health
-    const isHealthy = Object.values(checks.checks).every((check) => check.status === "healthy");
-
     return NextResponse.json(checks, {
-      status: isHealthy ? 200 : 503,
+      status: overallStatus === "healthy" ? 200 : 503,
       headers: {
         "Cache-Control": "no-cache, no-store, must-revalidate",
         "Content-Type": "application/json",

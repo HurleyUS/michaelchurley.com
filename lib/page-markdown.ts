@@ -328,7 +328,7 @@ const STATIC_PAGES: Record<string, () => string> = {
 /** Resolve a site path (without ".md") to Markdown, or null when there is no such page. */
 export async function pageMarkdown(segments: string[]): Promise<string | null> {
   const key = segments.join("/");
-  const staticPage = STATIC_PAGES[key];
+  const staticPage = Object.hasOwn(STATIC_PAGES, key) ? STATIC_PAGES[key] : undefined;
   if (staticPage) return staticPage();
   if (key === "blog") return blogIndexMarkdown(await getLlmsPosts());
   if (key === "nightly") return nightlyMarkdown();

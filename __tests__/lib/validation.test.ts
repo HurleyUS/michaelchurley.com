@@ -1,98 +1,85 @@
+import { describe, expect, setSystemTime, test } from "bun:test";
+import { z } from "zod";
 import {
-  sanitizeString,
+  blogPostSchema,
+  checkRateLimit,
+  contactFormSchema,
+  handleApiError,
+  portfolioItemSchema,
+  RateLimitError,
   sanitizeEmail,
   sanitizeHtml,
-  checkRateLimit,
+  sanitizeString,
   ValidationError,
-  RateLimitError,
-  handleApiError,
-  contactFormSchema,
-  blogPostSchema,
-  portfolioItemSchema,
 } from "@/lib/validation";
-import { expect, test, describe, beforeEach, jest } from "@jest/globals";
-import { z } from "zod";
 
 describe("Validation utilities", () => {
   describe("sanitizeString", () => {
     test("removes control characters", () => {
       const input = "Hello\x00\x08World\x1F";
-      const result = sanitizeString(input);
-      expect(result).toBe("HelloWorld");
+      expect(sanitizeString(input)).toBe("HelloWorld");
     });
 
     test("removes script tags", () => {
       const input = "Hello <script>alert('xss')</script> World";
-      const result = sanitizeString(input);
-      expect(result).toBe("Hello  World");
+      expect(sanitizeString(input)).toBe("Hello  World");
     });
 
     test("trims whitespace", () => {
-      const input = "  Hello World  ";
-      const result = sanitizeString(input);
-      expect(result).toBe("Hello World");
+      expect(sanitizeString("  Hello World  ")).toBe("Hello World");
     });
 
     test("limits length", () => {
-      const input = "a".repeat(20000);
-      const result = sanitizeString(input);
-      expect(result.length).toBe(10000);
+      expect(sanitizeString("a".repeat(20000)).length).toBe(10000);
     });
 
     test("handles non-string input", () => {
-      const result = sanitizeString(123 as any);
-      expect(result).toBe("");
+      expect(sanitizeString(123 as unknown as string)).toBe("");
     });
   });
 
   describe("sanitizeEmail", () => {
-    test("removes invalid characters", () => {
-      const input = "test@example.com!@#";
-      const result = sanitizeEmail(input);
-      expect(result).toBe("test@example.com");
+    test("removes invalid characters and extra @ symbols", () => {
+      expect(sanitizeEmail("test@example.com!@#")).toBe("test@example.com");
+      expect(sanitizeEmail("a@@b@c.com")).toBe("a@bc.com");
     });
 
     test("converts to lowercase", () => {
-      const input = "Test@EXAMPLE.COM";
-      const result = sanitizeEmail(input);
-      expect(result).toBe("test@example.com");
+      expect(sanitizeEmail("Test@EXAMPLE.COM")).toBe("test@example.com");
     });
 
     test("trims whitespace", () => {
-      const input = "  test@example.com  ";
-      const result = sanitizeEmail(input);
-      expect(result).toBe("test@example.com");
+      expect(sanitizeEmail("  test@example.com  ")).toBe("test@example.com");
     });
 
     test("limits length", () => {
-      const input = "a".repeat(300) + "@example.com";
-      const result = sanitizeEmail(input);
-      expect(result.length).toBe(254);
+      expect(sanitizeEmail(`${"a".repeat(300)}@example.com`).length).toBe(254);
+    });
+
+    test("handles non-string input", () => {
+      expect(sanitizeEmail(null as unknown as string)).toBe("");
     });
   });
 
   describe("sanitizeHtml", () => {
     test("escapes HTML entities", () => {
-      const input = '<script>alert("xss")</script>';
-      const result = sanitizeHtml(input);
-      expect(result).toBe("&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;");
+      expect(sanitizeHtml('<script>alert("xss")</script>')).toBe(
+        "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;",
+      );
     });
 
     test("escapes ampersands", () => {
-      const input = "Tom & Jerry";
-      const result = sanitizeHtml(input);
-      expect(result).toBe("Tom &amp; Jerry");
+      expect(sanitizeHtml("Tom & Jerry")).toBe("Tom &amp; Jerry");
     });
 
     test("handles non-string input", () => {
-      const result = sanitizeHtml(123 as any);
-      expect(result).toBe("");
+      expect(sanitizeHtml(123 as unknown as string)).toBe("");
     });
   });
 
   describe("checkRateLimit", () => {
     test("allows requests within limit", () => {
-      const result = checkRateLimit("test-key", {
+      const result = checkRateLimit("test-key-allow", {
         windowMs: 60000,
         maxRequests: 10,
       });
@@ -103,58 +90,67 @@ describe("Validation utilities", () => {
 
     test("blocks requests over limit", () => {
       const config = { windowMs: 60000, maxRequests: 2 };
+      checkRateLimit("test-key-block", config);
+      checkRateLimit("test-key-block", config);
 
-      // First two requests should be allowed
-      checkRateLimit("test-key-2", config);
-      checkRateLimit("test-key-2", config);
-
-      // Third request should be blocked
-      const result = checkRateLimit("test-key-2", config);
+      const result = checkRateLimit("test-key-block", config);
       expect(result.allowed).toBe(false);
       expect(result.remaining).toBe(0);
     });
 
-    test("resets after window expires", (done) => {
-      const config = { windowMs: 100, maxRequests: 1 };
+    test("resets deterministically after window expires", () => {
+      const base = 1_800_000_000_000;
+      const config = { windowMs: 100, maxRequests: 2 };
+      try {
+        setSystemTime(new Date(base));
+        expect(checkRateLimit("test-key-reset", config).allowed).toBe(true);
+        expect(checkRateLimit("test-key-reset", config).allowed).toBe(true);
+        expect(checkRateLimit("test-key-reset", config).allowed).toBe(false);
 
-      // Use up the limit
-      checkRateLimit("test-key-3", config);
+        setSystemTime(new Date(base + 100));
+        const afterExpiry = checkRateLimit("test-key-reset", config);
+        expect(afterExpiry.allowed).toBe(true);
+        expect(afterExpiry.remaining).toBe(1);
+      } finally {
+        setSystemTime();
+      }
+    });
 
-      // Should be blocked immediately
-      let result = checkRateLimit("test-key-3", config);
-      expect(result.allowed).toBe(false);
-
-      // After window expires, should be allowed again
-      setTimeout(() => {
-        result = checkRateLimit("test-key-3", config);
-        expect(result.allowed).toBe(true);
-        done();
-      }, 150);
+    test("rejects non-positive, fractional, infinite, or NaN config values", () => {
+      for (const bad of [
+        { windowMs: 1000, maxRequests: 0 },
+        { windowMs: 1000, maxRequests: 0.5 },
+        { windowMs: 1000, maxRequests: -5 },
+        { windowMs: 1000, maxRequests: Number.POSITIVE_INFINITY },
+        { windowMs: 1000, maxRequests: Number.NaN },
+        { windowMs: 0, maxRequests: 5 },
+        { windowMs: -100, maxRequests: 5 },
+        { windowMs: Number.POSITIVE_INFINITY, maxRequests: 5 },
+        { windowMs: Number.NaN, maxRequests: 5 },
+      ]) {
+        const result = checkRateLimit("test-key-bad", bad);
+        expect(result.allowed).toBe(false);
+        expect(result.remaining).toBe(0);
+      }
     });
   });
 
   describe("handleApiError", () => {
     test("handles ValidationError", () => {
-      const error = new ValidationError("Invalid input", "email");
-      const result = handleApiError(error);
-
-      expect(result.message).toBe("Invalid input");
-      expect(result.status).toBe(400);
+      const result = handleApiError(new ValidationError("Invalid input", "email"));
+      expect(result).toEqual({ message: "Invalid input", status: 400 });
     });
 
     test("handles RateLimitError", () => {
-      const error = new RateLimitError("Too many requests", 60);
-      const result = handleApiError(error);
-
-      expect(result.message).toBe("Too many requests");
-      expect(result.status).toBe(429);
+      const result = handleApiError(new RateLimitError("Too many requests", 60));
+      expect(result).toEqual({ message: "Too many requests", status: 429 });
     });
 
     test("handles ZodError", () => {
       const schema = z.object({ name: z.string().min(1) });
-
       try {
         schema.parse({ name: "" });
+        expect.unreachable("Expected schema.parse to throw ZodError");
       } catch (error) {
         const result = handleApiError(error);
         expect(result.status).toBe(400);
@@ -163,18 +159,13 @@ describe("Validation utilities", () => {
     });
 
     test("handles generic Error", () => {
-      const error = new Error("Something went wrong");
-      const result = handleApiError(error);
-
-      expect(result.message).toBe("Internal server error");
-      expect(result.status).toBe(500);
+      const result = handleApiError(new Error("Something went wrong"));
+      expect(result).toEqual({ message: "Internal server error", status: 500 });
     });
 
     test("handles unknown error", () => {
       const result = handleApiError("unknown error");
-
-      expect(result.message).toBe("Internal server error");
-      expect(result.status).toBe(500);
+      expect(result).toEqual({ message: "Internal server error", status: 500 });
     });
   });
 
@@ -186,9 +177,7 @@ describe("Validation utilities", () => {
         subject: "Test Subject",
         message: "This is a test message",
       };
-
-      const result = contactFormSchema.parse(validData);
-      expect(result).toEqual(validData);
+      expect(contactFormSchema.parse(validData)).toEqual(validData);
     });
 
     test("contactFormSchema rejects invalid email", () => {
@@ -198,7 +187,6 @@ describe("Validation utilities", () => {
         subject: "Test Subject",
         message: "This is a test message",
       };
-
       expect(() => contactFormSchema.parse(invalidData)).toThrow();
     });
 
@@ -208,9 +196,7 @@ describe("Validation utilities", () => {
         content: "This is test content",
         published: true,
       };
-
-      const result = blogPostSchema.parse(validData);
-      expect(result).toEqual(validData);
+      expect(blogPostSchema.parse(validData)).toEqual(validData);
     });
 
     test("portfolioItemSchema validates correct data", () => {
@@ -221,9 +207,7 @@ describe("Validation utilities", () => {
         url: "https://example.com",
         featured: true,
       };
-
-      const result = portfolioItemSchema.parse(validData);
-      expect(result).toEqual(validData);
+      expect(portfolioItemSchema.parse(validData)).toEqual(validData);
     });
   });
 });

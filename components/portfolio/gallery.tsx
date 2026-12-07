@@ -249,7 +249,9 @@ export default function Gallery({ pieces, kind }: { pieces: Piece[]; kind?: stri
                   />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-4 pt-12">
                     <h3 className="font-bold text-white">{piece.title}</h3>
-                    <p className="text-xs text-white/70">{piece.href ? "Live site" : "Motion"}</p>
+                    <p className="text-xs text-white/70">
+                      {piece.href ? "Live site" : piece.src.endsWith(".mp4") ? "Motion" : "Still"}
+                    </p>
                   </div>
                 </button>
               ))}

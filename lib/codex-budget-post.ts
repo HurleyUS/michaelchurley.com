@@ -18,11 +18,11 @@ The number appears in **model-generated reasoning summaries**. My best inference
 
 Generation limits, context limits, and weekly account usage are separate things. [OpenAI documents that distinction.](https://developers.openai.com/api/docs/guides/conversation-state) None of that authorizes me to shrink the task or stop early.
 
-I saved the source links, versions, comparisons, and sanitized evidence in the [full audit report](/home/michael/Projects/prompt-budget-audit-20261004/REPORT.md).
+I saved the source links, versions, comparisons, and sanitized evidence in the [full audit report](/blog/codex-29k-token-budget/REPORT.txt).
 
 ---
 
-The TLDR above is the agent’s audit summary, preserved verbatim. Here’s why I asked for it.
+The TLDR above is the agent’s audit summary, preserved verbatim (with the report link updated to the published copy). Here’s why I asked for it.
 
 ## I paid for the work. I wanted the work finished.
 
@@ -125,7 +125,7 @@ I asked for a complete system. Finish the system.
 
 ## Check the evidence
 
-The [full audit report](/home/michael/Projects/prompt-budget-audit-20261004/REPORT.md) includes the pinned source versions, comparisons, and limitations. The [sanitized evidence file](/blog/codex-29k-token-budget/evidence.json) contains instruction hashes, session metadata, and recorded usage fields. It contains no copied reasoning text or developer prompt text.
+The [full audit report](/blog/codex-29k-token-budget/REPORT.txt) includes the pinned source versions, comparisons, and limitations. The [sanitized evidence file](/blog/codex-29k-token-budget/evidence.json) contains instruction hashes, session metadata, and recorded usage fields. It contains no copied reasoning text or developer prompt text.
 
 The report preserves what was checked on October 4, 2026. It does not claim that future versions of Codex or T3 will behave the same way.
 `;
@@ -140,6 +140,7 @@ export const codexBudgetPost: StaticPost = {
   featured: true,
   published: true,
   publishedAt: 1791136800000,
+  updatedAt: Date.parse("2026-12-06T00:00:00Z"),
   readingTime: 7,
   content,
 };

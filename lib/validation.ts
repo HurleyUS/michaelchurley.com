@@ -79,9 +79,22 @@ export function sanitizeString(input: string): string {
     return "";
   }
 
-  return input
-    .trim()
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "") // Remove control characters
+  let withoutControl = "";
+  for (const ch of input.trim()) {
+    const code = ch.charCodeAt(0);
+    if (
+      (code >= 0x00 && code <= 0x08) ||
+      code === 0x0b ||
+      code === 0x0c ||
+      (code >= 0x0e && code <= 0x1f) ||
+      code === 0x7f
+    ) {
+      continue;
+    }
+    withoutControl += ch;
+  }
+
+  return withoutControl
     .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "") // Remove script tags
     .substring(0, 10000); // Limit length
 }
@@ -91,11 +104,16 @@ export function sanitizeEmail(input: string): string {
     return "";
   }
 
-  return input
+  const cleaned = input
     .trim()
     .toLowerCase()
-    .replace(/[^\w@.-]/g, "") // Only allow word chars, @, dot, hyphen
-    .substring(0, 254); // RFC 5321 limit
+    .replace(/[^\w@.-]/g, "");
+  const atIndex = cleaned.indexOf("@");
+  const singleAt =
+    atIndex === -1
+      ? cleaned
+      : `${cleaned.slice(0, atIndex + 1)}${cleaned.slice(atIndex + 1).replace(/@/g, "")}`;
+  return singleAt.substring(0, 254); // RFC 5321 limit
 }
 
 export function sanitizeHtml(input: string): string {
@@ -125,11 +143,18 @@ export function checkRateLimit(
   config: RateLimitConfig,
 ): { allowed: boolean; remaining: number; resetTime: number } {
   const now = Date.now();
-  const windowStart = now - config.windowMs;
+  if (
+    !Number.isFinite(config.maxRequests) ||
+    config.maxRequests < 1 ||
+    !Number.isFinite(config.windowMs) ||
+    config.windowMs <= 0
+  ) {
+    return { allowed: false, remaining: 0, resetTime: now };
+  }
 
-  // Clean up old entries
+  // Clean up expired entries
   for (const [k, v] of rateLimitStore.entries()) {
-    if (v.resetTime < windowStart) {
+    if (v.resetTime <= now) {
       rateLimitStore.delete(k);
     }
   }
@@ -137,7 +162,7 @@ export function checkRateLimit(
   const existing = rateLimitStore.get(key);
   const resetTime = now + config.windowMs;
 
-  if (!existing || existing.resetTime < windowStart) {
+  if (!existing || existing.resetTime <= now) {
     // First request in window or window expired
     rateLimitStore.set(key, { count: 1, resetTime });
     return { allowed: true, remaining: config.maxRequests - 1, resetTime };

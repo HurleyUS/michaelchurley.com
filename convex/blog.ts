@@ -1,7 +1,25 @@
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { requireAdmin } from "./lib/auth";
-import { Id } from "./_generated/dataModel";
+
+const DIRECT_COVER_URL_RE = /^(?:https?:\/\/|\/(?![\\/]))[^\s\p{Cc}]+$/iu;
+
+function isDirectCoverUrl(coverImage: unknown): coverImage is string {
+  return typeof coverImage === "string" && DIRECT_COVER_URL_RE.test(coverImage);
+}
+
+async function deleteStoredCoverImage(
+  ctx: { storage: { delete: (id: Id<"_storage">) => Promise<void> } },
+  coverImage: Id<"_storage"> | string | undefined,
+) {
+  if (!coverImage || isDirectCoverUrl(coverImage)) return;
+  try {
+    await ctx.storage.delete(coverImage as Id<"_storage">);
+  } catch (e) {
+    console.log("Could not delete storage file:", e);
+  }
+}
 
 // Helper to resolve cover image URL
 async function resolvePostWithImage(
@@ -24,11 +42,15 @@ async function resolvePostWithImage(
   let coverImageUrl: string | null = null;
 
   if (post.coverImage) {
-    // Handle both old URL strings and new storage IDs
-    if (typeof post.coverImage === "string" && post.coverImage.startsWith("http")) {
-      coverImageUrl = post.coverImage; // Legacy URL
+    // Handle both URL/relative-path strings and Convex storage IDs
+    if (isDirectCoverUrl(post.coverImage)) {
+      coverImageUrl = post.coverImage;
     } else {
-      coverImageUrl = await ctx.storage.getUrl(post.coverImage as Id<"_storage">);
+      try {
+        coverImageUrl = await ctx.storage.getUrl(post.coverImage as Id<"_storage">);
+      } catch {
+        coverImageUrl = null;
+      }
     }
   }
 
@@ -46,21 +68,17 @@ export const list = query({
     tag: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    let posts;
-
-    if (args.onlyFeatured) {
-      posts = await ctx.db
-        .query("blogPosts")
-        .withIndex("by_featured", (q) => q.eq("featured", true).eq("published", true))
-        .collect();
-    } else if (args.onlyPublished !== false) {
-      posts = await ctx.db
-        .query("blogPosts")
-        .withIndex("by_published", (q) => q.eq("published", true))
-        .collect();
-    } else {
-      posts = await ctx.db.query("blogPosts").collect();
-    }
+    let posts = args.onlyFeatured
+      ? await ctx.db
+          .query("blogPosts")
+          .withIndex("by_featured", (q) => q.eq("featured", true).eq("published", true))
+          .collect()
+      : args.onlyPublished !== false
+        ? await ctx.db
+            .query("blogPosts")
+            .withIndex("by_published", (q) => q.eq("published", true))
+            .collect()
+        : await ctx.db.query("blogPosts").collect();
 
     // Filter by tag if specified
     if (args.tag) {
@@ -105,7 +123,11 @@ export const getAllTags = query({
       .collect();
 
     const tagSet = new Set<string>();
-    posts.forEach((post) => post.tags.forEach((tag) => tagSet.add(tag)));
+    for (const post of posts) {
+      for (const tag of post.tags) {
+        tagSet.add(tag);
+      }
+    }
     return Array.from(tagSet).sort();
   },
 });
@@ -230,18 +252,8 @@ export const clearCoverImage = mutation({
     const post = await ctx.db.get(args.id);
     if (!post) throw new Error("Blog post not found");
 
-    // Delete the old image from storage if it's a storage ID (not a legacy URL)
-    if (post.coverImage) {
-      const isLegacyUrl = typeof post.coverImage === "string" && post.coverImage.startsWith("http");
-      if (!isLegacyUrl) {
-        try {
-          await ctx.storage.delete(post.coverImage as Id<"_storage">);
-        } catch (e) {
-          // Storage delete can fail if file doesn't exist, that's ok
-          console.log("Could not delete storage file:", e);
-        }
-      }
-    }
+    // Delete the old image from storage if it's a storage ID (not a direct URL)
+    await deleteStoredCoverImage(ctx, post.coverImage);
 
     await ctx.db.patch(args.id, { coverImage: undefined });
   },
@@ -255,9 +267,7 @@ export const remove = mutation({
 
     // Delete cover image from storage if it exists
     const post = await ctx.db.get(args.id);
-    if (post?.coverImage) {
-      await ctx.storage.delete(post.coverImage);
-    }
+    await deleteStoredCoverImage(ctx, post?.coverImage);
 
     await ctx.db.delete(args.id);
   },

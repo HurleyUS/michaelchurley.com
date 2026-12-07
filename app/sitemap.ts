@@ -8,8 +8,11 @@ const PAGES_UPDATED = "2026-09-27";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getLlmsPosts();
-  const newestPost = posts.find((post) => post.publishedAt)?.publishedAt;
-  const blogUpdated = newestPost ? new Date(newestPost) : new Date(PAGES_UPDATED);
+  const newestPost = posts.reduce(
+    (max, post) => Math.max(max, post.updatedAt ?? post.publishedAt ?? 0),
+    0,
+  );
+  const blogUpdated = newestPost > 0 ? new Date(newestPost) : new Date(PAGES_UPDATED);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -57,12 +60,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const blogRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: `${SITE_URL}/blog/${post.slug}`,
-    ...(post.publishedAt ? { lastModified: new Date(post.publishedAt) } : {}),
-    changeFrequency: "monthly" as const,
-    priority: 0.7,
-  }));
+  const blogRoutes: MetadataRoute.Sitemap = posts.map((post) => {
+    const modifiedAt = post.updatedAt ?? post.publishedAt;
+    return {
+      url: `${SITE_URL}/blog/${post.slug}`,
+      ...(modifiedAt ? { lastModified: new Date(modifiedAt) } : {}),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    };
+  });
 
   return [...staticRoutes, ...blogRoutes];
 }

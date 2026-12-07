@@ -1,62 +1,111 @@
-import { render, screen } from "@testing-library/react";
-import { expect, test, describe, jest } from "@jest/globals";
+import { describe, expect, spyOn, test } from "bun:test";
+import { ConvexProvider, type ConvexReactClient } from "convex/react";
+import { isValidElement, type ReactElement, type ReactNode } from "react";
+import { renderToReadableStream } from "react-dom/server";
+import RootLayout from "@/app/layout";
 import Home from "@/app/page";
-import "@testing-library/jest-dom";
 
-jest.mock("@/components/omadesign-counts", () => ({
-  default: () => null,
-}));
+const stubConvexClient = {
+  watchQuery: () => ({
+    onUpdate: () => () => {},
+    localQueryResult: () => undefined,
+    journal: () => undefined,
+  }),
+  mutation: async () => undefined,
+  action: async () => undefined,
+  setAuth: () => {},
+  clearAuth: () => {},
+  connectionState: () => ({
+    hasInflightRequests: false,
+    isWebSocketConnected: false,
+    timeOfOldestInflightRequest: null,
+    hasEverConnected: false,
+    connectionCount: 0,
+    connectionRetries: 0,
+    inflightMutations: 0,
+    inflightActions: 0,
+  }),
+} as unknown as ConvexReactClient;
 
-// Mock the providers
-jest.mock("@/providers", () => ({
-  Providers: ({ children }: { children: React.ReactNode }) => children,
-}));
+async function renderHomeHtml(): Promise<string> {
+  const fetchSpy = spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(JSON.stringify({}), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+  try {
+    const stream = await renderToReadableStream(
+      <ConvexProvider client={stubConvexClient}>
+        <Home />
+      </ConvexProvider>,
+    );
+    await stream.allReady;
+    return await new Response(stream).text();
+  } finally {
+    fetchSpy.mockRestore();
+  }
+}
+
+function collectElements(node: ReactNode, out: ReactElement[] = []): ReactElement[] {
+  if (Array.isArray(node)) {
+    for (const child of node) collectElements(child, out);
+    return out;
+  }
+  if (!isValidElement<{ children?: ReactNode }>(node)) return out;
+  out.push(node);
+  if (node.props.children) collectElements(node.props.children, out);
+  return out;
+}
 
 describe("Home Page", () => {
-  test("renders without crashing", () => {
-    render(<Home />);
-    // Basic smoke test - if this doesn't crash, the page can render
+  test("renders accessible resume, landmarks, structured data, and zero money figures", async () => {
+    const html = await renderHomeHtml();
+
+    // Single H1 and valid unbroken heading hierarchy
+    const headingLevels = [...html.matchAll(/<h([1-6])\b/gi)].map((m) => Number(m[1]));
+    expect(headingLevels.filter((level) => level === 1)).toHaveLength(1);
+    for (let i = 1; i < headingLevels.length; i++) {
+      expect(headingLevels[i] ?? 1).toBeLessThanOrEqual((headingLevels[i - 1] ?? 1) + 1);
+    }
+
+    // Every section[aria-labelledby] references a real heading id
+    const labelledByIds = [...html.matchAll(/<section\b[^>]*aria-labelledby="([^"]+)"/gi)].map(
+      (m) => m[1],
+    );
+    expect(labelledByIds.length).toBeGreaterThanOrEqual(4);
+    for (const id of labelledByIds) {
+      expect(html).toContain(`id="${id}"`);
+    }
+
+    // ProfilePage JSON-LD, contact links, Naarchy counts nav, hero alt="", and booking modal button
+    expect(html).toContain('"@type":"ProfilePage"');
+    expect(html).toContain('href="mailto:');
+    expect(html).toContain('href="tel:');
+    expect(html).toContain('href="/book"');
+    expect(html).toContain('aria-label="Naarchy counts"');
+    expect(html).toContain('alt=""');
+    expect(html).toContain('aria-label="Book a meeting"');
+
+    // Zero dollar/revenue figures on the public home page
+    expect(html).not.toMatch(/\$\s*\d/);
   });
 
-  test("displays main heading", () => {
-    render(<Home />);
+  test("RootLayout renders <html lang=en>, skip link, and <main id=main>", () => {
+    const tree = RootLayout({ children: null });
+    const elements = collectElements(tree);
 
-    // Look for key elements that should be on the homepage
-    const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading).toBeInTheDocument();
-  });
+    const htmlEl = elements.find((el) => el.type === "html");
+    expect((htmlEl?.props as { lang?: string } | undefined)?.lang).toBe("en");
 
-  test("has accessible content", () => {
-    render(<Home />);
+    const skipLink = elements.find(
+      (el) => el.type === "a" && (el.props as { href?: string }).href === "#main",
+    );
+    expect(skipLink).toBeDefined();
 
-    // Check for main landmarks
-    const main = screen.getByRole("main");
-    expect(main).toBeInTheDocument();
-  });
-
-  test("contains contact information", () => {
-    render(<Home />);
-
-    // Look for contact-related content (this might be a link or button)
-    const contactElements = screen.queryAllByText(/contact/i);
-    // We expect at least some contact information to be present
-    expect(contactElements.length).toBeGreaterThan(0);
-  });
-
-  test("has navigation elements", () => {
-    render(<Home />);
-
-    // Check for navigation (might be in header)
-    const navigation = screen.queryByRole("navigation");
-    // Note: navigation might be in header component, so this could be null
-    // The test will still pass if navigation exists elsewhere
-  });
-
-  test("displays portfolio mention", () => {
-    render(<Home />);
-
-    // Look for portfolio-related content
-    const portfolioElements = screen.queryAllByText(/portfolio/i);
-    expect(portfolioElements.length).toBeGreaterThan(0);
+    const mainEl = elements.find(
+      (el) => el.type === "main" && (el.props as { id?: string }).id === "main",
+    );
+    expect(mainEl).toBeDefined();
   });
 });

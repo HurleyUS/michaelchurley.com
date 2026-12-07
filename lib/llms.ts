@@ -1,6 +1,5 @@
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
-import { getGuidePosts } from "@/lib/guide-posts";
 import { contactMarkdown, RESUME, resumeSectionsMarkdown } from "@/lib/resume";
 import { PROFILE, SITE_URL } from "@/lib/site-profile";
 import { getStaticPostBySlug, getStaticPosts } from "@/lib/static-posts";
@@ -12,13 +11,17 @@ export type SitePost = {
   content: string;
   tags: string[];
   coverImage?: string;
+  coverVersion?: string;
   publishedAt?: number;
+  updatedAt?: number;
   published: boolean;
 };
 
 /** Published posts (static first, then Convex), newest first, de-duplicated by slug. */
 export async function getLlmsPosts(): Promise<SitePost[]> {
-  const remote = await fetchQuery(api.blog.list, { onlyPublished: true }).catch(() => []);
+  const remote = process.env.NEXT_PUBLIC_CONVEX_URL
+    ? await fetchQuery(api.blog.list, { onlyPublished: true }).catch(() => [])
+    : [];
   const bySlug = new Map<string, SitePost>();
   for (const post of [...getStaticPosts(), ...remote]) {
     if (!post.published || bySlug.has(post.slug)) continue;
@@ -29,8 +32,10 @@ export async function getLlmsPosts(): Promise<SitePost[]> {
 
 /** One published post by slug (static first, then Convex), or null. */
 export async function getSitePost(slug: string): Promise<SitePost | null> {
-  const post =
-    getStaticPostBySlug(slug) ?? (await fetchQuery(api.blog.getBySlug, { slug }).catch(() => null));
+  const staticPost = getStaticPostBySlug(slug);
+  if (staticPost) return staticPost.published ? staticPost : null;
+  if (!process.env.NEXT_PUBLIC_CONVEX_URL) return null;
+  const post = await fetchQuery(api.blog.getBySlug, { slug }).catch(() => null);
   return post?.published ? post : null;
 }
 
@@ -68,7 +73,7 @@ export function llmsTxt() {
   const endpoints = MACHINE_ENDPOINTS.map(
     ([path, desc]) => `- [${path}](${SITE_URL}${path}): ${desc}`,
   ).join("\n");
-  const guides = getGuidePosts()
+  const guides = getStaticPosts("guide")
     .filter((post) => post.published)
     .sort((a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0))
     .slice(0, 10)

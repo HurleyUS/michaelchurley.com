@@ -12,7 +12,7 @@ import { api } from "@/convex/_generated/api";
 import { getGuidePosts } from "@/lib/guide-posts";
 import { createHeadingIdFactory } from "@/lib/heading-id";
 import { PROFILE } from "@/lib/site-profile";
-import { getStaticPostBySlug } from "@/lib/static-posts";
+import { getStaticPostBySlug, versionedCoverUrl } from "@/lib/static-posts";
 import { blogPostingSchema, breadcrumbSchema } from "@/lib/structured-data";
 
 export const dynamic = "force-static";
@@ -24,11 +24,16 @@ export function generateStaticParams() {
     .map((post) => ({ slug: post.slug }));
 }
 
+function resolveCoverImage(post: { coverImage?: string; coverVersion?: string }) {
+  if (!post.coverImage) return undefined;
+  return versionedCoverUrl(post.coverImage, post.coverVersion);
+}
+
 const getBlogPost = cache(async (slug: string) => {
   const staticPost = getStaticPostBySlug(slug);
   if (staticPost) return staticPost;
   if (!process.env.NEXT_PUBLIC_CONVEX_URL) return null;
-  return fetchQuery(api.blog.getBySlug, { slug });
+  return fetchQuery(api.blog.getBySlug, { slug }).catch(() => null);
 });
 export async function generateMetadata({
   params,
@@ -43,7 +48,8 @@ export async function generateMetadata({
   }
 
   const description = post.excerpt || post.title;
-  const ogImage = post.coverImage || "/og-image.png";
+  const ogImage = resolveCoverImage(post) ?? "/og-image.png";
+  const modifiedAt = ("updatedAt" in post ? post.updatedAt : undefined) ?? post.publishedAt;
 
   return {
     title: post.title,
@@ -57,6 +63,7 @@ export async function generateMetadata({
       locale: "en_US",
       type: "article",
       publishedTime: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined,
+      modifiedTime: modifiedAt ? new Date(modifiedAt).toISOString() : undefined,
       tags: post.tags,
       images: [{ url: ogImage, width: 1200, height: 630, alt: post.title }],
     },
@@ -89,6 +96,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   }
 
   const nextHeadingId = createHeadingIdFactory();
+  const displayCoverImage = resolveCoverImage(post);
 
   return (
     <section className="flex flex-col py-4xl bg-gradient-to-b from-Base to-Crust">
@@ -116,17 +124,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {"video" in post && post.video ? (
           <video
             src={post.video}
-            poster={post.coverImage}
+            poster={displayCoverImage}
             controls
             playsInline
             preload="metadata"
             className="w-full rounded-lg bg-black"
           />
         ) : (
-          post.coverImage && (
+          displayCoverImage && (
             <div className="aspect-video relative rounded-lg overflow-hidden">
               <img
-                src={post.coverImage}
+                src={displayCoverImage}
                 alt={post.title}
                 width={1200}
                 height={630}

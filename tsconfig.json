@@ -33,13 +33,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "scripts",
-    "__tests__",
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "jest.config.js",
-    "jest.setup.js"
-  ]
+  "exclude": ["node_modules", "scripts", "__tests__", "**/*.test.ts", "**/*.test.tsx"]
 }

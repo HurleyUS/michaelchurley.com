@@ -10,21 +10,27 @@ export type StaticPost = {
   excerpt: string;
   content: string;
   coverImage?: string;
+  coverVersion?: string;
   imageDimensions?: Record<string, { width: number; height: number }>;
   video?: string;
   tags: string[];
   featured: boolean;
   published: boolean;
   publishedAt: number;
+  updatedAt?: number;
   readingTime: number;
 };
+
+export function versionedCoverUrl(coverImage: string, coverVersion?: string): string {
+  if (!coverVersion) return coverImage;
+  const sep = coverImage.includes("?") ? "&" : "?";
+  return `${coverImage}${sep}v=${encodeURIComponent(coverVersion)}`;
+}
 
 const NAARCHY_COVER =
   "https://raw.githubusercontent.com/michaelmonetized/naarchy/main/docs/screenshots/v0.3/panel-home.jpg";
 
-const NAARCHY_CONTENT = `# I put a Dynamic Island on Linux
-
-Droppy is Mac-only. NotchNook is Mac-only. My 16" M1 Pro is running Omarchy. The camera hole was sitting there doing nothing.
+const NAARCHY_CONTENT = `Droppy is Mac-only. NotchNook is Mac-only. My 16" M1 Pro is running Omarchy. The camera hole was sitting there doing nothing.
 
 So I built **[Naarchy](https://github.com/michaelmonetized/naarchy)**. Native GTK4. Hyprland layer-shell. MIT. Not Electron.
 
@@ -74,9 +80,7 @@ If you are still staring at a dead strip of pixels above your display, you alrea
 
 — Michael C. Hurley`;
 
-
-const OMADESIGN_COVER =
-  "/blog/omadesign-native-linux-studio-13-days/cover.png";
+const OMADESIGN_COVER = "/blog/omadesign-native-linux-studio-13-days/cover.png";
 
 const OMADESIGN_CONTENT = `![omadesign welcome screen. Make something, 52 templates, New document presets](https://raw.githubusercontent.com/michaelmonetized/omadesign/master/media/design.jpg)
 
@@ -96,15 +100,11 @@ I built a native Rust studio on \`eframe\` / egui. GTK and Electron stayed off t
 
 Four personas share one document and one layer stack: **Design** (vector), **Pixel** (paint/retouch), **Photo** (RAW develop), **Motion** (timeline to animated SVG / Lottie). Geometry is defined once. Drawn for the live canvas and for PNG/SVG export. Mutations go through \`Cmd\` + \`History\`.
 
-![Design persona. Block Party poster, rotated color block at 19°, Inspect panel](https://michaelmonetized.github.io/omadesign/media/showcase/design.webp)
-
 Current version is **0.0.4-alpha**, "The handles got the memo." aarch64 and x86_64 \`*-unknown-linux-gnu\` tarballs on GitHub Releases. Linked against **glibc 2.35**. Phosphor Light icons. Omarchy theme colors and \`fontconfig\` / \`omarchy font current\`. Max as the default face.
 
 Fifty-two editable vector templates. Brand kits travel as \`.omacolors\`, \`.omatype\`, \`.omabrand/\`. Photo side: LibRaw for DNG/CR2/CR3/NEF/ARW/RAF, 16-bit linear source, \`.omaphoto\` sidecars, \`.omapreset\` looks, folder batch. Motion: thirteen presets, Lottie JSON with unsupported-feature reporting.
 
 Interop is boring on purpose: PSD/PSB, PDF, AI-compatible PDF, OpenRaster, SVG/SVGZ, optional Affinity bridge, native \`.oma\`. CLI \`--inspect\` / \`--convert\`. MIT. Copyright 2026 Michael C Hurley.
-
-![Photo persona. Coast at golden hour, Develop Color panel, Place in Design](https://michaelmonetized.github.io/omadesign/media/showcase/photo.webp)
 
 ## Where
 
@@ -112,11 +112,7 @@ It runs where I run: Asahi Omarchy, Arch-class ARM, anything glibc 2.35 or newer
 
 Repo: [michaelmonetized/omadesign](https://github.com/michaelmonetized/omadesign). Studio site on Pages: [michaelmonetized.github.io/omadesign](https://michaelmonetized.github.io/omadesign/). Manual under \`/docs/manual/\`.
 
-![Repo layout. assets, docs, examples, media, remotion, scripts](https://raw.githubusercontent.com/michaelmonetized/omadesign/master/media/mark.png)
-
 On this machine the binary is \`~/.local/bin/omadesign\`, reporting \`omadesign 0.0.4-alpha\`. Install one-liner lives in \`scripts/install-remote.sh\`. The audience sits next to the Omarchy / Asahi tribe and the indie builders who already read Cargo.toml before they read the landing page.
-
-![Motion persona. After Hours listening room, timeline keyframes, Make it move presets](https://michaelmonetized.github.io/omadesign/media/showcase/motion.webp)
 
 ## When
 
@@ -153,8 +149,7 @@ omadesign is still alpha. advanced text layout, symbols, collab, PDF/X + CMYK ar
 What would you put in the first \`.oma\` file if you sat down on a fresh Omarchy box tonight?
 `;
 
-const NAARCHY_04_COVER =
-  "/blog/naarchy-0-4-preferences-privacy/cover.png";
+const NAARCHY_04_COVER = "/blog/naarchy-0-4-preferences-privacy/cover.png";
 
 const NAARCHY_04_CONTENT = `## Update — 2026-09-09
 
@@ -249,12 +244,9 @@ So I hardened the stores, gated the network, measured CPU against 0.3.3, ran eig
 **Engagement Q:** If your island already sits in the camera notch, what should \`naarchy doctor\` check next that it does not check today?
 `;
 
-const GETAT_COVER =
-  "/blog/getat-me-relationship-first-link-in-bio/cover.png";
+const GETAT_COVER = "/blog/getat-me-relationship-first-link-in-bio/cover.png";
 
-const GETAT_CONTENT = `![GetAt.Me landing. Turn your audience into fans & customers](screenshots/landing.png)
-
-## Who
+const GETAT_CONTENT = `## Who
 
 I kept watching creators and consultants park their whole business behind a vertical stack of blue links.
 
@@ -270,13 +262,9 @@ I shipped an interactive landing page at [getat.me](https://getat.me). Claim a h
 
 Stack facts: **Next.js 16.1.6** (Turbopack) on Vercel, **Convex** for real-time data, **Clerk** for auth and billing (\`has()\` feature gates), Stripe through Clerk Billing, Resend for mail, Sentry + PostHog for the ops trail. Tailwind 4, Radix/shadcn, Phosphor icons. TipTap / markdown editor for posts. \`@dnd-kit\` for link reorder. Package version **0.1.0**. Public repo under HurleyUS.
 
-![Features lander](screenshots/features.png)
-
 Nine themes live in the selector: Mocha, Frappe, Macchiato, Monokai, Tokyo, Tomorrow, One, Rosepine, Dracula. Links reorder by weight. Sections group them. Owners get an analytics dashboard. page views, link clicks, bookings, messages with PostHog and Convex events that ignore the owner so you do not inflate yourself.
 
-Plans from \`.config/plans.ts\`: Free starter (no card). Premium at $4.99/mo ($3.99 annual). Pro at $9.99 ($7.99). ProMax at $19.99 ($14.99). Pro is where booking, referrals, live chat, and conversion analytics harden. ProMax is payments, custom availability, rich posts with likes/replies/quote reposts/threads, and the verification surfaces.
-
-![Owner profile edit view from the repo](screenshots/profile-edit-view.jpg)
+Plans from \`.config/plans.ts\` step across four tiers: Free starter (no card), Premium, Pro, and ProMax. Pro is where booking, referrals, live chat, and conversion analytics harden. ProMax adds payments, custom availability, rich posts with likes/replies/quote reposts/threads, and the verification surfaces.
 
 ## Where
 
@@ -285,8 +273,6 @@ The product lives on the open web: [getat.me](https://getat.me). Profiles at \`g
 Code: [github.com/HurleyUS/getat.me](https://github.com/HurleyUS/getat.me). Topics: \`links\`, \`social\`. Deploy path is Vercel continuous. no GitHub Release tarballs, because this is a hosted SaaS seat, not a desktop binary.
 
 The audience sits next to every creator tool thread that still treats a bio link like a footer.
-
-![Pricing page](screenshots/pricing.png)
 
 ## When
 
@@ -321,16 +307,9 @@ It is still 0.1.0. Custom domains and deeper analytics sit on the roadmap. That 
 What would you put on \`getat.me/yourname\` first, the booking calendar, the live chat, or the three links you actually want people to hit this week?
 `;
 
-const OMNUX_COVER =
-  "/blog/omnux-linux-apple-silicon-truth-table/cover.png";
+const OMNUX_COVER = "/blog/omnux-linux-apple-silicon-truth-table/cover.png";
 
-const OMNUX_CONTENT = `<!-- Cover: upload og.png or screenshots/truth-table.png to Convex storage; embed storage URLs below after upload. -->
-
-![OMNUX landing. curl install one-liner](screenshots/landing.png)
-
-![OMNUX truth table. M1/M2 shipping, M3 experimental, M4 bring-up, M5/M6 nothing public](screenshots/truth-table.png)
-
-## Who
+const OMNUX_CONTENT = `## Who
 
 I run Linux on Macs. Omarchy. Asahi. The camera hole already has Naarchy. The install story for "buy an M3 in the store and walk out on Hyprland" did not.
 
@@ -346,8 +325,6 @@ I stood up an integration-first umbrella: **omnux**.
 
 Not a mega-fork that absorbs the world. A monorepo that coordinates docs, steering, and component wiring. Kernel work lives in \`linux/\` on an \`omnux\` branch. Boot stack in \`m1n1/\`. Installer in the asahi-installer track. Packages in PKGBUILDs. GPU attempt in \`omnux-gpu\` under MIT. clean-room, hardware-trace driven, and honest that nothing is "working" until DRM render nodes exist on a physical M3.
 
-![omnux monorepo layout. linux, m1n1, installer, pkgs, gpu, docs](screenshots/monorepo.png)
-
 One sentence of north star from GOAL.md: a person walks into an Apple Store, buys an M3 MacBook, and walks out running Omnux. Omarchy's Hyprland desktop on Asahi's foundation with everything working, installed without a single manual step.
 
 That sentence is not true yet. The definition of done is a checklist: install, boot, display, GPU, power, input, connectivity, audio, desktop meta package, recovery stick. M0 Foundation is checked. M1 "M3 installs are boring" is next: GPU acceleration is the moonshot long pole.
@@ -357,8 +334,6 @@ Install today from macOS or recoveryOS:
 \`\`\`bash
 curl -fsSL https://raw.githubusercontent.com/michaelmonetized/asahi-installer/omnux/scripts/bootstrap-omnux.sh | sh
 \`\`\`
-
-![Install one-liner. curl bootstrap-omnux.sh](screenshots/install-command.png)
 
 M1/M2: daily-drivable, full acceleration on the Asahi baseline. M3: experimental track, \`OMNUX_EXPERIMENTAL\`, software rendering until the GPU and proper DCP land. NVMe, WiFi, Bluetooth, keyboard/trackpad, audio paths already in the working column. M4: bring-up patches ahead of upstream; blocked on physical ADT dumps. M5/M6: nothing public exists; September 22, 2026 customer availability is the earliest realistic dump date for the August 25 lineup.
 
@@ -388,8 +363,6 @@ On this machine the clone is \`/home/michael/Projects/omnux\` at \`9b5e80d\`. Bu
 
 Three days of foundation. That is the clock so far.
 
-![August 25–27 shipped snapshot](screenshots/progress-snapshot.png)
-
 ## Why
 
 Asahi proved locked silicon is not impossible silicon. Upstream moves at the speed of caution. I needed a shipping lane that compresses time-to-user for every public patch, and a voice that refuses to call software rendering a desktop.
@@ -403,12 +376,9 @@ Omnux is still early. M3 installs are not boring yet, Hyprland is not hardware-a
 The truth table is for people who bought the Mac for the metal and stayed for the desktop.
 `;
 
-const SLOPOPS_COVER =
-  "/blog/slopops-omarchy-ops-bar-panel/cover.png";
+const SLOPOPS_COVER = "/blog/slopops-omarchy-ops-bar-panel/cover.png";
 
-const SLOPOPS_CONTENT = `![slopops hero: fleet tab in the ops popup beside the one-icon five-tabs card](/blog/slopops-omarchy-ops-bar-panel/screenshots/app.png)
-
-## Who
+const SLOPOPS_CONTENT = `## Who
 
 I run a small fleet and a loud SaaS stack. Tailscale peers. Vercel production. Sentry unresolved. PostHog events. GitHub issues assigned to me.
 
@@ -424,15 +394,11 @@ I built an Omarchy **bar-widget**. QML. Quickshell. Id \`slopops\`. Display name
 
 One icon. Nerd Font server glyph. Tiny badge dot in the corner.
 
-![Fleet tab: peers, online count, ts / 22 / 5900 / t3 status lights](/blog/slopops-omarchy-ops-bar-panel/screenshots/fleet.png)
-
 Five tabs in a 620×450 popup:
 
 **Fleet**: every device on the tailnet. Online count. TCP probes for whatever ports you configure (default \`22,5900\`). Optional \`t3Port\` (default 3773) lights green when t3 serve is reachable on that peer's tailnet IP.
 
 **Deploys**: Vercel projects sorted by most recent production deploy. Anything with an ERROR since the last good deploy gets pinned to the top in pink. You see the fire before you open the dashboard.
-
-![Deploys tab: failing projects pinned above READY rows](/blog/slopops-omarchy-ops-bar-panel/screenshots/deploys.png)
 
 **Sentry**: unresolved issues, last 24 hours, grouped by project, loudest first. A \`+ issue\` button runs \`promote.sh\`: open a GitHub issue in \`issueRepo\` with event count, level, culprit, and the Sentry URL, then \`notify-send\`.
 
@@ -440,15 +406,11 @@ Five tabs in a 620×450 popup:
 
 **Issues**: \`gh search\` for open issues and PRs for you (or a configured \`ghOwner\`).
 
-![Sentry tab: unresolved 24h groups with + issue promote](/blog/slopops-omarchy-ops-bar-panel/screenshots/sentry.png)
-
 The badge is the whole point when the popup is closed. Red if deploy errors or Sentry events. Yellow if tokens are missing or peers are offline. Green if nominal. \`status.sh\` rolls that up. Timer defaults to 90 seconds. Right-click the icon to refresh everything.
 
 Data plane is boring on purpose: bash scripts print JSON; QML \`Process\` parses a line. Tokens sit in \`secrets.env\` (gitignored, chmod 600). Missing a token does not crash the tab; it shows a hint and moves on. GitHub never needed a token in that file; it uses your existing \`gh\` login.
 
 Settings are widget keys, not forks: \`omarchy bar set slopops fleetPorts "22,5900,3389"\`, \`sentryOrg\`, \`sentryUrl\` for self-hosted, \`posthogUrl\` for EU, \`vercelTeamId\`, \`issueRepo\`, \`t3Port 0\` to hide the t3 light.
-
-![PostHog traffic tab: all-time total, 30-day bars, per-project counts](/blog/slopops-omarchy-ops-bar-panel/screenshots/traffic.png)
 
 ## Where
 
@@ -456,11 +418,7 @@ It runs where Omarchy's bar runs: Quickshell on the desktop I already stare at. 
 
 Repo: [michaelmonetized/slopops](https://github.com/michaelmonetized/slopops). Public. Branch \`master\`. No Pages homepage. No GitHub Release tag. Linguist says mostly QML, then Shell, a little JavaScript helper for \`ago\` / \`fmt\` / \`levelColor\`.
 
-![Repo layout: Ops.qml, tabs, scripts, secrets example](/blog/slopops-omarchy-ops-bar-panel/screenshots/repo-structure.png)
-
 The audience already has Omarchy, Tailscale, Vercel, Sentry, and PostHog CLIs and tokens. This is not a demo of what a deploy is.
-
-![Issues tab: open issues and PRs via gh search](/blog/slopops-omarchy-ops-bar-panel/screenshots/issues.png)
 
 ## When
 
@@ -487,12 +445,9 @@ That is the tool I reached for when the dashboards started feeling like chores.
 **Engagement Q:** Which of the five tabs would earn the badge on your bar first: Fleet, Deploys, Sentry, Traffic, or Issues?
 `;
 
-const BESTWNC_COVER =
-  "/blog/bestwnc-honest-analytics-local-directory/cover.png";
+const BESTWNC_COVER = "/blog/bestwnc-honest-analytics-local-directory/cover.png";
 
-const BESTWNC_CONTENT = `![BestWNC homepage. Find the places that make Western North Carolina feel local](screenshots/home.png)
-
-## Who
+const BESTWNC_CONTENT = `## Who
 
 I live in the Blue Ridge ops lane. Locals need a directory that feels like a map, not a lead-gen trap. Owners need a page they can claim without a sales call. Operators need dashboards that do not invent click-through rates.
 
@@ -506,23 +461,19 @@ I shipped a local business directory for Western North Carolina.
 
 Stack on the box: **Next.js 16.2.6**, React 19, **Convex**, **Clerk**, **Stripe**, PostHog, Sentry, Resend, Tailwind v4, Bun, Phosphor icons, Vercel. Repo is private under \`HurleyUS/bestwnc.com\`. Site is public at [bestwnc.com](https://www.bestwnc.com/).
 
-![Owners lander. Add or claim your BestWNC page in minutes](screenshots/owners.png)
-
 Listings start free. Paid plans live in code in \`lib/billing.ts\`, not as a fragile Stripe Dashboard catalog:
 
-- **Unlimited**: $10/mo or $80/yr. photos, video, posts, events, widgets, social links, contact, messaging
-- **Featured**: $50/mo or $480/yr. Unlimited plus priority / pinned placement
-- **Max**: $100/mo or $960/yr. Featured plus ad credits and the top tooling tier
+- **Unlimited** (monthly or annual): photos, video, posts, events, widgets, social links, contact, messaging
+- **Featured** (monthly or annual): Unlimited plus priority / pinned placement
+- **Max** (monthly or annual): Featured plus ad credits and the top tooling tier
 
-Manual add-ons stay manual until fulfilled: Online Presence Analysis $8, Vetted Badge $80, Listing Sync $480. Dynamic checkout builds the price at session time.
+Manual add-ons stay manual until fulfilled: Online Presence Analysis, Vetted Badge, and Listing Sync. Dynamic checkout builds the line items at session time.
 
 Seed data is 101 real WNC businesses. Asheville-heavy, plus Waynesville, Brevard, Hendersonville, Black Mountain, and the rest of the corridor. Claim if we already have you. Add if we do not.
 
 The part that matters this week: **analytics honesty**. Owner analytics used to look busier than the measurement layer could defend. On September 8 I changed the API and UI so recorded cumulative views, review count, and average rating stay; period views, clicks, conversion rates, and weekly series return **\`null\`** with an explicit \`availability\` object. README says the same thing out loud. Cumulative views include repeat, owner, and bot traffic. they are not unique visitors. \`null\` is the product.
 
 Same two days: ownership claims and billing hardened, unsupported sales claims stripped from marketing surfaces, Stripe webhooks allowed through session middleware when signed, and honeypot fields on every public contact / newsletter form because spam was flooding Advertising and General Inquiry. Fill the hidden field and you get silent success, no email, no lead row.
-
-![Owner plans. Free, Unlimited, Featured](screenshots/pricing.png)
 
 ## Where
 
@@ -535,8 +486,6 @@ Surfaces that matter:
 - Pricing: \`/pricing\` with the plan cards that match \`PLAN_DEFINITIONS\`
 
 Audience sits in Western North Carolina and with builders who ship local directories instead of another generic "AI growth" wrapper.
-
-![Explore. directory discovery surface](screenshots/explore.png)
 
 ## When
 
@@ -554,8 +503,6 @@ Audience sits in Western North Carolina and with builders who ship local directo
 
 That is the clock from empty repo to an honest owner dashboard.
 
-![About. BestWNC product story surface](screenshots/about.png)
-
 ## Why
 
 Directories lie by default. Fake weekly charts. Fake conversion. Fake "impressions" that never existed as rows.
@@ -569,8 +516,7 @@ The product is still a directory: find a place, claim a place, pay for reach whe
 If you own a shop between Asheville and Boone, what would you fix first on your BestWNC page: photos, hours, or the claim so nobody else can edit it?
 `;
 
-const MACKS_COVER =
-  "/blog/macks-bbq-shack-canton-condensation-site/cover.png";
+const MACKS_COVER = "/blog/macks-bbq-shack-canton-condensation-site/cover.png";
 
 const MACKS_CONTENT = `![Mack's Shack homepage. Wood nav, shield logo, chalk value prop over pit fire](https://www.macksbbqshack.com/ribs-sack.avif)
 
@@ -643,8 +589,7 @@ The repo is still private. The site is live. The Polaroids are still taped to th
 If you were standing at 366 Main tonight, which section of that chalkboard would you photograph first?
 `;
 
-const UNCAP_COVER =
-  "/blog/uncap-us-repo-native-social-layer/cover.png";
+const UNCAP_COVER = "/blog/uncap-us-repo-native-social-layer/cover.png";
 
 const UNCAP_CONTENT = `![uncap.us Raycast-style signed-out landing — Your shortcut to shipped work](/blog/uncap-us-repo-native-social-layer/screenshots/landing-raycast.png)
 
@@ -717,8 +662,7 @@ So uncap.us is live with origin-aware repo pages, Lens, orgs, and a CLI on the s
 Eight months. Three product shapes. One domain. The file cabinet was never going to grow the graph I needed.
 `;
 
-const OMARCHYSITE_COVER =
-  "/blog/omarchy-site-tanstack-start-rebuild/cover.png";
+const OMARCHYSITE_COVER = "/blog/omarchy-site-tanstack-start-rebuild/cover.png";
 
 const OMARCHYSITE_CONTENT = `![Omarchy hero end plate](https://raw.githubusercontent.com/michaelmonetized/omarchy-site-tanstack-start/master/public/assets/images/bg/home/hero-end.jpeg)
 
@@ -785,8 +729,7 @@ So I imported the manual and news, wired the raise chart, fixed the etch until S
 ISO still downloads from omarchy.org. Plugins still live at omarchyplugins.com. This repo is the site rewrite as of September 3, 2026.
 `;
 
-const OMNUXGPU_COVER =
-  "/blog/omnux-gpu-mit-clean-room-m3-siege/cover.png";
+const OMNUXGPU_COVER = "/blog/omnux-gpu-mit-clean-room-m3-siege/cover.png";
 
 const OMNUXGPU_CONTENT = `![OMNUX-GPU, MIT clean-room siege for M3 pixels](/blog/omnux-gpu-mit-clean-room-m3-siege/cover.png)
 
@@ -865,8 +808,7 @@ I wanted a repo whose license Asahi can absorb without a negotiation. I wanted "
 The ask is not stars. The ask is hardware in the capture loop, and issue checkboxes that turn green only when the acceptance criteria say so.
 `;
 
-const HURLEYUS_COVER =
-  "/blog/hurleyus-omarchy-catppuccin-rally-theme/cover.png";
+const HURLEYUS_COVER = "/blog/hurleyus-omarchy-catppuccin-rally-theme/cover.png";
 
 const HURLEYUS_CONTENT = `![Hurleyus hero. desktop preview beside Plymouth unlock](/blog/hurleyus-omarchy-catppuccin-rally-theme/screenshots/hero-desktop-unlock.png)
 
@@ -939,8 +881,7 @@ Fork Thursday night. Unlock and U-Boot twelve minutes later. Slim JPEG distribut
 Would you keep the nested \`.git\` and lose \`hyprland.lua\` on Omarchy 4.0.2+, or clone + symlink so the Lua stays yours?
 `;
 
-const REAFERAL_COVER =
-  "/blog/reaferral-agent-referral-platform/cover.png";
+const REAFERAL_COVER = "/blog/reaferral-agent-referral-platform/cover.png";
 
 const REAFERAL_CONTENT = `![Reaferral Inman-style landing. BREAKING referral tracking hero](/blog/reaferral-agent-referral-platform/screenshots/home.png)
 
@@ -960,8 +901,6 @@ I built **Reaferral**: an agent-to-agent real estate referral platform.
 
 Stack on the wire: **Next.js 16.1.6** (App Router, Turbopack), **Convex** for the reactive backend, **Clerk** for auth, Tailwind v4, Radix/shadcn-style UI, Recharts, PostHog, Sentry configs, Resend, Stripe Connect routes. Bun monorepo. Workspaces: \`web\` (\`reaferral-web\` 0.1.0) and \`mobile\` (Expo \`reaferral-app\` 1.0.0). Hosted at [reaferral.vercel.app](https://reaferral.vercel.app). GitHub repo private under HurleyUS.
 
-![Features page: product surfaces and mockups](/blog/reaferral-agent-referral-platform/screenshots/features.png)
-
 What ships in the product surface:
 
 **Referral tracking**. create, send, receive; fee percent or flat; status through the deal.
@@ -978,19 +917,13 @@ What ships in the product surface:
 
 **Content engine**. **423** MDX files under \`web/content/stories/\`. Linguist says MDX is ~76% of the repo by bytes. The landing still says "66+ Expert Articles." The filesystem disagrees in the agent's favor.
 
-![Stories journal index](/blog/reaferral-agent-referral-platform/screenshots/stories.png)
-
 ![Example story. 47-second setup](/blog/reaferral-agent-referral-platform/screenshots/story-47.png)
 
 Public GTM pages: Inman-style editorial landing (orange LIVE strip, green REA**FERRAL** wordmark, navy stats band), Features, Stories, Investors. Auth: Clerk sign-in/up to \`/dashboard\`.
 
 ![Clerk sign-up](/blog/reaferral-agent-referral-platform/screenshots/sign-up.png)
 
-![Investors page](/blog/reaferral-agent-referral-platform/screenshots/investors.png)
-
 Positioning in the ProductHunt/HN drafts on disk: core tracking **free forever**; premium later (follow-ups, agreements, payment tracking). I am not pretending the Stripe Connect routes mean the billing story is finished.
-
-![Illustrative pipeline mock, not a live authenticated dashboard](/blog/reaferral-agent-referral-platform/screenshots/pipeline-mock.png)
 
 ## Where
 
@@ -1037,8 +970,7 @@ Because the badge of honesty here is the timeline: February MVP, spring content 
 What dashboard or sheet are you still using to remember who owes whom on a referral?
 `;
 
-const BESTJEEP_COVER =
-  "/blog/best-jeep-decals-convex-stripe-storefront/cover.png";
+const BESTJEEP_COVER = "/blog/best-jeep-decals-convex-stripe-storefront/cover.png";
 
 const BESTJEEP_CONTENT = `![Best Jeep Decals. Upgrade Your Off-Road Identity](/blog/best-jeep-decals-convex-stripe-storefront/screenshots/landing.png)
 
@@ -1054,17 +986,13 @@ If you ship MarTech, Convex + Clerk + Stripe stacks, or local-commerce sites tha
 
 I shipped a dark-first e-commerce site at [bestjeepdecals.com](https://www.bestjeepdecals.com). Orange accent. Italic wordmark. Hero that says the quiet part: **Upgrade Your Off-Road Identity.** Made in the USA badge. Shop All Decals / Browse Wrangler.
 
-![Shop filters. vehicle fitment and price range](/blog/best-jeep-decals-convex-stripe-storefront/screenshots/shop.png)
-
 Stack facts: **Next.js 16.2.6** (Turbopack) on Vercel, **React 19**, **Convex** for products/categories/carts/orders/reviews/wishlists/discounts/subscriptions, **Clerk** for auth, **Stripe** for checkout, webhooks, portal, and promo codes, **Resend** from \`orders@bestjeepdecals.com\`, **Sentry** + **PostHog** (+ GA). Tailwind 4, Phosphor icons, Zustand cart with persist + promo, Zod + React Hook Form on checkout/admin/newsletter. Package **0.1.0**. Private repo.
 
-Seeded catalog: **30** SKUs at **$29.99** across Hood Decals, Fender Decals, Side Graphics. Compass/Tread/Explorer/Star hood blackouts, Beach/Trail/Squatch/Rescue rated badges, Renegade mountain set, Zombie Outbreak Response Team badge, Since 1941 left/right, and the rest under \`public/products/png\`. Shop filters cover category, $0–$200 price range, and fitment checkboxes for Wrangler JL/JK/TJ, Gladiator JT, Cherokee XJ, Grand Cherokee, Renegade, Compass.
+Seeded catalog: **30** vinyl SKUs across Hood Decals, Fender Decals, and Side Graphics—Compass/Tread/Explorer/Star hood blackouts, Beach/Trail/Squatch/Rescue rated badges, Renegade mountain set, Zombie Outbreak Response Team badge, Since 1941 left/right, and the rest under \`public/products/png\`. Shop filters cover category, price-range slider, and fitment checkboxes for Wrangler JL/JK/TJ, Gladiator JT, Cherokee XJ, Grand Cherokee, Renegade, and Compass.
 
 ![Empty cart. trust path still on-brand](/blog/best-jeep-decals-convex-stripe-storefront/screenshots/cart.png)
 
-Admin lives under \`(private)/admin\` with \`requireAdmin\`. product CRUD (soft delete), orders, CSV export. Wishlist hearts persist in Convex. Reviews attach to products. Related products on PDPs. Billing defs include a **Decal of the Month Club** at **$14.99/mo** plus gift-card and rush-production add-ons. ROADMAP marks the Zod/RHF, Stripe+Resend, and Zustand modernization pass complete.
-
-![Catalog collage from seeded PNGs](/blog/best-jeep-decals-convex-stripe-storefront/screenshots/catalog-grid.png)
+Admin lives under \`(private)/admin\` with \`requireAdmin\`. product CRUD (soft delete), orders, CSV export. Wishlist hearts persist in Convex. Reviews attach to products. Related products on PDPs. Billing defs include a recurring **Decal of the Month Club** subscription plus gift-card and rush-production add-ons. ROADMAP marks the Zod/RHF, Stripe+Resend, and Zustand modernization pass complete.
 
 ## Where
 
@@ -1103,12 +1031,9 @@ So I kept shipping until the redesign matched the trail aesthetic and the seed m
 What would you put on a Wrangler hood first: a compass blackout, a tread pattern, or a beach-rated badge that starts arguments at the trailhead?
 `;
 
-const SONNY_COVER =
-  "/blog/sonnys-shining-rubber-hose-beat-em-up/cover.png";
+const SONNY_COVER = "/blog/sonnys-shining-rubber-hose-beat-em-up/cover.png";
 
-const SONNY_CONTENT = `![The Shining Gazette landing composite](/blog/sonnys-shining-rubber-hose-beat-em-up/screenshots/landing.png)
-
-## Who
+const SONNY_CONTENT = `## Who
 
 I kept catching myself wanting a beat-em-up that felt like Max Fleischer had a bad New Year's Eve and a bowling league problem.
 
@@ -1128,9 +1053,7 @@ Combat is bowling-native. Towel catch-and-return. Barehand bottle returns when t
 
 Art bible is rubber hose / Fleischer / Roger Rabbit: noodle limbs, pie-cut eyes, four-finger gloves, springy idle. \`GDD.md\` is ~1,250 lines. \`NOVEL.md\` ~1,600. \`SCRIPT.md\` ~800. \`PLAY.md\` stages it as a tragedy in three acts. \`PLAN.md\` still says engine TBD (Unity or Godot). That sentence is accurate. There is no \`.unity\` or Godot project in this repo yet.
 
-The web half is real software. Next.js 16.2.6, React 19, Tailwind 4, Bun lockfile, package **0.1.0**. Landing is "The Shining Gazette": ticker tape, masthead, drop caps, classified boxes. \`PreorderButton\` collects email, hits \`POST /api/checkout\`, opens Stripe Checkout for **$8.00** (\`unit_amount: 800\`) with metadata \`sonnys-shining-preorder\` and expected release **Christmas 2026**. Privacy, terms, refunds, and success routes shipped with that checkout.
-
-![Preorder / Stripe surface](/blog/sonnys-shining-rubber-hose-beat-em-up/screenshots/preorder.png)
+The web half is real software. Next.js 16.2.6, React 19, Tailwind 4, Bun lockfile, package **0.1.0**. Landing is "The Shining Gazette": ticker tape, masthead, drop caps, classified boxes. \`PreorderButton\` collects email, hits \`POST /api/checkout\`, and opens a Stripe Checkout preorder session with metadata \`sonnys-shining-preorder\` and expected release **Christmas 2026**. Privacy, terms, refunds, and success routes shipped with that checkout.
 
 ## Where
 
@@ -1156,16 +1079,14 @@ Empty repo to a design-complete tragedy with a live preorder path and a missing 
 
 I did not want to lie to myself with a blank game project named after a feeling.
 
-So I wrote the characters until Sonny's ears twitched in idle. I wrote the levels until the alley between Bertie and Charlie was a cut you can read. I put $8 and Christmas 2026 on a Stripe session so the promise had a price and a date. I left Unity/Godot as a checkbox in \`PLAN.md\` because checking a box is not shipping a towel mechanic.
+So I wrote the characters until Sonny's ears twitched in idle. I wrote the levels until the alley between Bertie and Charlie was a cut you can read. I put a live preorder checkout and Christmas 2026 on a Stripe session so the promise had a real commitment and a date. I left Unity/Godot as a checkbox in \`PLAN.md\` because checking a box is not shipping a towel mechanic.
 
 It is still web 0.1.0. The newsletter form on the lander is client-side only, with no list backend. \`ROADMAP.md\` needs to be deleted or rewritten. The game does not run. The bible does.
 
 Would you lock the Christmas 2026 preorder first, or open the engine folder and refuse to write another fatality until Bertie's bottle timing feels true?
 `;
 
-
-const HMS_COVER =
-  "/blog/hms-hustle-management-system-live-editor/cover.png";
+const HMS_COVER = "/blog/hms-hustle-management-system-live-editor/cover.png";
 
 const HMS_CONTENT = `![HMS public home mock. ship the site, edit the site](/blog/hms-hustle-management-system-live-editor/screenshots/public-home.png)
 
@@ -1201,8 +1122,6 @@ Code lives at [github.com/michaelmonetized/hms](https://github.com/michaelmoneti
 
 Audience sits next to every thread still arguing Elementor vs Webflow while the real cost is "two URLs for one sentence." Sibling mail default in the Resend action points at the \`uncap.us\` from-address. same operator family.
 
-![Shop archive mock](/blog/hms-hustle-management-system-live-editor/screenshots/shop.png)
-
 ## When
 
 **2026-08-12, 11:17 ET.** \`a62d31d\` initialize. Vite+ scaffold, Max fonts, a full shadcn dump, hero PNG. Two hours later \`07e6672\` configured.
@@ -1224,8 +1143,7 @@ So I compressed the escape into six commits: scaffold, configure, Convex bones, 
 What would you put on the first HMS page: the home hero, the shop archive, or the form that finally emails without a PHP plugin?
 `;
 
-const TWELVEUX_COVER =
-  "/blog/twelveux-hosted-shadcn-registry-glass/cover.png";
+const TWELVEUX_COVER = "/blog/twelveux-hosted-shadcn-registry-glass/cover.png";
 
 const TWELVEUX_CONTENT = `![twelveux Glass playground, circle and NEW MATERIAL card](/blog/twelveux-hosted-shadcn-registry-glass/screenshots/playground.png)
 
@@ -1254,8 +1172,6 @@ The playground is the product surface. Live circle. Live card. CIRCLE PROPS slid
 ![2012 twelve.ux chrome mock](https://raw.githubusercontent.com/michaelmonetized/twelveux/main/public/og/mock-full.jpg)
 
 \`/og\` is the archive: exact 2009-2012 twelve.ux chrome. \`/kit\` is the same chrome under glass.
-
-![glass kit](/blog/twelveux-hosted-shadcn-registry-glass/screenshots/kit-page.png)
 
 ## Where
 
@@ -1290,9 +1206,7 @@ The registry is the portable form. The playground is the proof. The archive is t
 What would you install first on a greenfield Next app: \`@twelveux/max\`, \`@twelveux/theme\`, or \`@twelveux/glass\`?
 `;
 
-
-const GETFARMIN_COVER =
-  "/blog/getfarmin-farm-equipment-marketplace-scaffold/cover.png";
+const GETFARMIN_COVER = "/blog/getfarmin-farm-equipment-marketplace-scaffold/cover.png";
 
 const GETFARMIN_CONTENT = `![GetFarmin home mock. Find. Buy. Farm.](/blog/getfarmin-farm-equipment-marketplace-scaffold/screenshots/home.png)
 
@@ -1300,7 +1214,7 @@ const GETFARMIN_CONTENT = `![GetFarmin home mock. Find. Buy. Farm.](/blog/getfar
 
 I got tired of watching six-figure iron move on hope and a Facebook comment thread.
 
-Farm equipment is not a $49 SaaS seat. A 2022 John Deere 8R 370 placeholder in this repo lists at **$385,000**. A Case IH 9250 combine sits at **$425,000**. That is not "add to cart and pray." That is escrow, hours, condition enums, oversize permits, and a seller who might be a dealer with a storefront slug.
+Farm equipment is not a low-ticket SaaS seat. Placeholder listings in this repo—a 2022 John Deere 8R 370 tractor and a Case IH 9250 combine—sit in six-figure heavy-iron territory. That is not "add to cart and pray." That is escrow, hours, condition enums, oversize permits, and a seller who might be a dealer with a storefront slug.
 
 GetFarmin is for operators who want that marketplace shape on a real stack. Next, Convex, Clerk, Stripe Connect. before they pretend they have 10,000 live listings. Ag buyers and dealers who are done leasing trust from a local classifieds culture. Builders who would rather ship fee constants in a Convex mutation than wait for the perfect deploy key.
 
@@ -1312,23 +1226,17 @@ I built **GetFarmin**. package name \`getfarmin\`, version **0.1.0**, private un
 
 Stack facts from the lockfile and tree, not the stale sitrep: **Next.js 16.2.6**, **React 19.2.6**, **Tailwind 4.3**, Bun, **Convex** schema + queries/mutations, **Clerk** auth surfaces, **Stripe** webhook route + Connect escrow scaffolding, Catppuccin Mocha default with green primary, Resend/Sentry/PostHog wired in \`.env.example\`. Thirty-six commits. HEAD \`4b5df30\`.
 
-![Browse mock with placeholder iron](/blog/getfarmin-farm-equipment-marketplace-scaffold/screenshots/browse.png)
-
 Surfaces that exist in \`app/\`: \`/\` marketing, \`/browse\` with URL \`searchParams\` filters and placeholder cards from \`lib/placeholder-data.ts\`, \`/about\`, \`/dashboard\`, \`/listing/new\` multi-step form, \`/dealers/[slug]\`, Clerk sign-in/up catch-alls, \`POST /api/shipping/estimate\`, Stripe webhook route.
 
-Convex tables: \`listings\`, \`categories\`, \`users\`, \`dealerProfiles\`, \`messages\`, \`savedListings\`, \`payments\`. Listing tiers: basic / enhanced / dealer. Conditions: new through salvage. Escrow math in \`convex/payments.ts\`: platform **2.9% + $0.30**, escrow **1.5%**, optional buyer protection **+2%**. Comments say PaymentIntent creation is deferred. schema-ready money path, not a finished Connect onboarding wizard.
+Convex tables: \`listings\`, \`categories\`, \`users\`, \`dealerProfiles\`, \`messages\`, \`savedListings\`, \`payments\`. Listing tiers: basic / enhanced / dealer. Conditions: new through salvage. Escrow math in \`convex/payments.ts\` models standard card processing plus **1.5%** escrow and optional **+2%** buyer protection. Comments say PaymentIntent creation is deferred—a schema-ready billing path, not a finished Connect onboarding wizard.
 
-Shipping estimator in \`lib/shipping-estimate.ts\`: base **$250**, **$2.10**/mile, **$38**/1000 lb, oversize and expedite flags, honest notes about permits and long-haul variance.
-
-![Dashboard mock. inbox + escrow](/blog/getfarmin-farm-equipment-marketplace-scaffold/screenshots/dashboard.png)
+Shipping estimator in \`lib/shipping-estimate.ts\` models a base dispatch fee plus per-mile and per-weight scaling, oversize and expedite flags, and honest notes about permits and long-haul variance.
 
 ## Where
 
 Code lives at [github.com/HurleyUS/getfarmin.com](https://github.com/HurleyUS/getfarmin.com). **private**. GitHub homepage points at [getfarmin-com.vercel.app](https://getfarmin-com.vercel.app). At pack time that URL returned **HTTP 500** with \`X-Robots-Tag: index, follow\` (the Aug 8 header fix). This pack does not invent a healthy production story.
 
 Audience sits next to MachineryTrader / TractorHouse energy, with a builder twist: Catppuccin dark-first UI, compound Convex indexes, issue-driven February feature closeout. Sibling operator furniture is present. \`.hustlemc\`, Blacksmith ship workflow, fallow REVIEW, Stripe sanity rule file.
-
-![New listing multi-step mock](/blog/getfarmin-farm-equipment-marketplace-scaffold/screenshots/listing-new.png)
 
 ## When
 
@@ -1350,8 +1258,6 @@ Audience sits next to MachineryTrader / TractorHouse energy, with a builder twis
 
 **Pack day 2026-09-08.** Draft and assets only. Live preview still 500s. \`sitrep.md\` still claims purpose unclear and last commit February 5. treat it as drift, not truth.
 
-![Shipping estimate mock](/blog/getfarmin-farm-equipment-marketplace-scaffold/screenshots/shipping-estimate.png)
-
 ## Why
 
 I did not want another "agriculture somehow" landing page with emoji tractors.
@@ -1360,11 +1266,10 @@ I wanted fee constants next to listing status enums. I wanted a shipping functio
 
 So the February issue board became the product: close search, auth, listing form, chat, escrow, dealers, shipping, bootstrap. May hardened the gates. August flipped robots headers on a site that still needs a living Convex URL.
 
-Would you price a six-figure tractor listing as free basic inventory, or charge the $49 enhanced tier before the first escrow release clears?
+Would you keep a six-figure tractor listing on the free basic tier, or charge for the enhanced tier before the first escrow release clears?
 `;
 
-const MERCHWINNER_COVER =
-  "/blog/merchwinner-pod-course-marketplace/cover.png";
+const MERCHWINNER_COVER = "/blog/merchwinner-pod-course-marketplace/cover.png";
 
 const MERCHWINNER_CONTENT = `![MerchWinner live home. Start Learning / Become an Instructor](/blog/merchwinner-pod-course-marketplace/screenshots/home.png)
 
@@ -1384,7 +1289,7 @@ Stack from the lockfile, not the stale README line: **Next.js ^16.2.6**, **React
 
 ![Live courses page: search UI with empty catalog](/blog/merchwinner-pod-course-marketplace/screenshots/courses-live.png)
 
-Billing facts in \`lib/billing.ts\`: \`PLATFORM_FEE_PERCENT = 20\` (creator net 80%). Plans: Pro **$29/mo** / **$278/yr** (3 courses/month) and Unlimited **$49/mo** / **$470/yr**. Homepage marketing still says "Earn 70% of every course sale." I would rather name the mismatch than paper it over.
+Billing facts in \`lib/billing.ts\`: \`PLATFORM_FEE_PERCENT = 20\` (creator net 80%). Plans split into monthly and annual **Pro** (3 courses/month) and **Unlimited** tiers. Homepage marketing still says "Earn 70% of every course sale." I would rather name the mismatch than paper it over.
 
 Convex schema covers users (student/instructor/admin), instructorProfiles, courses, lessons, enrollments with progress, subscriptions, coursePurchases, bundlePurchases, payoutRequests, reviews. Eighteen App Router pages. Fourteen API routes. Bun + Biome + ship script.
 
@@ -1418,8 +1323,6 @@ Audience sits next to every POD Discord still arguing Redbubble vs Merch while n
 
 On September 8, 2026 the live \`/courses\` page still reads **"No courses available yet."** The marketplace shipped. The catalog did not.
 
-![Illustrative instructor earnings mock. 20% platform fee math](/blog/merchwinner-pod-course-marketplace/screenshots/instructor-earnings-mock.png)
-
 ## Why
 
 I did not want another "courses coming soon" landing page with a Mailchimp box. I wanted the boring spine: auth roles, course/lesson tables, Stripe sessions, webhooks that enroll, email that confirms, instructor earnings that know the fee, student progress that is not a Google Sheet.
@@ -1429,12 +1332,9 @@ So I compressed the spine across six phases and left the honesty visible: empty 
 What would you publish first on MerchWinner: Amazon Merch niche research, Etsy POD ops, or TikTok ads that actually sell shirts?
 `;
 
-const OMNUX_REPORT_COVER =
-  "/blog/omnux-report-one-command-diagnostics-redaction/cover.png";
+const OMNUX_REPORT_COVER = "/blog/omnux-report-one-command-diagnostics-redaction/cover.png";
 
-const OMNUX_REPORT_CONTENT = `<!-- Cover: upload og.png to Convex storage; embed storage URLs below after upload. Local refs for draft review. -->
-
-![OMNUX-REPORT OG: one-command diagnostics with consent + redaction](/blog/omnux-report-one-command-diagnostics-redaction/cover.png)
+const OMNUX_REPORT_CONTENT = `![OMNUX-REPORT OG: one-command diagnostics with consent + redaction](/blog/omnux-report-one-command-diagnostics-redaction/cover.png)
 
 ![Honest state: shipped, validated, unfinished named](/blog/omnux-report-one-command-diagnostics-redaction/screenshots/honest-state.png)
 
@@ -1508,12 +1408,9 @@ The Omnux story splits cleanly across three repos: the umbrella ships the instal
 **Engagement Q:** When an owner files an Omnux bug, do you want a consenting redacted \`.tar.zst\` + SHA256 by default, or a raw journal dump they have to scrub by hand first?
 `;
 
-const WNC_TOURS_COVER =
-  "/blog/wnc-history-tours-booking-shell-before-detail-pages/cover.png";
+const WNC_TOURS_COVER = "/blog/wnc-history-tours-booking-shell-before-detail-pages/cover.png";
 
-const WNC_TOURS_CONTENT = `![WNC History Tours homepage mock: Discover the Rich History of Western North Carolina](/blog/wnc-history-tours-booking-shell-before-detail-pages/screenshots/home.png)
-
-## Who
+const WNC_TOURS_CONTENT = `## Who
 
 I live in the Blue Ridge ops lane. Visitors want a walking tour, a ghost walk, a cemetery afternoon, or a Cherokee heritage day without bouncing between five operator websites and a generic Viator card. Guides want a place to list and take a booking without building their own Next app.
 
@@ -1581,8 +1478,7 @@ Sibling context: BestWNC is the wider WNC business directory. This repo is the n
 If you run walking tours in Asheville or Cherokee, would you list on a WNC-only history board, or is Viator still the only checkout that matters?
 `;
 
-const YOURZAXBYS_COVER =
-  "/blog/yourzaxbys-franchise-management-platform/cover.png";
+const YOURZAXBYS_COVER = "/blog/yourzaxbys-franchise-management-platform/cover.png";
 
 const YOURZAXBYS_CONTENT = `![Your ZAXBYS landing hero on Vercel](/blog/yourzaxbys-franchise-management-platform/screenshots/landing.png)
 
@@ -1598,9 +1494,7 @@ Your ZAXBYS is for multi-unit Zaxby's owners, above-store folks, and GMs who wil
 
 I built a franchise management platform as a Next.js app with a marketing shell and a gated dashboard.
 
-Public surface: hero lander, features, pricing, about, testimonials, blog stub, contact, privacy. Clerk sign-in / sign-up. CTAs now point at \`/signup\`. That wiring was a March 1 fix, not day-one. Pricing page sells **Starter $99/mo**, **Professional $199/mo**, **Enterprise Custom**, plus add-ons ($25 per extra location, analytics, integrations setup, priority support). FinalCTA still shows a placeholder \`(555) 123-ZAXBYS\`. That is not a real phone bank.
-
-![Pricing lander on Vercel](/blog/yourzaxbys-franchise-management-platform/screenshots/pricing.png)
+Public surface: hero lander, features, pricing, about, testimonials, blog stub, contact, privacy. Clerk sign-in / sign-up. CTAs now point at \`/signup\`. That wiring was a March 1 fix, not day-one. Pricing page groups **Starter**, **Professional**, and **Enterprise Custom** tiers, plus add-ons (extra locations, analytics, integrations setup, and priority support). FinalCTA still shows a placeholder \`(555) 123-ZAXBYS\`. That is not a real phone bank.
 
 Private surface: \`/dashboard\` with stores, employees, schedule, audits, reports, settings. Convex schema is the spine: \`employees\` (roles from \`franchise_owner\` down to \`team_member\`, \`eid\` like \`ZAX######\`, **\`ssnLast4\` only**), \`stores\`, \`schedules\` + \`shifts\`, \`caps\` (food safety / RER with observation, solution, plan), \`audits\` (Steritech, health department, internal, RER), \`salesData\`, \`feedback\`, \`notifications\`. Resend routes send confirmation, invite, and notification mail from \`notify@yourzaxbys.com\`. Invite copy still names **Zaxby's Waynesville, NC**. The sibling store product is real.
 
@@ -1657,8 +1551,7 @@ sitrep still says WIP and HIGH client priority. ROADMAP still wants owner UAT. T
 Would you fix \`www.yourzaxbys.com\` DNS and run a real owner pilot next, or delete the fake 500+ lander stats before anyone quotes them as proof?
 `;
 
-const MOCKUP_GALLERY_COVER =
-  "/blog/mockup-gallery-ten-industry-cold-outreach/cover.png";
+const MOCKUP_GALLERY_COVER = "/blog/mockup-gallery-ten-industry-cold-outreach/cover.png";
 
 const MOCKUP_GALLERY_CONTENT = `![Web Design Portfolio chrome with Prestige luxury real estate tab](/blog/mockup-gallery-ten-industry-cold-outreach/screenshots/gallery-home.png)
 
@@ -1711,8 +1604,7 @@ Tailwind v4 pain is part of the truth. May CI/observability is the operator habi
 What industry tab would you send first?
 `;
 
-const S12IN_COVER =
-  "/blog/s12-in-url-shortener-file-hosting/cover.png";
+const S12IN_COVER = "/blog/s12-in-url-shortener-file-hosting/cover.png";
 
 const S12IN_CONTENT = `![s12.in landing. Short links, powerful results](/blog/s12-in-url-shortener-file-hosting/screenshots/landing.png)
 
@@ -1783,8 +1675,7 @@ It is still 0.1.0. Custom codes, password gates, plan limits, and analytics char
 What would you put on \`s12.in/yourcode\` first: the campaign URL, the PDF, or the deck you keep resending as a thirty-line Google Drive link?
 `;
 
-const THENATIONALNC_COVER =
-  "/blog/thenationalnc-live-rss-before-bias-ai/cover.png";
+const THENATIONALNC_COVER = "/blog/thenationalnc-live-rss-before-bias-ai/cover.png";
 
 const THENATIONALNC_CONTENT = `![The National NC homepage: LIVE Latest NC News](/blog/thenationalnc-live-rss-before-bias-ai/screenshots/home-live.png)
 
@@ -1849,8 +1740,7 @@ The gap is intentional and visible: leaning badges on demos, placeholder compari
 When the comparison model finally ships, which NC story do you want side-by-side first: legislature, weather disaster, or Carolina basketball?
 `;
 
-const ILEAGUE_COVER =
-  "/blog/ileague-golf-patreon-meets-18birdies/cover.png";
+const ILEAGUE_COVER = "/blog/ileague-golf-patreon-meets-18birdies/cover.png";
 
 const ILEAGUE_CONTENT = `![iLeague.golf homepage mock. Patreon meets 18birdies, Top 54 qualify for iTour](/blog/ileague-golf-patreon-meets-18birdies/screenshots/home.png)
 
@@ -1870,20 +1760,16 @@ The README line is blunt: **Patreon meets 18birdies**. The live lander says the 
 
 Stack on the box: **Next.js 15.5.9**, React 18.3.1, **Convex**, **Clerk**, **Stripe**, PostHog, Sentry, Resend, Tailwind v4, Bun workspaces, Expo 52 mobile, Phosphor icons via react-icons, Vercel. Package version **1.0.0**. Repo is private. Site is public at [ileague.golf](https://ileague.golf).
 
-![Creator profile mock. followers, subscribers, earnings, content grid](/blog/ileague-golf-patreon-meets-18birdies/screenshots/creator-profile.png)
-
 Monetization is not a slide. It is \`apps/web/src/lib/billing.ts\`:
 
 - Platform fee **15%**
-- Tip presets **$5 / $10 / $20 / $50 / $100**
-- Suggested creator tiers. Bronze $4.99, Silver $9.99, Gold $24.99 monthly (yearly suggested too)
+- Five preset tip amounts
+- Suggested creator tiers: Bronze, Silver, and Gold (monthly and annual options)
 - Real tiers live in Convex \`subscriptionTiers\` and check out through dynamic Stripe \`price_data\` (web API + Convex actions)
 
 Content model covers video, shorts, images, links, text, and **round recaps** tied to scorecards. Visibility: public / followers / subscribers. Courses, course reviews, rounds (FIR/GIR/putts), standings, leagues, notifications. all in \`convex/schema.ts\`.
 
 What is also true: the dashboard still says **influencers**. Explore still calls \`getInfluencers\`. The README still says **Top 36** while the live hero says **Top 54**. Production HTML still loads Clerk **\`pk_test\`** from a \`*.clerk.accounts.dev\` instance. The scorecard schema is ahead of the hole-entry UI. That is the product, part of the story.
-
-![Billing mock. Bronze / Silver / Gold + tip presets](/blog/ileague-golf-patreon-meets-18birdies/screenshots/billing-tiers.png)
 
 ## Where
 
@@ -1927,7 +1813,7 @@ Audience sits with golf creators, golf fans, and builders watching a sport verti
 
 ![Ecosystem mock. iLeague to iTour to iConference](/blog/ileague-golf-patreon-meets-18birdies/screenshots/ecosystem.png)
 
-## When (clock)
+### Clock summary
 
 Fifty-four commits. January 9 to August 8. HEAD \`508df8e\`. Private monorepo. Public emerald lander.
 
@@ -1942,8 +1828,7 @@ The ecosystem bet is explicit: iLeague feeds iTour feeds iConference. This pack 
 If you create golf content today, what would you rather ship next on iLeague: a real hole-by-hole entry flow, or flipping Clerk to live keys so the first paying subscriber is not on test mode?
 `;
 
-const HURLEYUS_COM_COVER =
-  "/blog/hurleyus-com-membership-growth-parent-site/cover.png";
+const HURLEYUS_COM_COVER = "/blog/hurleyus-com-membership-growth-parent-site/cover.png";
 
 const HURLEYUS_COM_CONTENT = `![Hurley US homepage — Membership Growth for Private & Resort Golf Clubs](/blog/hurleyus-com-membership-growth-parent-site/screenshots/home.png)
 
@@ -2002,8 +1887,7 @@ I kept HomeB in the repo because iLeague / iTour / iCon are real product mytholo
 The stack is honest: Convex and PostHog degrade. Clerk is a TODO. Stripe is a doc. Indexing was the last commit because a public site still needs to be findable.
 `;
 
-const WAYNESVILLE_ZAXBYS_COVER =
-  "/blog/waynesville-zaxbys-single-store-ops-portal/cover.png";
+const WAYNESVILLE_ZAXBYS_COVER = "/blog/waynesville-zaxbys-single-store-ops-portal/cover.png";
 
 const WAYNESVILLE_ZAXBYS_CONTENT = `![Waynesville public lander composite from repo event assets](/blog/waynesville-zaxbys-single-store-ops-portal/screenshots/landing-composite.png)
 
@@ -2026,8 +1910,6 @@ Public surface (\`app/(public)\`): home with local events (Wheelin' Wednesdays, 
 Private surface: \`/dashboard\` with live shift, performance, metrics (including SOS and SMG pages), goals and 6-week trends, hiring Kanban, schedule + swaps + time-off, daypart checklists, Steritech CAP reports, training sessions + Zaxby's University tracking, attendance + points, leadership scores, maintenance, uniforms/smallwares orders, announcements, events CRUD, and CSV ingest under \`/dashboard/injest\`.
 
 Convex is the spine: thirty-plus modules. Employees, applicants, shifts, metrics daily/weekly/periodic, caps, checklists, training/ZU progress, attendance points, orders. Package name matches the host: **\`waynesville.yourzaxbys.com\` \`0.1.0\`**. Stack: Next **16.1.6**, React 19, Convex, Clerk, Resend + React Email, Sentry, PostHog, Radix + Tailwind 4, Bun, Blacksmith \`ship.yml\`.
-
-![Illustrative live-shift dashboard composite](/blog/waynesville-zaxbys-single-store-ops-portal/screenshots/dashboard-composite.png)
 
 Honesty checks: sitrep still whispers WIP and "maybe superseded by www." HEAD has more store-ops depth than the franchise sibling. Custom domain \`waynesville.yourzaxbys.com\` did **not** resolve from pack hosts. Vercel alias answered with a **429 bot challenge**, so there is no clean live screenshot and composites are labeled. README growth notes and franchise-purchase storytelling are provenance in the repo. AUTOPSY roasted missing SEO files; HEAD has \`manifest.ts\`, \`sitemap.ts\`, \`robots.ts\`.
 
@@ -2136,9 +2018,7 @@ If your hero is still a paused MP4 pretending to be 3D, you already know the bla
 Which world would you open first after the instrument: brutalist, neon, or zen?
 `;
 
-
-const DJSIDETHREE_COVER =
-  "/blog/djsidethree-wnc-wedding-dj-funnel-after-clerk-cut/cover.png";
+const DJSIDETHREE_COVER = "/blog/djsidethree-wnc-wedding-dj-funnel-after-clerk-cut/cover.png";
 
 const DJSIDETHREE_CONTENT = `![DJ Side Three homepage hero](/blog/djsidethree-wnc-wedding-dj-funnel-after-clerk-cut/screenshots/home.png)
 
@@ -2160,11 +2040,9 @@ Lockfile reality: Convex, Resend, PostHog, Stripe, Phosphor, Zod, React Hook For
 
 What the page actually sells:
 
-- **Ceremony** from **$500**. sound, two wireless mics, prelude/processional/recessional, officiant coordination
-- **Reception** from **$1,200** (Most Popular). four-hour DJ, lighting, MC, requests, cocktail hour, backup gear
-- **Full Day** from **$1,500**. ceremony + reception, up to eight hours, upgraded lighting, rehearsal/timeline help
-
-![Wedding packages $500 / $1200 / $1500](/blog/djsidethree-wnc-wedding-dj-funnel-after-clerk-cut/screenshots/packages.png)
+- **Ceremony**: sound, two wireless mics, prelude/processional/recessional, officiant coordination
+- **Reception** (Most Popular): four-hour DJ, lighting, MC, requests, cocktail hour, backup gear
+- **Full Day**: ceremony + reception, up to eight hours, upgraded lighting, rehearsal/timeline help
 
 Inquiry path: \`#contact\` form to Zod client validation to Convex \`inquiries.create\` (future date check, normalize email, **3/email/hour** server rate limit, Resend notification schedule). Client also throttles resubmits to 60 seconds. Testimonials pull approved Convex rows or fall back to three static couple quotes. \`/admin\` shows New / Contacted / Booked / Total. On 2026-09-08 capture: all zeros and skeleton rows (no live inquiry data in that session).
 
@@ -2203,8 +2081,7 @@ When Clerk + Turnstile + Sentry 500’d the marketing page, I cut them. Zod, rat
 Would you keep an unprotected \`/admin\` board after ripping Clerk, or is a single shared secret / Convex auth identity the next Saturday morning?
 `;
 
-const EVERYTHINGMONETIZED_COVER =
-  "/blog/everythingmonetized-parody-lms-course-bros/cover.png";
+const EVERYTHINGMONETIZED_COVER = "/blog/everythingmonetized-parody-lms-course-bros/cover.png";
 
 const EVERYTHINGMONETIZED_CONTENT = `![EverythingMonetized live hero, Cohort 04 parody LMS academy redesign](/blog/everythingmonetized-parody-lms-course-bros/screenshots/home-live.png)
 
@@ -2222,8 +2099,6 @@ README one-liner: **Parody site where AI generated course bros sell course bro c
 
 Stack on the box: **Next.js 16.2.6**, React 19.2.6, **Convex**, Tailwind v4, Phosphor, Framer Motion, Radix, next-themes (dark default), PostHog, Sentry, Resend. Bun. Package **everythingmonetized** **0.1.0**. Private HurleyUS repo. Public site at [www.everythingmonetized.com](https://www.everythingmonetized.com).
 
-![Illustrative course catalog, 9 of 10 seeded absurd titles](/blog/everythingmonetized-parody-lms-course-bros/screenshots/courses.png)
-
 Convex schema is the product spine:
 
 - \`courseBros\`: name, slug, tagline, bio, catchphrases, specialties, socialProof, featured
@@ -2233,13 +2108,11 @@ Convex schema is the product spine:
 - \`purchases\`: pending/completed/refunded; paymentMethod includes **exposure**
 - \`rateLimits\`: newsletter + purchase mutations
 
-Seed ships **5** AI gurus (Chad Hustlemax, Brandon Scale, Tiffany Funnel, Derek Dropship, Maximilian Leverage) and **10** courses from $2,997 to $8,997, titles like *How to Find Your First Course Idea (By Buying This Course)* and *Mindset Mastery: Think Rich, Stay Poor (Until You Buy This)*. Avatars and thumbs are Pollinations prompt URLs.
+Seed ships **5** AI gurus (Chad Hustlemax, Brandon Scale, Tiffany Funnel, Derek Dropship, Maximilian Leverage) and **10** parody high-ticket courses with titles like *How to Find Your First Course Idea (By Buying This Course)* and *Mindset Mastery: Think Rich, Stay Poor (Until You Buy This)*. Avatars and thumbs are Pollinations prompt URLs.
 
 Admin is a full CRUD plane: bros, courses, testimonials, subscribers. Auth is a **password cookie** (\`ADMIN_PASSWORD\`, fail-secure after Feb 15). \`@clerk/nextjs\` sits in package.json; public Clerk billing is README fiction. TODO from Feb 13 says no Clerk auth.
 
 Purchase success copy is the thesis: congratulations, course bro, **no actual course will be delivered**. Commitment to the bit is the product.
-
-![Illustrative course detail, High-Ticket Alchemy parody checkout](/blog/everythingmonetized-parody-lms-course-bros/screenshots/course-detail.png)
 
 What is also true on pack day: the live \`/courses\` page says **Showing 0 of 0 courses**. Seed exists. Production Convex is empty or unconfigured. TODO still blocks on GitHub issue #1, Convex env vars on Vercel. sitrep.md still claims PROTOTYPE / last commit Jan 31 / LOW priority. README still says Next 15.5.6. That drift is the story.
 
@@ -2286,8 +2159,6 @@ Audience: satire builders, MarTech operators, and anyone comparing a seeded Conv
 
 **September 8 pack day.** Live lander matches redesign. Catalog still 0/0. Draft only.
 
-![Illustrative faculty row, five AI course-bro operators](/blog/everythingmonetized-parody-lms-course-bros/screenshots/bros.png)
-
 ## Why
 
 Satire of the course economy fails when it is only a landing meme. It needs personas, a catalog, an admin plane, and a checkout that confesses the joke. I wanted that spine in Convex.
@@ -2297,8 +2168,7 @@ I also refused to pretend production was seeded. Robots say index,follow. Course
 If you ship a parody LMS next, what do you fix first: seed Convex so the bit has inventory, or leave Showing 0 of 0 as the meta punchline?
 `;
 
-const CRAVEES_COVER =
-  "/blog/cravees-catering-martech-agency-site/cover.png";
+const CRAVEES_COVER = "/blog/cravees-catering-martech-agency-site/cover.png";
 
 const CRAVEES_CONTENT = `![Cravees home. Turn hungry searches into booked tables](/blog/cravees-catering-martech-agency-site/screenshots/home.png)
 
@@ -2318,15 +2188,11 @@ I built **Cravees**, package name \`cravees\`, version **0.1.0**, private under 
 
 Stack facts from the lockfile and tree, not the stale sitrep: **Next.js 16.2.6**, **React 19.2.6**, **Tailwind 4.3**, Bun, **Convex** schema + mutations, **Clerk** auth surfaces, **Stripe** checkout/portal/webhook, Catppuccin Mocha with peach primary, Resend/Sentry/PostHog/GA wired. Seventy-three commits. HEAD \`ab0c4cb\`.
 
-![Pricing. Starter Growth Premium](/blog/cravees-catering-martech-agency-site/screenshots/pricing.png)
-
 Surfaces that exist in \`app/\`: \`/\` marketing with demand cockpit + case studies + testimonials + FAQ + ROI embed, \`/about\`, \`/pricing\` with comparison table, \`/blog\` + three SEO posts, \`/contact\` enhanced form (business type + service interests), \`/book\` Calendly, \`/roi-calculator\`, four \`/services/*\` landings, Clerk catch-alls, private \`/dashboard\` (+ messages, assets), newsletter + Stripe API routes.
 
-Convex tables: \`leads\`, \`subscribers\`, \`clients\`, \`subscriptions\`, \`addOnPurchases\`. Lead pipeline: **new to contacted to qualified to proposal to won | lost**. Public packages: Starter **$299**, Growth **$599**, Premium **$999**. Stripe definitions in \`lib/billing.ts\`: Bronze **$499**, Silver **$999**, Gold **$1,999** (+ annual labels). Add-ons: extra social post $49, rush design $199, additional listing $99.
+Convex tables: \`leads\`, \`subscribers\`, \`clients\`, \`subscriptions\`, \`addOnPurchases\`. Lead pipeline: **new to contacted to qualified to proposal to won | lost**. Public packages list three tiers (**Starter**, **Growth**, **Premium**), while the Stripe definitions in \`lib/billing.ts\` use a higher three-tier **Bronze / Silver / Gold** ladder (with annual labels) plus add-ons for extra social posts, rush design, and additional listings.
 
 That dual ladder is not a typo in this write-up. It is the product honesty.
-
-![ROI calculator](/blog/cravees-catering-martech-agency-site/screenshots/roi-calculator.png)
 
 ## Where
 
@@ -2338,7 +2204,7 @@ Audience sits next to restaurant marketing shops, with a catering-only pitch: in
 
 ## When
 
-**2026-01-08.** \`8b80d36\` Initial commit: Next.js, Convex, Tailwind. Same morning OPPORTUNITIES. Afternoon PLAN. Market thesis lands day one: ~12k dedicated caterers, $60B+ industry framing, Starter/Growth/Premium sketch.
+**2026-01-08.** \`8b80d36\` Initial commit: Next.js, Convex, Tailwind. Same morning OPPORTUNITIES. Afternoon PLAN. Market thesis lands day one: ~12k dedicated caterers, national catering industry framing, Starter/Growth/Premium sketch.
 
 **2026-01-31 / 2026-02-05.** Sync. Prod build ready. Tailwind v4 globals \`@import\` fix.
 
@@ -2360,15 +2226,14 @@ Audience sits next to restaurant marketing shops, with a catering-only pitch: in
 
 I did not want another hospitality brochure with stock plate photography and a contact form that emails into the void.
 
-I wanted lead status enums next to subscription sync. I wanted an ROI calculator that routes into the same contact pipeline as the pricing CTA. I wanted newsletter double opt-in and a client portal sidebar even while \`/dashboard\` still 500s without Clerk. I wanted the public $299/$599/$999 story and the Stripe bronze/silver/gold amounts to be visible in the same repo so nobody pretends they already match.
+I wanted lead status enums next to subscription sync. I wanted an ROI calculator that routes into the same contact pipeline as the pricing CTA. I wanted newsletter double opt-in and a client portal sidebar even while \`/dashboard\` still 500s without Clerk. I wanted the public Starter/Growth/Premium cards and the higher Stripe Bronze/Silver/Gold ladder to be visible in the same repo so nobody pretends they already match.
 
 So the February issue board became the agency: close FAQ, social proof, pricing table, blog, book, analytics, ROI, newsletter, portal. March hardened SEO and Stripe. May made the public site survive missing secrets. August flipped robots headers on a site that actually answers.
 
 Would you ship the public Starter/Growth/Premium ladder first, or make the Stripe bronze/silver/gold amounts match the pricing page before the next catering discovery call?
 `;
 
-const COORDINATORAPP_COVER =
-  "/blog/coordinatorapp-api-queue-control-plane/cover.png";
+const COORDINATORAPP_COVER = "/blog/coordinatorapp-api-queue-control-plane/cover.png";
 
 const COORDINATORAPP_CONTENT = `![Coordinator home. Reliable queues for the APIs your product depends on](/blog/coordinatorapp-api-queue-control-plane/screenshots/home.png)
 
@@ -2388,15 +2253,11 @@ I built **Coordinator**. package name \`coordinatorapp\`, version **0.1.0**, pri
 
 Stack facts from the lockfile and tree, not the stale sitrep: **Next.js 16.2.6**, **React 19.2.6**, **Tailwind 4.3**, Bun, **Convex**, **Clerk**, **Stripe** checkout/portal/webhook with dynamic \`price_data\`, Sentry, PostHog, GA. Fifty-two commits. HEAD \`b7e9b3b\`.
 
-![Live pricing. Free / $29 / $79](/blog/coordinatorapp-api-queue-control-plane/screenshots/pricing.png)
-
 Surfaces that exist: \`/\` zinc lander with DashboardPreview (24,891 queued / 1,204 429s prevented / 2.4s retry; Stripe / GitHub / HubSpot rows), \`/pricing\`, \`/docs\` (every guide card says Coming soon), \`/privacy\`, \`/terms\`, \`/sign-in\`, \`/sign-up\`, \`/events/[eventId]\`, Stripe API routes under \`app/api/stripe/\`.
 
 Convex tables: \`waitlist\`, \`events\`, \`attendees\`, \`users\`, \`subscriptions\`, \`addOnPurchases\`. Waitlist mutation + \`WaitlistForm\` exist. **not wired into the May redesign homepage**. Event RSVP (Mar 20 #31) tracks capacity, dietary notes, confirmed/tentative/cancelled.
 
-![Billing drift. pricing page vs lib/billing.ts](/blog/coordinatorapp-api-queue-control-plane/screenshots/billing-drift.png)
-
-Money path split brain: **live pricing page** sells Starter Free / Pro **$29**/user/mo / Business **$79**/user/mo. **\`lib/billing.ts\`** (what checkout reads) prices Starter **$19**, Pro **$49**, Business **$149**, plus Extra Executions **$19** and Priority Support **$99**. OPPORTUNITIES still promises an **n8n** backend. There is **no n8n** in the tree. Homepage teases \`coordinator.queue(...)\`, the SDK is marketing, not a package.
+Billing-path split brain: the **live pricing page** advertises a free Starter tier with per-user Pro and Business tiers, whereas **\`lib/billing.ts\`** (what checkout actually reads) defines a paid Starter tier, different flat Pro and Business tiers, plus paid Extra Executions and Priority Support add-ons. OPPORTUNITIES still promises an **n8n** backend. There is **no n8n** in the tree. Homepage teases \`coordinator.queue(...)\`, the SDK is marketing, not a package.
 
 ## Where
 
@@ -2441,8 +2302,7 @@ So January named the category. February shipped the face. March fought www 500s,
 Would you fix the pricing page to match \`billing.ts\`, or ship Clerk keys to www before anyone can Start with GitHub?
 `;
 
-const HURLEYMC_COVER =
-  "/blog/hurley-mission-control-human-agent-comms/cover.png";
+const HURLEYMC_COVER = "/blog/hurley-mission-control-human-agent-comms/cover.png";
 
 const HURLEYMC_CONTENT = `## Who
 
@@ -2456,19 +2316,13 @@ I shipped Hurley Mission Control — a public HurleyUS repo whose README says th
 
 Stack facts: Next.js 16.2.1 App Router, React 19.2, Clerk, Convex, TypeScript, cmdk and framer-motion in the lockfile, package name flattened to \`web\` after the monorepo fight, packageManager bun@latest, local port 3410.
 
-![Dashboard — threads with dm group project ops kinds](/blog/hurley-mission-control-human-agent-comms/screenshots/dashboard-threads.png)
-
 The Convex schema is the product. users.kind is human or agent. Agents can carry agentId and machineId. Threads are dm, group, project, or ops. Messages support replyTo and optional type text|event|system. sendMessage checks clientMessageId before insert so retries do not double-post. Deliveries fan out to other members as queued rows with attempts and lastError. Presence tracks online and lastSeenAt.
 
 The web path is a thread grid with kind icons, a detail route for the feed, optimistic yellow sending states in the sprint writeup, and a quick-stats strip that literally advertises 2s message refresh. getThreads still collects all threads and filters membership in the handler — honest, not cute.
 
 Auth is hybrid. Clerk packages are real. useUser also reads localStorage userId and testUserId and can POST /api/sync-user to mint a Convex user for sprint testing without the full Clerk dance. The live root paints Redirecting... and aims at sign-in when that key is missing. Title in the document: HurleyUS Mission Control.
 
-![Daemon stub and OpenClaw plugin WIP](/blog/hurley-mission-control-human-agent-comms/screenshots/daemon-plugin-wip.png)
-
 Honesty on the edges: apps/daemon/src/index.ts is two console.log lines and a TODO to subscribe to assigned threads and relay into a local OpenClaw session. packages/channel-plugin is a README promising send, reply, and receive mapping — not an implemented adapter. PLAN.md checkboxes still look more empty than the sprint summary claims. That gap is the story, not a cover-up.
-
-![Vercel monorepo thrash](/blog/hurley-mission-control-human-agent-comms/screenshots/vercel-thrash.png)
 
 The secondary plot is deploy theater.
 
@@ -2519,7 +2373,7 @@ If you care about local SEO plumbing, directory registries, or how a two-week Sa
 
 I shipped \`HurleyUS/citation-manager\`. Public TypeScript repo, package **0.0.1**, **83** commits, HEAD \`78e9fb1\`.
 
-GitHub description is blunt: manage business listings across 1000+ directories. **Uberall competitor.** The README narrows it to **958+** directories and names Uberall, BrightLocal, and Yext as the alternatives it wants to undercut on price ($99 vs $500–2000/mo copy in the roadmap).
+GitHub description is blunt: manage business listings across 1000+ directories. **Uberall competitor.** The README narrows it to **958+** directories and names Uberall, BrightLocal, and Yext as the enterprise alternatives it wants to undercut on pricing in the roadmap.
 
 Stack on the box: **Next.js 16.2**, React 19, **Convex**, Tailwind v4, Bun, Lucide, Puppeteer, Argon2. Clerk and \`@convex-dev/auth\` sit in \`package.json\`; Fallow marks both unused while the UI talks to \`/api/auth\` and \`localStorage\` tokens.
 
@@ -2578,8 +2432,7 @@ The registry is real. The competitor framing is real. The production URL on the 
 If you run citations for clients: would you trust a 958-row registry with honest \`pending\` states more than a vendor dashboard that always says "submitted"? What is the minimum live integration (Google only) before this is worth putting a real domain on?
 `;
 
-const BARBQUEWAGON_COVER =
-  "/blog/barbquewagon-bryson-city-hickory-smokehouse-site/cover.png";
+const BARBQUEWAGON_COVER = "/blog/barbquewagon-bryson-city-hickory-smokehouse-site/cover.png";
 
 const BARBQUEWAGON_CONTENT = `![Bar-B-Que Wagon homepage. Slow Smoked / Hand Pulled / Soul Fed over the Main Street sign](/blog/barbquewagon-bryson-city-hickory-smokehouse-site/screenshots/home.png)
 
@@ -2646,12 +2499,9 @@ The custom domain is still dark. The Vercel alias is live. The Instagram link is
 If you were standing at 610 Main tonight, which plate would you order before the kitchen sells out?
 `;
 
-const SANTABOX_COVER =
-  "/blog/santabox-charity-lootbox-rebuild/cover.png";
+const SANTABOX_COVER = "/blog/santabox-charity-lootbox-rebuild/cover.png";
 
-const SANTABOX_CONTENT = `![SantaBox home. Christmas 2026 campaign](/blog/santabox-charity-lootbox-rebuild/screenshots/home.png)
-
-## Who
+const SANTABOX_CONTENT = `## Who
 
 I got tired of charity landers that look like Christmas and behave like a brochure.
 
@@ -2665,9 +2515,7 @@ I built **SantaBox.org**. Package \`santabox.org\`, version **0.1.0**, private u
 
 Stack facts from the lockfile and tree: **Next.js 16.1.6**, **React 19.2.4**, **Tailwind 4.1**, Bun, **Convex** schema for gift boxes / donations / donors / subscribers / nonprofits / partner inquiries / impact stories, **Clerk** (optional when keys missing), **Stripe** checkout + subscribe APIs, Resend, Sentry, PostHog. Forty-two commits. HEAD \`67712cb\`.
 
-Donate presets: $25 stocking · $50 half box · $75 small · $100 full (default) · $150 premium · $250 two boxes. Cover processing fees (\`2.9% + $0.30\`) so the gift side can stay whole. Subscribe UI/schema: **$10/mo** or **$100/yr**.
-
-![Donate presets](/blog/santabox-charity-lootbox-rebuild/screenshots/donate.png)
+Donate presets span six gift tiers from stocking and half-box through full (default), premium, and two-box options, with an option to cover standard card processing fees so the gift side stays whole. The subscribe UI and schema support monthly and annual recurring tiers.
 
 ## Where
 
@@ -2718,8 +2566,7 @@ The money path is real enough to document: fee cover math, taxReceiptSent boolea
 What would you delete first if you found another vertical's partner logos still living in your charity repo: the logos, or the launch date?
 `;
 
-const SHIPTHING_COVER =
-  "/blog/shipthing-contacts-spine-not-carrier-rates/cover.png";
+const SHIPTHING_COVER = "/blog/shipthing-contacts-spine-not-carrier-rates/cover.png";
 
 const SHIPTHING_CONTENT = `![ShipThing home. lead form + signed-in contacts table](/blog/shipthing-contacts-spine-not-carrier-rates/screenshots/home-contacts.png)
 
@@ -2737,11 +2584,9 @@ I built **ShipThing**. Package \`shipthing\` **0.1.0**, public under **michaelmo
 
 Stack from the lockfile: **Next.js 16.1.1**, **React 19.2.3**, Tailwind **4**, Bun, **Clerk**, **Convex**, **Resend** + React Email, **Sentry** (org \`hustle-launch\`, project \`shipthing\`), PostHog, zod 4, react-hook-form, Radix/shadcn UI. \`stripe\` sits in dependencies with a long \`.cursor/rules/STRIPE.md\`. **Zero app imports.** Thirty-nine commits. HEAD \`9f91d97\`.
 
-![PLAN.md Not Started vs what the tree actually contains](/blog/shipthing-contacts-spine-not-carrier-rates/screenshots/plan-vs-shipped.png)
-
 Surfaces that exist: \`/\` lead form ("Be the first to contact us!" / Send Message with name, 10-digit phone, email, message) plus signed-in **Contacts** table with delete; \`/login\`; \`/sentry-example-page\`; API routes \`/api/send/notification\` and \`/api/send/confirmation\`; \`proxy.ts\` Clerk middleware file; \`sitemap.ts\` / \`robots.ts\`.
 
-Convex schema is a single \`contacts\` table. Search index on name, indexes by name/phone/email/page. Notification mail sends from \`Notifications <notify@uncap.us>\` to \`michaelmonetized@gmail.com\` and \`8285931935@vtext.com\`. Confirmation is a short "Hey {name}, we received your message" React Email.
+Convex schema is a single \`contacts\` table. Search index on name, indexes by name/phone/email/page. Notification mail sends from \`Notifications <notify@uncap.us>\` to the operator email and an SMS gateway address. Confirmation is a short "Hey {name}, we received your message" React Email.
 
 Navbar lists Security, Auth, Layout, Typography, Forms, Analytics, Error Tracking, Email, Realtime Data Sync, APIs, More. **No \`/features/*\` pages** in the tree. Footer still links Learn / Examples / nextjs.org from create-next-app.
 
@@ -2754,8 +2599,6 @@ Code: [github.com/michaelmonetized/shipthing](https://github.com/michaelmonetize
 ![proxy.ts + check:proxy Next 16 guardrail](/blog/shipthing-contacts-spine-not-carrier-rates/screenshots/proxy-guardrail.png)
 
 Audience sits next to every "I'll bolt carriers on next sprint" SaaS skeleton. Sibling operator furniture: Fallow gate notes in \`AGENTS.md\`, Bun-only local law, Blacksmith/Vercel prebuilt rules, env.template for Clerk + Resend + Convex.
-
-![Resend notification + confirmation lead path](/blog/shipthing-contacts-spine-not-carrier-rates/screenshots/resend-lead-path.png)
 
 ## When
 
@@ -2785,7 +2628,7 @@ The shipping product needed a spine before it needed a carrier SDK, and the spin
 
 Next 16 renamed the middleware file. I wanted a script that fails if \`middleware.ts\` comes back (\`bun run check:proxy\`).
 
-A lead form that emails me and texts \`8285931935@vtext.com\` is a product loop I can prove. A FedEx rate matrix I never integrated is not.
+A lead form that emails me and triggers an SMS gateway alert is a product loop I can prove. A FedEx rate matrix I never integrated is not.
 
 Naming the repo ShipThing and leaving PLAN.md full of unchecked USPS boxes is more useful as an operator story than as a fake launch post.
 
@@ -2828,8 +2671,7 @@ Perf demos that force SQL as destiny are a tax. A Convex cart with expiry beats 
 Who else stars templates that document routes they never created?
 `;
 
-const MISSION_CONTROL_TUI_COVER =
-  "/blog/mission-control-go-tui-p10k-portfolio-ops/cover.png";
+const MISSION_CONTROL_TUI_COVER = "/blog/mission-control-go-tui-p10k-portfolio-ops/cover.png";
 
 const MISSION_CONTROL_TUI_CONTENT = `![p10k-style TUI zones. status, search, project list, chat, totals](/blog/mission-control-go-tui-p10k-portfolio-ops/screenshots/tui-p10k-layout.png)
 
@@ -2849,9 +2691,7 @@ Shipped local stack: **Go 1.25.4**, Charm **Bubble Tea** + Lipgloss, \`cmd/mc\` 
 
 ![Shell suite mc-* with --json](/blog/mission-control-go-tui-p10k-portfolio-ops/screenshots/shell-suite-json.png)
 
-Phase 2 scaffold: \`apps/web\` \`@mission-control/web@2.0.0\`. Next **16.1.0**, React 19, Clerk, Convex on port **3410**. Schema: users (GitHub + BYO Claude key + Stripe customer + free minutes), repos, workspaces (Fly VM lifecycle), usageRecords, threads/messages (**sender user|openclaw**), webhookEvents. \`services/vm-manager\` Go service for Fly Machines, terminal WebSocket relay, $0.02/min, idle kill.
-
-![Phase 2 cloud. repos workspaces usage Fly VMs](/blog/mission-control-go-tui-p10k-portfolio-ops/screenshots/phase2-cloud-vm.png)
+Phase 2 scaffold: \`apps/web\` \`@mission-control/web@2.0.0\`. Next **16.1.0**, React 19, Clerk, Convex on port **3410**. Schema: users (GitHub + BYO Claude key + Stripe customer + free minutes), repos, workspaces (Fly VM lifecycle), usageRecords, threads/messages (**sender user|openclaw**), webhookEvents. \`services/vm-manager\` Go service for Fly Machines, terminal WebSocket relay, per-minute usage metering, and idle kill.
 
 Not the HurleyUS human|agent deliveries plane. PLAN.md still mentions Ink/React. the entrypoint is Bubble Tea. March 21 "Phases 3–7 Complete" is mostly docs + scaffold burst. No dedicated public homepage on this repo; \`vercel.json\` only sets robots index,follow. HEAD **fd25166**. **22** commits.
 
@@ -2976,20 +2816,9 @@ If you already run twelveux Glass, what breaks first when you try SVG displaceme
 ![About page on Glass Design System](/blog/glass-design-system-apple-svg-refraction-showcase/screenshots/about.png)
 `;
 
-const BREAZYAPP_COVER =
-  "/blog/breazyapp-pocket-peo-aes-before-stripe/cover.png";
+const BREAZYAPP_COVER = "/blog/breazyapp-pocket-peo-aes-before-stripe/cover.png";
 
-const BREAZYAPP_CONTENT = `# BreazyApp pocket PEO
-
-**Slug:** breazyapp-pocket-peo-aes-before-stripe
-
-**Excerpt:** Next.js 16 + Convex + Clerk pocket PEO for chain restaurants. Four portals. Waitlist live. Billing UI 49/location + 4/employee. No stripe package. HEAD 2402b35.
-
-**Tags:** breazyapp, peo, hr, payroll, restaurants, nextjs, convex, clerk, hurleyus
-
----
-
-![home](/blog/breazyapp-pocket-peo-aes-before-stripe/screenshots/home.png)
+const BREAZYAPP_CONTENT = `![BreazyApp pocket PEO homepage](/blog/breazyapp-pocket-peo-aes-before-stripe/screenshots/home.png)
 
 ## Who
 
@@ -3016,8 +2845,7 @@ Portal shells and field protection before pretending checkout shipped.
 Which tool would you delete first across five restaurants?
 `;
 
-const ITOUR_GOLF_COVER =
-  "/blog/itour-golf-tour-lander-ahead-of-deploy/cover.png";
+const ITOUR_GOLF_COVER = "/blog/itour-golf-tour-lander-ahead-of-deploy/cover.png";
 
 const ITOUR_GOLF_CONTENT = `![iTour.golf HEAD homepage mock. May 12 2027 inaugural, Join iLeague to Qualify](/blog/itour-golf-tour-lander-ahead-of-deploy/screenshots/home.png)
 
@@ -3050,15 +2878,13 @@ Convex \`web/convex/schema.ts\` is tour-shaped: \`users\` (creator|fan|admin), \
 
 What is also true on pack day:
 
-- **Live www** still markets **"2026 Season Now Open"**, **18 Stops / 18 Courses / 1 Champion**, a fake **Desert Classic** at Pebble Beach, a fake leaderboard, and a **$3.5M+** prize-pool story aimed at a Sept 9 **2026** Augusta finale.  
+- **Live www** still markets **"2026 Season Now Open"**, **18 Stops / 18 Courses / 1 Champion**, a fake **Desert Classic** at Pebble Beach, a fake leaderboard, and an inflated multi-million prize-pool story aimed at a Sept 9 **2026** Augusta finale.  
 - **Repo HEAD** \`page.tsx\` is the amber rewrite: **36-week** season, **May 12, 2027** inaugural, **Top 54 to iConference**, qualify-via-iLeague funnel.  
 - \`layout.tsx\` SEO says **36 weeks, 36 courses**; the hero says **18 courses of their choice**. PLAN/OPPORTUNITIES still say top **18**. Brain + footer say top **54**.  
 - CHANGELOG 1.0.0 still claims "golf course discovery and booking." sitrep.md still says **PROTOTYPE** with last commit stamped **2026-01-31**.  
 - Mobile is an Expo stub that renders the words **Mobile App**.  
 
 That gap is the product story.
-
-![Live vs HEAD deploy drift mock](/blog/itour-golf-tour-lander-ahead-of-deploy/screenshots/live-vs-head.png)
 
 ## Where
 
@@ -3170,8 +2996,7 @@ Browser greens are a context switch. A cd-hook heatmap makes latency a product b
 **Engagement Q:** If your cd alias paints a heatmap, what latency makes you delete the alias?
 `;
 
-const NIRI_MACOS_COVER =
-  "/blog/niri-macos-scrollable-tiling-swift-ax-port/cover.png";
+const NIRI_MACOS_COVER = "/blog/niri-macos-scrollable-tiling-swift-ax-port/cover.png";
 
 const NIRI_MACOS_CONTENT = `![niri-macos scrollable column strip concept](/blog/niri-macos-scrollable-tiling-swift-ax-port/screenshots/scroll-strip-concept.png)
 
@@ -3223,8 +3048,7 @@ I also wanted the honesty layer. Shipping AUTOPSY.md next to a polished README i
 Would you rather run scrollable tiling as **native Swift + Accessibility + skhd**, or stay on **PaperWM.spoon** and keep the Lua runtime, and what would make you trust a 0.1.0 WM with four commits and 112 tests?
 `;
 
-const CODEFOLIO_COVER =
-  "/blog/codefolio-spec-first-github-portfolio-saas/cover.png";
+const CODEFOLIO_COVER = "/blog/codefolio-spec-first-github-portfolio-saas/cover.png";
 
 const CODEFOLIO_CONTENT = `![Codefolio marketing hero: Public Beta + Get started free](/blog/codefolio-spec-first-github-portfolio-saas/screenshots/marketing-hero.png)
 
@@ -3242,8 +3066,6 @@ I built **Codefolio**, package \`codefolio\` **0.1.0**, **private** under **mich
 
 Stack from package.json: **Next.js 16.2.6**, **React 19.2.6**, Tailwind **4.3**, Bun, **Clerk** (\`@clerk/nextjs\` ^7.3.3), **Convex** ^1.38.0, \`stripe\` + \`@stripe/stripe-js\`, \`resend\`, \`posthog-js\`, \`@sentry/nextjs\`, radix-ui, next-themes (dark default). Three commits. HEAD \`c499a72\`.
 
-![Free / Pro $9 / Team $29 pricing grid](/blog/codefolio-spec-first-github-portfolio-saas/screenshots/pricing-tiers.png)
-
 Surfaces that exist in the tree:
 
 - Marketing: \`/\`, \`/features\`, \`/pricing\`, \`/about\`, \`/blog\`, \`/careers\`, \`/examples\`, \`/privacy\`, \`/terms\`, \`/login\`, \`/signup\`
@@ -3252,7 +3074,7 @@ Surfaces that exist in the tree:
 
 Convex schema is five tables: \`profiles\`, \`projects\`, \`analytics\`, \`subscriptions\`, \`githubSyncs\`. GitHub sync action pulls \`api.github.com/users/{username}/repos?per_page=100&sort=updated&type=owner\` and upserts. Plan limits in \`lib/types.ts\`: Free 6 pins / 7-day analytics; Pro unlimited + custom domain + 90 days + case studies + remove branding; Team 5 members + 365-day analytics.
 
-Pricing cards match: **Free**, **Pro $9/mo**, **Team $29/mo**.
+Pricing cards match three tiers: **Free**, **Pro**, and **Team**.
 
 What does **not** exist: \`app/api/**\` (no Stripe webhook route handlers), a \`/demo\` page (Hero still links there), a live deploy on the probed Vercel hostnames, or ownership of **codefolio.dev**.
 
@@ -3291,8 +3113,7 @@ A portfolio platform is a different product from a personal site, and I wanted t
 **Engagement Q:** When your OG URL names a \`.dev\` you do not control and your Hero invents 10K users, do you fix the domain story first, or the fake social proof?
 `;
 
-const STRIPE_CONVEX_COVER =
-  "/blog/stripe-convex-email-payments-theo-unpublished/cover.png";
+const STRIPE_CONVEX_COVER = "/blog/stripe-convex-email-payments-theo-unpublished/cover.png";
 
 const STRIPE_CONVEX_CONTENT = `![stripe-convex API surface: Pay, Cart, Checkout, Has, Convex exports](/blog/stripe-convex-email-payments-theo-unpublished/screenshots/api-surface.png)
 
@@ -3317,8 +3138,6 @@ Theo lane (t3dotgg/stripe-recommendations): \`getOrCreateStripeCustomer\`, \`syn
 ![Theo helpers vs stale report header](/blog/stripe-convex-email-payments-theo-unpublished/screenshots/theo-compliance.png)
 
 HEAD \`22e099e\` is PR **#13**: \`AddToCart\` gains \`isSubscription\` + \`planId\`; subscriptions default to direct checkout unless \`addToCart\` forces the cart path.
-
-![AddToCart subscription compound API](/blog/stripe-convex-email-payments-theo-unpublished/screenshots/addtocart-subscription.png)
 
 sitrep.md says **SHIPPED**. ROADMAP still has package publication unchecked. \`.github/workflows/publish.yml\` waits for a GitHub Release. Releases: **zero**. Public registry package stripe-convex: **404**. README still shows the version badge. LICENSE and README footer: **© Michael Shilman**. package.json author: Michael Hurley.
 
@@ -3359,8 +3178,7 @@ Every monetized Convex app was going to need the same Stripe spine, and copying 
 **Engagement Q:** When sitrep says SHIPPED and the registry returns 404, which status do you put in the blog title?
 `;
 
-const BUNDX_INIT_COVER =
-  "/blog/bundx-init-nextjs-unique-localhost-https-caddy/cover.png";
+const BUNDX_INIT_COVER = "/blog/bundx-init-nextjs-unique-localhost-https-caddy/cover.png";
 
 const BUNDX_INIT_CONTENT = `![Install flow](/blog/bundx-init-nextjs-unique-localhost-https-caddy/screenshots/install-flow.png)
 
@@ -3425,8 +3243,7 @@ Parallel Next apps on one port break auth providers. Clerk and friends want real
 **Engagement Q:** How many Next apps do you run locally before \`localhost:3000\` starts lying to your auth provider?
 `;
 
-const ORCLAWSTRATOR_COVER =
-  "/blog/orclawstrator-swift-appkit-to-go-tui-openclaw-gateway/cover.png";
+const ORCLAWSTRATOR_COVER = "/blog/orclawstrator-swift-appkit-to-go-tui-openclaw-gateway/cover.png";
 
 const ORCLAWSTRATOR_CONTENT = `![Orclawstrator TUI dashboard. projects, agents, branches, stacks](/blog/orclawstrator-swift-appkit-to-go-tui-openclaw-gateway/screenshots/tui-dashboard.png)
 
@@ -3495,8 +3312,7 @@ Saying “mission control” three times in the org without naming which one tal
 When README recommends the Go TUI but linguist still reports Swift, which runtime owns the product title?
 `;
 
-const HUSTLEPAY_COVER =
-  "/blog/hustlepay-guest-claim-tokens-auth-agnostic-stripe/cover.png";
+const HUSTLEPAY_COVER = "/blog/hustlepay-guest-claim-tokens-auth-agnostic-stripe/cover.png";
 
 const HUSTLEPAY_CONTENT = `![Guest claim flow](/blog/hustlepay-guest-claim-tokens-auth-agnostic-stripe/screenshots/guest-claim-flow.png)
 
@@ -3531,8 +3347,7 @@ Guest rows without a claim bridge orphan purchases at signup. Auth-agnostic mean
 **Engagement Q:** When @hustlepay/react only exports VERSION, do you import Pay from @core — or wait for the TODOs?
 `;
 
-const KITCHEN_COVER =
-  "/blog/kitchen-cloud-native-project-store/cover.png";
+const KITCHEN_COVER = "/blog/kitchen-cloud-native-project-store/cover.png";
 
 const KITCHEN_CONTENT = `![Kitchen home: cloud-native project store](/blog/kitchen-cloud-native-project-store/screenshots/home.png)
 
@@ -3571,16 +3386,13 @@ Honest codename. Launch gate blocks PH/HN until Mirror demo is true. Dual honest
 **Engagement Q:** If your editor already saves to disk, what would have to be true before you deleted \`git add\`: live Versions on another machine, or a merge UI you trust more than conflict markers?
 `;
 
-const HUSTLEMAIL_COVER =
-  "/blog/hustlemail-com-eight-dollar-lander-missing-signup/cover.png";
+const HUSTLEMAIL_COVER = "/blog/hustlemail-com-eight-dollar-lander-missing-signup/cover.png";
 
-const HUSTLEMAIL_CONTENT = `![Home hero](/blog/hustlemail-com-eight-dollar-lander-missing-signup/screenshots/home-hero.png)
-
-## Who
+const HUSTLEMAIL_CONTENT = `## Who
 
 I keep a private GitHub org full of product shells. Some are real apps. Some are landers that talk like apps.
 
-For operators who need the honest split between a **$8/mo email-marketing marketing site** and the separate Resend mail-client monorepo that actually moves mail.
+For operators who need the honest split between a **low-cost email-marketing lander** and the separate Resend mail-client monorepo that actually moves mail.
 
 ## What
 
@@ -3592,14 +3404,10 @@ What the UI claims:
 
 - Hero: Email marketing, **minus the bloat**. CTAs to \`/signup\` and \`/docs\`.
 - Social proof strip: **10K+ Active Users** / **50M+ Emails Sent** (no backend in this tree to back that).
-- Competitor cards: Mailchimp \`$20+/mo\`, ConvertKit \`$29+/mo\`, HustleMail **\`$8/mo\`**.
-- Pricing: **Starter Free** (500 subs / 1,000 emails), **Pro $8/mo** (5,000 subs, unlimited emails, sequences, A/B, custom branding), **Business $24/mo** (25,000, dedicated IP, API, phone). Annual Pro copy: **$80/year**.
+- Competitor cards position HustleMail as a low-cost alternative to Mailchimp and ConvertKit.
+- Pricing tiers: **Starter Free** (500 subs / 1,000 emails), **Pro** (5,000 subs, unlimited emails, sequences, A/B, custom branding, with an annual discount option), and **Business** (25,000 subs, dedicated IP, API, phone).
 - FAQ text says Stripe + PayPal, 14-day trial, 30-day refund (still no Stripe in deps).
 - Brand red: Tailwind \`brand.500 = #ef4444\`.
-
-![Pricing plans](/blog/hustlemail-com-eight-dollar-lander-missing-signup/screenshots/pricing-plans.png)
-
-![Competitor table](/blog/hustlemail-com-eight-dollar-lander-missing-signup/screenshots/competitor-table.png)
 
 Real \`page.tsx\` routes: \`/\`, \`/features\`, \`/pricing\`, \`/docs\`.
 
@@ -3636,11 +3444,10 @@ Local inspect clone: \`/tmp/cf-inspect/hustlemail-com\` @ \`ab984f2\`.
 
 A lander that prices against ConvertKit still needs a \`/signup\` route before it is a product story. 10K+/50M+ on a four-page private repo is copy, not telemetry. The real mail work in this org lives in the Resend client; this pack keeps those narratives apart.
 
-**Engagement Q:** How many of your $8/mo SaaS repos are four marketing pages with a missing \`/signup\`?
+**Engagement Q:** How many of your low-cost SaaS repos are four marketing pages with a missing \`/signup\`?
 `;
 
-const NVIBE_COVER =
-  "/blog/nvibe-neovim-cursor-coderabbit-layout-until-it-works/cover.png";
+const NVIBE_COVER = "/blog/nvibe-neovim-cursor-coderabbit-layout-until-it-works/cover.png";
 
 const NVIBE_CONTENT = `![nvibe layout: left AI panel, editor, bottom tools](/blog/nvibe-neovim-cursor-coderabbit-layout-until-it-works/screenshots/layout-concept.png)
 
@@ -3716,8 +3523,7 @@ I also wanted the diary of actually making Neovim splits behave. The commit mess
 Would you hard-depend on **NvChad's terminal module** to glue Cursor Agent + CodeRabbit into Neovim, or keep AI in separate panes forever? And does a commit titled **"it works!"** after a day of \`wincmd\` hell earn more trust than a polished 0.1.0 badge?
 `;
 
-const COMPARE_COVER =
-  "/blog/compare-git-isolated-command-benchmarker/cover.png";
+const COMPARE_COVER = "/blog/compare-git-isolated-command-benchmarker/cover.png";
 
 const COMPARE_CONTENT = `![Git-isolated A/B workflow](/blog/compare-git-isolated-command-benchmarker/screenshots/workflow-isolation.png)
 
@@ -3780,8 +3586,7 @@ Back-to-back \`time\` is a shared-state measurement pretending to be a tool meas
 **Engagement Q:** When you A/B two CLIs, what is the one variable you pretend you controlled, and which dirty-tree / warm-cache factor actually won?
 `;
 
-const BASHFORMER_COVER =
-  "/blog/bashformer-ink-flappy-after-c-sdl-cleanup/cover.png";
+const BASHFORMER_COVER = "/blog/bashformer-ink-flappy-after-c-sdl-cleanup/cover.png";
 
 const BASHFORMER_CONTENT = `![Ink Flappy frame](/blog/bashformer-ink-flappy-after-c-sdl-cleanup/screenshots/ink-flappy-frame.png)
 
@@ -3840,8 +3645,7 @@ Deleting the C/SDL pile was a product decision. Pipe.scored is more honest than 
 **Engagement Q:** Keep the pure-bash platformer beside Ink Flappy, or split so the README stops lying by omission?
 `;
 
-const REDACTTHING_COVER =
-  "/blog/redactthing-streamer-pii-mv3-jquery-ghost-iframe-gap/cover.png";
+const REDACTTHING_COVER = "/blog/redactthing-streamer-pii-mv3-jquery-ghost-iframe-gap/cover.png";
 
 const REDACTTHING_CONTENT = `![Five redaction modes](/blog/redactthing-streamer-pii-mv3-jquery-ghost-iframe-gap/screenshots/modes-matrix.png)
 
@@ -3881,13 +3685,11 @@ Streamer PII is a content-script problem. The repo still ships the unused jQuery
 const HUSTLEDESK_COVER =
   "/blog/hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain/cover.png";
 
-const HUSTLEDESK_CONTENT = `![Home hero](/blog/hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain/screenshots/home-hero.png)
-
-## Who
+const HUSTLEDESK_CONTENT = `## Who
 
 I keep a private GitHub org full of product shells. Some are real apps. Some are landers that talk like apps. Some claim a domain that answers something else entirely.
 
-This pack is for operators who need the honest split between a **$8/mo flat helpdesk marketing site** and the **WordPress parking page** currently living at hustledesk.com.
+This pack is for operators who need the honest split between a **flat-rate helpdesk marketing site** and the **WordPress parking page** currently living at hustledesk.com.
 
 ## What
 
@@ -3897,17 +3699,13 @@ Stack facts from \`package.json\`: Next **16.2.6**, React **19.2.6**, Tailwind *
 
 What the UI claims:
 
-- Hero: "Support tickets, **nothing more**." Subhead inbox zero. Price line **$8/mo. Really.**
+- Hero: "Support tickets, **nothing more**." Subhead focuses on inbox zero with a flat-rate positioning line.
 - CTAs: **Start Free Trial** to \`https://app.hustledesk.com/signup\`, **See Features** to \`/features\`. Header **Sign in** to \`https://app.hustledesk.com/login\`.
 - Home **inbox mock**: Sarah Chen "Can't reset password" (SLA: 28m left), Mike Johnson, Emily Davis. chrome window, not a product screenshot.
 - Feature grid: Email Inbound, Ticket Inbox, Canned Responses, SLA Timers, Team Assignment, **HustleChat Integration**.
-- Competitor cards: Zendesk \`$55+\`, Freshdesk \`$18+\`, Help Scout \`$25+\` (per user) vs HustleDesk **\`$8\` flat · Unlimited users**.
-- Pricing: **one** plan. $8/month flat; team-of-5 table ends at Zendesk **$3,300/yr** vs HustleDesk **$96/yr** ("Save $3,204/year…").
+- Competitor cards compare per-seat incumbent pricing (Zendesk, Freshdesk, Help Scout) against HustleDesk's flat-rate unlimited-users positioning.
+- Pricing: **one** flat monthly plan, paired with a team-of-five annual savings comparison table against Zendesk.
 - Brand sky: Tailwind \`--color-hustle-500 = #0ea5e9\` / \`600 = #0284c7\`.
-
-![Pricing flat $8](/blog/hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain/screenshots/pricing-flat.png)
-
-![Competitor table](/blog/hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain/screenshots/competitor-table.png)
 
 Real \`page.tsx\` routes: \`/\`, \`/features\`, \`/pricing\`, \`/docs\`.
 
@@ -3915,9 +3713,7 @@ Linked but **missing in-repo**: \`/privacy\`, \`/terms\`, and the docs children 
 
 ![Docs dead links](/blog/hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain/screenshots/docs-dead-links.png)
 
-![Missing routes + app 301](/blog/hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain/screenshots/missing-routes.png)
-
-This is not \`hustlemail-com\`. that sibling is the **email-marketing** $8 lander (red \`#ef4444\`, Free/$8/$24, in-repo missing \`/signup\`). Different product claim. Different brand. Different honesty bug.
+This is not \`hustlemail-com\`. that sibling is the **email-marketing** low-cost lander (red \`#ef4444\`, three-tier shell, in-repo missing \`/signup\`). Different product claim. Different brand. Different honesty bug.
 
 ## Where
 
@@ -3944,13 +3740,12 @@ Local inspect clone: \`/tmp/cf-inspect/hustledesk-com\` @ \`d446e97\`.
 
 ## Why
 
-A Zendesk-price lander still needs an auth surface that is not a WordPress 301. "Save $3,204/year" on a four-page private repo is table copy, not a billed product. hustlemail-com already told the $8 lander story for email marketing. this pack is the **helpdesk** twin with a **domain that answers something else**.
+A Zendesk-undercutting lander still needs an auth surface that is not a WordPress 301. Annual savings callouts on a four-page private repo are table copy, not a billed product. hustlemail-com already told the low-cost lander story for email marketing; this pack is the **helpdesk** twin with a **domain that answers something else**.
 
 How many of your SaaS domains currently serve a default WordPress "Make extra income" front page while the Next lander never shipped?
 `;
 
-const SHIPPREP_COVER =
-  "/blog/shipprep-default-apply-biome-tsgo-blacksmith-vercel-off/cover.png";
+const SHIPPREP_COVER = "/blog/shipprep-default-apply-biome-tsgo-blacksmith-vercel-off/cover.png";
 
 const SHIPPREP_CONTENT = `## Who
 
@@ -4008,8 +3803,7 @@ Audit-only tools leave you copy-pasting. Blacksmith prebuilt plus Vercel git dis
 **Engagement Q:** Keep APPLY as the default, or flip to \`--audit\` default so a typo cannot rewrite twelve package scripts?
 `;
 
-const IPRO_COVER =
-  "/blog/ipro-golf-agency-lander-ecosystem-hub/cover.png";
+const IPRO_COVER = "/blog/ipro-golf-agency-lander-ecosystem-hub/cover.png";
 
 const IPRO_CONTENT = `![iPro.golf agency homepage mock: hero, ecosystem chips, services](/blog/ipro-golf-agency-lander-ecosystem-hub/screenshots/home.png)
 
@@ -4029,13 +3823,11 @@ README one-liner: connective tissue between influencers and golf courses, countr
 
 Stack on the box: **Next.js 16.2**, **React 19**, Tailwind v4, Geist, a full shadcn/Radix tree, Bun lockfile, Vercel. Package name **web**, version **0.1.0**. Repo private. Site public at [www.ipro.golf](https://www.ipro.golf) (apex 308s to www). Ten commits. HEAD \`b8dfdba\`.
 
-![Retainer pricing mock: Starter / Growth / Premium](/blog/ipro-golf-agency-lander-ecosystem-hub/screenshots/services-pricing.png)
-
 Agency retainers on the home page (this is the services brochure, separate from the creator billing product and the tour season product):
 
-1. **Starter** $1,997/mo (refresh, social setup, GBP, reporting)
-2. **Growth** $4,997/mo (most popular: full social, email, content, paid, strategy)
-3. **Premium** $9,997+/mo (video, influencer campaigns, events, member acquisition, dedicated team)
+1. **Starter** retainer (refresh, social setup, GBP, reporting)
+2. **Growth** retainer (most popular: full social, email, content, paid, strategy)
+3. **Premium** retainer (video, influencer campaigns, events, member acquisition, dedicated team)
 
 Services grid: Brand Design, Web Development, Social Media, Local SEO, Email Marketing, Video Production. CTAs go to \`/contact\` and \`/case-studies\`.
 
@@ -4044,7 +3836,7 @@ What is also true on pack day:
 - **Live www title matches HEAD**, unlike the iTour pack where production still serves a fake 2026 season shell.
 - \`layout.tsx\` points Open Graph at \`/og-image.png\`. That file is missing from \`public/\`. curl returns **404**.
 - Contact \`handleSubmit\` is a one-second \`setTimeout\` with a TODO for Resend. Phone is **(555) GOLF-PRO**. Email \`hello@ipro.golf\`.
-- Case studies (Highland Links, Coastal Resort & Spa, Valley Municipal) are fiction. Feb 9 AUTOPSY said the quiet part out loud; home metrics later sit at 50+ / 35% / 2.5x / $1.8M instead of the autopsy's 120+ / 47% / $2.4M.
+- Case studies (Highland Links, Coastal Resort & Spa, Valley Municipal) are fiction. Feb 9 AUTOPSY said the quiet part out loud; even after revising the hero stat cards down from the autopsy's earlier claims, the numbers remain illustrative marketing copy.
 - \`package.json\` still lists Clerk, Stripe, Convex, PostHog, Resend, react-email. Fallow REVIEW: unused. No \`convex/\` tree. No \`app/api\`. Layout has no Clerk provider.
 - \`/ileague\`, \`/itour\`, \`/iconf\` on this repo are **Coming Soon / waitlist shells**. The real products are separate repos and separate packs.
 - Agency \`/itour\` copy still says **National Amateur Golf Tour** and a 2026 regional event grid. That fights the packed iTour creator-tour / May 2027 story. Call the conflict; do not merge the posts.
@@ -4138,8 +3930,7 @@ Assessment strip that advertises Lighthouse without shipping it, and a service w
 **Engagement Q:** Add PageSpeed/Lighthouse and drop the dual-load SW tonight, or leave v1.0 lying in its own description?
 `;
 
-const FREVIEW_COVER =
-  "/blog/freview-five-reviews-six-sections-observability-gate/cover.png";
+const FREVIEW_COVER = "/blog/freview-five-reviews-six-sections-observability-gate/cover.png";
 
 const FREVIEW_CONTENT = `![Five marketed reviews vs six REVIEW.md sections](/blog/freview-five-reviews-six-sections-observability-gate/screenshots/six-sections.png)
 
@@ -4203,16 +3994,13 @@ Terminal scrollback is a graveyard. \`REVIEW.md\` survives. "Five reviews" was t
 **Engagement Q:** If your pre-push suite marketed five checks, which sixth gate would you sneak in first: observability, license, or "did CI prettier already fight you"?
 `;
 
-const HUSTLECONVERT_COVER =
-  "/blog/hustleconvert-com-eight-dollar-popup-lander-nxdomain/cover.png";
+const HUSTLECONVERT_COVER = "/blog/hustleconvert-com-eight-dollar-popup-lander-nxdomain/cover.png";
 
-const HUSTLECONVERT_CONTENT = `![Home hero](/blog/hustleconvert-com-eight-dollar-popup-lander-nxdomain/screenshots/home-hero.png)
-
-## Who
+const HUSTLECONVERT_CONTENT = `## Who
 
 I keep a private GitHub org full of product shells. Some are real apps. Some are landers that talk like apps.
 
-For operators who need the honest split between an **$8/mo popup marketing site** and a claimed \`app.\` / CDN product that is not in this repo. Same org also holds email and helpdesk \`$8\` landers; this one is the popup lane.
+For operators who need the honest split between a **low-cost popup marketing site** and a claimed \`app.\` / CDN product that is not in this repo. Same org also holds sibling low-cost email and helpdesk landers; this one is the popup lane.
 
 ## What
 
@@ -4225,15 +4013,11 @@ What the UI claims:
 - Hero: Popups that **don't annoy**. Badge: **Now with A/B testing.** CTAs to \`https://app.hustleconvert.com/signup\` and \`/templates\`.
 - Trial strip: **14-day free trial · No credit card required**.
 - Features: visual builder, smart triggers (exit-intent / scroll / time / click), display rules, A/B, analytics, **50+** templates.
-- Competitor table: OptinMonster \`$20+/mo\`, Sumo \`$49+/mo\`, HustleConvert **\`$8/mo\`** with Unlimited Popups + No Branding checked.
-- Pricing: **Free** (1 campaign / 1,000 impressions), **Pro $8/mo**, **Team $24/mo**. Annual Pro copy: **$80/year**.
+- Competitor table compares HustleConvert against OptinMonster and Sumo with Unlimited Popups + No Branding checked.
+- Pricing tiers: **Free** (1 campaign / 1,000 impressions), **Pro** (with annual discount option), and **Team**.
 - FAQ text says Stripe (+ Team invoicing); still no Stripe in deps.
 - Brand: Tailwind \`brand.500 = #0ea5e9\`, \`accent.500 = #8b5cf6\`.
 - Docs Quick Install snippet points at \`https://cdn.hustleconvert.com/v1/hc.min.js\`.
-
-![Pricing plans](/blog/hustleconvert-com-eight-dollar-popup-lander-nxdomain/screenshots/pricing-plans.png)
-
-![Competitor table](/blog/hustleconvert-com-eight-dollar-popup-lander-nxdomain/screenshots/competitor-table.png)
 
 Real \`page.tsx\` routes: \`/\`, \`/pricing\`, \`/templates\`, \`/docs\`.
 
@@ -4243,7 +4027,7 @@ Linked but **missing**: footer \`/blog\`, \`/help\`, \`/about\`, \`/contact\`, \
 
 ![Missing routes](/blog/hustleconvert-com-eight-dollar-popup-lander-nxdomain/screenshots/missing-routes.png)
 
-Sibling \`$8\` landers in the same org: hustlemail-com (email), hustledesk-com (helpdesk), hustleforms-com (forms).
+Sibling low-cost landers in the same org: hustlemail-com (email), hustledesk-com (helpdesk), hustleforms-com (forms).
 
 ## Where
 
@@ -4271,19 +4055,16 @@ Local inspect clone: \`/tmp/cf-inspect/hustleconvert-com\` @ \`a5d3f13\`.
 
 A lander that prices against OptinMonster still needs a resolvable product surface before it is a product story. \`app.\` and \`cdn.\` strings in JSX are marketing copy, not a shipped runtime. NXDOMAIN is a cleaner failure mode than a parked WordPress front page; it is still not a launch.
 
-**Engagement Q:** How many of your $8/mo SaaS repos are four marketing pages pointing at an NXDOMAIN \`app.\` subdomain?
+**Engagement Q:** How many of your low-cost SaaS repos are four marketing pages pointing at an NXDOMAIN \`app.\` subdomain?
 `;
 
-const HUSTLECRM_COVER =
-  "/blog/hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain/cover.png";
+const HUSTLECRM_COVER = "/blog/hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain/cover.png";
 
-const HUSTLECRM_CONTENT = `![Home hero](/blog/hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain/screenshots/home-hero.png)
-
-## Who
+const HUSTLECRM_CONTENT = `## Who
 
 I keep a private GitHub org full of product shells. Some are real apps. Some are landers that talk like apps. Some claim a domain that answers something else entirely.
 
-For operators who need the honest split between a **$8/user CRM marketing site** and the **legacy PHP Bootstrap login** currently living at hustlecrm.com.
+For operators who need the honest split between a **per-user CRM marketing site** and the **legacy PHP Bootstrap login** currently living at hustlecrm.com.
 
 ## What
 
@@ -4293,19 +4074,13 @@ Stack facts from \`package.json\`: Next **16.2.6**, React **19.2.6**, Tailwind *
 
 What the UI claims:
 
-- Hero: "CRM for People Who **Hate CRMs**." Subhead close deals. Price line **Simple. Fast. $8/mo.**
+- Hero: "CRM for People Who **Hate CRMs**." Subhead focuses on closing deals with a simple, low-cost per-seat positioning line.
 - CTAs: **Start Free Trial** \`href="#"\`, **See Features** \`/features\`. Header **Sign in** \`href="#"\`.
 - Home **KanbanDemo**: Lead, Contacted, Proposal, Negotiation, Won. Sarah Chen / Emma Wilson / David Kim deal cards with drag-drop. Chrome UI, not a product screenshot.
 - Feature grid: Contact & Company Management, Deal Pipeline (Kanban), Activity Timeline, Custom Fields, Import & Export, Integrations (HustleChat / HustleForms).
-- Competitor cards: HubSpot \`$45+/mo\`, Pipedrive \`$14+/mo\` vs HustleCRM **\`$8/mo\`**, **per user**, cancel anytime.
-- Pricing: **Free Trial** $0 / 14 days + **Pro** **$8 /user/month**; table adds Salesforce \`$25+/mo\`.
+- Competitor cards position HustleCRM's **per-user** cancel-anytime tier against HubSpot and Pipedrive.
+- Pricing: **14-day Free Trial** + **Pro per-user monthly tier**; comparison table adds Salesforce.
 - Brand blue: CSS \`--primary = #2563eb\` / \`--primary-dark = #1d4ed8\`.
-
-![Kanban demo](/blog/hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain/screenshots/kanban-demo.png)
-
-![Pricing Pro $8/user](/blog/hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain/screenshots/pricing-pro.png)
-
-![Competitor table](/blog/hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain/screenshots/competitor-table.png)
 
 Real \`page.tsx\` routes: \`/\`, \`/features\`, \`/pricing\`, \`/docs\`.
 
@@ -4315,7 +4090,7 @@ Linked but **dead in-repo**: **25** \`href="#"\` hits across header, footer, hom
 
 ![Missing routes + PHP domain](/blog/hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain/screenshots/missing-routes.png)
 
-Sibling landers stay separate stories: \`hustledesk-com\` is the **helpdesk** $8 **flat** lander (sky \`#0ea5e9\`, Zendesk comparison, auth to \`app.*\` to WordPress parking). \`hustlemail-com\` is the **email-marketing** $8 lander (red \`#ef4444\`, Free/$8/$24). Different product claim. Different brand. Different domain failure mode.
+Sibling landers stay separate stories: \`hustledesk-com\` is the **helpdesk** **flat-rate** lander (sky \`#0ea5e9\`, Zendesk comparison, auth to \`app.*\` to WordPress parking). \`hustlemail-com\` is the **email-marketing** low-cost lander (red \`#ef4444\`, three-tier shell). Different product claim. Different brand. Different domain failure mode.
 
 ## Where
 
@@ -4342,21 +4117,18 @@ Local inspect clone: \`/tmp/cf-inspect/hustlecrm-com\` @ \`2c50bbb\`.
 
 ## Why
 
-A HubSpot-price lander still needs an auth surface that is more than \`href="#"\` while the public domain serves a 2023 PHP login. "$8 per user, all features included" on a four-page private repo is table copy, not a billed product. hustledesk-com already told the $8 lander story for **helpdesk + WordPress parking**. This pack is the **CRM** twin with **per-user** pricing and a **legacy PHP** domain.
+A HubSpot-undercutting lander still needs an auth surface that is more than \`href="#"\` while the public domain serves a 2023 PHP login. All-features-included per-user promises on a four-page private repo are table copy, not a billed product. hustledesk-com already told the flat-rate lander story for **helpdesk + WordPress parking**. This pack is the **CRM** twin with **per-user** pricing and a **legacy PHP** domain.
 
 **Engagement Q:** How many of your SaaS domains currently serve a Bootstrap PHP login from 2023 while the Next marketing shell never shipped and every "Start Free Trial" button is a hash?
 `;
 
-const HUSTLEFORMS_COVER =
-  "/blog/hustleforms-com-eight-dollar-crm-form-lander-nxdomain/cover.png";
+const HUSTLEFORMS_COVER = "/blog/hustleforms-com-eight-dollar-crm-form-lander-nxdomain/cover.png";
 
-const HUSTLEFORMS_CONTENT = `![Home hero](/blog/hustleforms-com-eight-dollar-crm-form-lander-nxdomain/screenshots/home-hero.png)
-
-## Who
+const HUSTLEFORMS_CONTENT = `## Who
 
 I keep a private GitHub org full of product shells. Some are real apps. Some are landers that talk like apps.
 
-For operators who need the honest split between an **$8/mo form-builder marketing site** and a claimed CRM/embed product that is not in this repo. Same org also holds popup, email, and helpdesk \`$8\` landers; this one is the forms lane.
+For operators who need the honest split between a **low-cost form-builder marketing site** and a claimed CRM/embed product that is not in this repo. Same org also holds sibling low-cost popup, email, and helpdesk landers; this one is the forms lane.
 
 ## What
 
@@ -4369,16 +4141,12 @@ What the UI claims:
 - Hero: Forms that feed **your CRM**. Badge: **Now with AI-powered form suggestions.** CTAs to \`/signup\` and \`/templates\`.
 - Strip: **No credit card required · Free plan available**.
 - Features: drag-and-drop builder, conditional logic, file uploads, embed anywhere, webhooks, **Direct CRM Sync** (HubSpot / Salesforce / Pipedrive).
-- Home competitor cards: Typeform \`$29+\`, Jotform \`$34+\`, Wufoo \`$19+\`, HustleForms **\`$8\`** BEST VALUE.
-- Pricing table: Unlimited forms / 10,000 submissions / CRM / remove branding at **$8/mo** vs Typeform \`$29\` / Jotform \`$34\`.
-- Pricing plans: **Free** (3 forms / 100 submissions), **Pro $8/mo**, **Business $24/mo** (SSO/SAML, API, custom domains). Annual FAQ: **20% off** = \`$6.40\` / \`$19.20\`.
+- Home competitor cards position HustleForms as the best-value alternative to Typeform, Jotform, and Wufoo.
+- Pricing table highlights unlimited forms, 10,000 submissions, CRM, and branding removal on the Pro tier against Typeform and Jotform.
+- Pricing plans: **Free** (3 forms / 100 submissions), **Pro**, and **Business** (SSO/SAML, API, custom domains), with a **20% off** annual billing FAQ option.
 - FAQ text claims HubSpot/Salesforce/Pipedrive/Zoho + webhooks + 14-day trial; still no CRM or Stripe packages.
 - Brand: Tailwind \`brand.500 = #0ea5e9\`, \`accent.500 = #8b5cf6\` (same sky+violet tokens as hustleconvert-com).
 - Docs embed snippet: \`<script src="https://hustleforms.com/embed/YOUR_FORM_ID.js"></script>\`.
-
-![Pricing plans](/blog/hustleforms-com-eight-dollar-crm-form-lander-nxdomain/screenshots/pricing-plans.png)
-
-![Competitor table](/blog/hustleforms-com-eight-dollar-crm-form-lander-nxdomain/screenshots/competitor-table.png)
 
 Real \`page.tsx\` routes: \`/\`, \`/pricing\`, \`/templates\`, \`/docs\`.
 
@@ -4388,7 +4156,7 @@ Linked but **missing**: \`/signup\`, \`/login\`, \`/contact\`, and footer \`#\` 
 
 ![Missing routes](/blog/hustleforms-com-eight-dollar-crm-form-lander-nxdomain/screenshots/missing-routes.png)
 
-Sibling \`$8\` landers in the same org: hustleconvert-com (popups), hustlemail-com (email), hustledesk-com (helpdesk).
+Sibling low-cost landers in the same org: hustleconvert-com (popups), hustlemail-com (email), hustledesk-com (helpdesk).
 
 ## Where
 
@@ -4419,8 +4187,7 @@ A lander that prices against Typeform still needs a resolvable product surface b
 **Engagement Q:** How many of your forms-that-feed-your-CRM repos are four marketing pages where Start Free points at a route that does not exist?
 `;
 
-const NEOVIM_IDE_COVER =
-  "/blog/neovim-ide-tmux-gigachad-layout-cursor-agent/cover.png";
+const NEOVIM_IDE_COVER = "/blog/neovim-ide-tmux-gigachad-layout-cursor-agent/cover.png";
 
 const NEOVIM_IDE_CONTENT = `![tmux IDE grid: Agent | Neovim | Tasks/Git + Console/Terminal](/blog/neovim-ide-tmux-gigachad-layout-cursor-agent/screenshots/layout-ascii.png)
 
@@ -4493,8 +4260,7 @@ My IDE was already panes I pay for: tmux, nvim, lazygit, an agent CLI. I wanted 
 **Engagement Q:** Would you trust a GIGACHAD of NvChad launcher whose banner still says **ollama**, whose init starts **cursor-agent**, whose README says **MIT** while \`LICENSE.md\` is **GPL-3.0**, and do you want that layout **outside** Neovim in tmux, or **inside** via something like nvibe?
 `;
 
-const NEW_DESIGN_GALLERY_COVER =
-  "/blog/new-design-gallery-embla-catalog-not-landers/cover.png";
+const NEW_DESIGN_GALLERY_COVER = "/blog/new-design-gallery-embla-catalog-not-landers/cover.png";
 
 const NEW_DESIGN_GALLERY_CONTENT = `![Design Gallery home with Embla strip and category filters](/blog/new-design-gallery-embla-catalog-not-landers/screenshots/gallery-home.png)
 
@@ -4539,8 +4305,7 @@ What belongs on card eleven — another contractor, or a real screenshot?
 ![Detail Mountain Lodge](/blog/new-design-gallery-embla-catalog-not-landers/screenshots/detail-mountain-lodge.png)
 `;
 
-const WHISPERCPP_COVER =
-  "/blog/whispercpponeverything-ctrl-w-streaming-stt-cyan-glow/cover.png";
+const WHISPERCPP_COVER = "/blog/whispercpponeverything-ctrl-w-streaming-stt-cyan-glow/cover.png";
 
 const WHISPERCPP_CONTENT = `![OG / menubar streaming](/blog/whispercpponeverything-ctrl-w-streaming-stt-cyan-glow/screenshots/menubar-streaming.png)
 
@@ -4610,8 +4375,7 @@ I wanted dictation that stays on-box and types into whatever already has focus (
 Draft + assets only until Michael publishes.
 `;
 
-const BUFFER_CLI_COVER =
-  "/blog/buffer-cli-wpzinc-parity-agent-oauth-no-scrape/cover.png";
+const BUFFER_CLI_COVER = "/blog/buffer-cli-wpzinc-parity-agent-oauth-no-scrape/cover.png";
 
 const BUFFER_CLI_CONTENT = `## Who
 
@@ -4664,12 +4428,9 @@ Buffer's own CLI is gone, and scraping gets you banned. This keeps the WPZinc OA
 **Engagement Q:** Cut README to match HEAD, or finish queue.ts first?
 `;
 
-const HUSTLECHAT_COVER =
-  "/blog/hustlechat-com-intercom-alt-convex-claims-parkweb/cover.png";
+const HUSTLECHAT_COVER = "/blog/hustlechat-com-intercom-alt-convex-claims-parkweb/cover.png";
 
-const HUSTLECHAT_CONTENT = `![Home hero](/blog/hustlechat-com-intercom-alt-convex-claims-parkweb/screenshots/home-hero.png)
-
-## Who
+const HUSTLECHAT_CONTENT = `## Who
 
 I keep private product shells. Some ship. Some land. Some claim Convex without importing it.
 
@@ -4679,15 +4440,9 @@ For operators comparing a **live-chat Intercom-alternative lander** to the **GoD
 
 I built **hustlechat-com** — private michaelmonetized/hustlechat-com. HEAD \`a570134\`. 3 commits. package hustlechat.com@0.1.0. Stock README.
 Stack: Next 16.2.6 + React 19.2.6 + Tailwind 4. Deps: next/react only — **no convex** despite copy claiming Convex real-time.
-Pricing: Free $0 / Teams $8 / Premium $18 / Enterprise $28. Competitors: Intercom $74+ / Drift $2500+ / Crisp $25+.
+Pricing tiers: Free, Teams, Premium, and Enterprise, positioned against incumbent live-chat tools (Intercom, Drift, and Crisp).
 Fake SDKs \`@hustlechat/*\` + cdn widget; Sign In buttons have no href; docs → app.hustlechat.com NXDOMAIN.
 Brand \`#6366f1\`/\`#f472b6\`/\`#22d3ee\`. Routes: \`/\` \`/pricing\` \`/docs\`.
-
-![Pricing](/blog/hustlechat-com-intercom-alt-convex-claims-parkweb/screenshots/pricing-flat.png)
-
-![Competitors](/blog/hustlechat-com-intercom-alt-convex-claims-parkweb/screenshots/competitor-table.png)
-
-![Fake SDK](/blog/hustlechat-com-intercom-alt-convex-claims-parkweb/screenshots/missing-routes.png)
 
 Not hustlemail-com. Not hustledesk-com.
 
@@ -4781,8 +4536,7 @@ A gradient border that fills the card is a different product than a ring you can
 **Engagement Q:** Fill the empty README with the mask-xor recipe and retire the stale Fork/Download screenshot, or leave the repo as a raw lab and point operators at glass-design-system for the polished story?
 `;
 
-const SHAGENT_COVER =
-  "/blog/shagent-bun-mcp-openrouter-after-zsh-harness-delete/cover.png";
+const SHAGENT_COVER = "/blog/shagent-bun-mcp-openrouter-after-zsh-harness-delete/cover.png";
 
 const SHAGENT_CONTENT = `![OG / zsh to bun](/blog/shagent-bun-mcp-openrouter-after-zsh-harness-delete/screenshots/zsh-to-bun.png)
 
@@ -4849,8 +4603,7 @@ I needed a minimal OpenRouter agent that could call tools. The Zsh version lived
 **Engagement:** how many public agent repos still ship a fiction lander and a 0-byte README after deleting the shell harness that \`stdout-test.txt\` still describes?
 `;
 
-const MKPROJECT_COVER =
-  "/blog/mkproject-bash-scaffold-template-git-init-runafter/cover.png";
+const MKPROJECT_COVER = "/blog/mkproject-bash-scaffold-template-git-init-runafter/cover.png";
 
 const MKPROJECT_CONTENT = `![Scaffold flow](/blog/mkproject-bash-scaffold-template-git-init-runafter/screenshots/scaffold-flow.png)
 
@@ -4889,8 +4642,7 @@ The factory story belongs on the scaffolder, not the empty children. Dotenv-safe
 **Engagement Q:** Align template LICENSE with MIT, or document the GPL default as intentional?
 `;
 
-const NFGLYPH_COVER =
-  "/blog/nfglyph-bun-ansi-nerd-font-picker-linux-quit/cover.png";
+const NFGLYPH_COVER = "/blog/nfglyph-bun-ansi-nerd-font-picker-linux-quit/cover.png";
 
 const NFGLYPH_CONTENT = `## Who
 
@@ -4950,8 +4702,7 @@ Because a picker that only filters hex forces me to already know the codepoint. 
 **Engagement Q:** Update README/PLAN to match the fuzzy+50k HEAD, or leave the stale 15k/hex story as a museum label next to the working binary?
 `;
 
-const MILKUP_COVER =
-  "/blog/milkup-tiptap-convex-wysiwyg-stale-milkdown-readme/cover.png";
+const MILKUP_COVER = "/blog/milkup-tiptap-convex-wysiwyg-stale-milkdown-readme/cover.png";
 
 const MILKUP_CONTENT = `## Who
 
@@ -5033,8 +4784,7 @@ Because client editors fail when the truth lives in TipTap and the README still 
 **Engagement Q:** Rewrite README to TipTap+Next16+queries-only truth, or keep the Milkdown museum label and finish the upload mutations ARCHITECTURE already drew?
 `;
 
-const NOTION_CLI_COVER =
-  "/blog/notion-cli-openclaw-skill-crud-markdown-property-filter/cover.png";
+const NOTION_CLI_COVER = "/blog/notion-cli-openclaw-skill-crud-markdown-property-filter/cover.png";
 
 const NOTION_CLI_CONTENT = `## Who
 
@@ -5080,8 +4830,7 @@ Because agents need a typed Notion subcommand surface with Markdown out — not 
 **Engagement Q:** Align package + banner to 1.0.0 and delete flat-command DELIVERY docs, or finish a real spaces API first?
 `;
 
-const CANAVERAL_COVER =
-  "/blog/canaveral-bun-tanstack-start-web-desktop-mobile-caddy/cover.png";
+const CANAVERAL_COVER = "/blog/canaveral-bun-tanstack-start-web-desktop-mobile-caddy/cover.png";
 
 const CANAVERAL_CONTENT = `## Who
 
@@ -5133,8 +4882,7 @@ A launch pad should know its localhost slug, env contract, and which gates fail 
 **Engagement Q:** Web + desktop + mobile on day one. Wire Caddy HTTPS, freview, or Convex SSR loaders first?
 `;
 
-const CONNECTEDIN_COVER =
-  "/blog/connectedin-mv3-linkedin-auto-connect-chrome-extension/cover.png";
+const CONNECTEDIN_COVER = "/blog/connectedin-mv3-linkedin-auto-connect-chrome-extension/cover.png";
 
 const CONNECTEDIN_CONTENT = `## Who
 
@@ -5185,8 +4933,7 @@ A Connect clicker is only useful if the delay and the weekly ceiling are first-c
 **Engagement Q:** Fix \`content_scripts\` + icons first, or rewrite the selector against today’s LinkedIn DOM?
 `;
 
-const HURLEYUS_SOP_COVER =
-  "/blog/hurleyus-sop-ship-or-shut-up-openclaw-dhh-gstack/cover.png";
+const HURLEYUS_SOP_COVER = "/blog/hurleyus-sop-ship-or-shut-up-openclaw-dhh-gstack/cover.png";
 
 const HURLEYUS_SOP_CONTENT = `![OG / Ship or shut up](/blog/hurleyus-sop-ship-or-shut-up-openclaw-dhh-gstack/screenshots/toc-map.png)
 
@@ -5249,8 +4996,7 @@ Agents without a written operating contract repeat the same expensive mistakes: 
 **Engagement Q:** What would you put in your agents' single public SOP that you refuse to negotiate, and which incident finally forced it onto disk?
 `;
 
-const CODEMAIL_COVER =
-  "/blog/codemail-mail-config-as-code-founder-email-infra/cover.png";
+const CODEMAIL_COVER = "/blog/codemail-mail-config-as-code-founder-email-infra/cover.png";
 
 const CODEMAIL_CONTENT = `![Config as code](/blog/codemail-mail-config-as-code-founder-email-infra/screenshots/config-as-code.png)
 
@@ -5268,7 +5014,7 @@ I built **codemail**, private https://github.com/michaelmonetized/codemail (sele
 
 ![Day-1 workflow](/blog/codemail-mail-config-as-code-founder-email-infra/screenshots/day1-workflow.png)
 
-**Shipped (weekend MVP arc):** Turborepo monorepo; \`@codemail/config\` (Zod + \`defineMailConfig\`); \`@codemail/cli\` (setup/deploy/status/dns/logs/users); \`@codemail/smtp\` on Fly; Convex backend; Next 15 web mail + dashboard; Clerk; Resend outbound; marketing Free Forever / Simple $8 / Managed $80 / Self-Hosted.
+**Shipped (weekend MVP arc):** Turborepo monorepo; \`@codemail/config\` (Zod + \`defineMailConfig\`); \`@codemail/cli\` (setup/deploy/status/dns/logs/users); \`@codemail/smtp\` on Fly; Convex backend; Next 15 web mail + dashboard; Clerk; Resend outbound; marketing Free Forever, Simple, Managed, and Self-Hosted tiers.
 
 ![Architecture](/blog/codemail-mail-config-as-code-founder-email-infra/screenshots/architecture-stack.png)
 
@@ -5298,7 +5044,7 @@ SMTP: codemail-smtp.fly.dev (per TODO)
 
 ## Why
 
-Day-1 company email should be a \`git push\`, not a $600/year seat tax. Config in the repo beats another dashboard click-path when the product is still a maybe.
+Day-1 company email should be a \`git push\`, not a recurring per-seat inbox tax. Config in the repo beats another dashboard click-path when the product is still a maybe.
 
 **Engagement Q:** Ship IMAP before opening the repo public, or cut IMAP from the landing first?
 `;
@@ -5361,8 +5107,7 @@ I needed the SVG animator product on the same Bun/TanStack/Caddy rails as the re
 **Engagement:** how many public product repos keep README saying the scaffold name while \`appConfig\` and the UI sell a different product?
 `;
 
-const DEVHOST_COVER =
-  "/blog/devhost-ink-tui-caddy-port80-multihost/cover.png";
+const DEVHOST_COVER = "/blog/devhost-ink-tui-caddy-port80-multihost/cover.png";
 
 const DEVHOST_CONTENT = `![DevHost Manager TUI](/blog/devhost-ink-tui-caddy-port80-multihost/screenshots/tui-manager.png)
 
@@ -5460,8 +5205,7 @@ An agent that cannot receive email instructions is half-deaf. Poll Resend yourse
 **Engagement Q:** Keep the 5s poll + seen-ids file, or move the tip to Resend webhooks into the same \`/hooks/agent\` path?
 `;
 
-const FAB_ANALYTICS_COVER =
-  "/blog/fab-analytics-same-day-php-js-ga-drop-in-json-disk/cover.png";
+const FAB_ANALYTICS_COVER = "/blog/fab-analytics-same-day-php-js-ga-drop-in-json-disk/cover.png";
 
 const FAB_ANALYTICS_CONTENT = `## Who
 
@@ -5514,8 +5258,7 @@ A first-party GA drop-in only earns its keep if conversions and abandonments lan
 **Engagement Q:** Fix the empty docs, fab.js rename, and FormData revive path first, or rip the abandonment spam down to submit plus intentional blur only?
 `;
 
-const BOILERPLATE_COVER =
-  "/blog/boilerplate-clerk-drizzle-stripe-next16-cve/cover.png";
+const BOILERPLATE_COVER = "/blog/boilerplate-clerk-drizzle-stripe-next16-cve/cover.png";
 
 const BOILERPLATE_CONTENT = `## Who
 
@@ -5568,12 +5311,9 @@ A SaaS starter is only honest if the auth boundary, the subscriptions row, and t
 **Engagement Q:** Wire /pricing + /billing to createStripeUrl next, or replace the Postgres webhook with Theo single KV sync before cloning this into the next hustle?
 `;
 
-const ILEAGUE_APP_COVER =
-  "/blog/ileague-app-influencer-monorepo-before-golf-rebrand/cover.png";
+const ILEAGUE_APP_COVER = "/blog/ileague-app-influencer-monorepo-before-golf-rebrand/cover.png";
 
-const ILEAGUE_APP_CONTENT = `![Landing hero, violet influencer/fan unite](/blog/ileague-app-influencer-monorepo-before-golf-rebrand/screenshots/landing-hero.png)
-
-## Who
+const ILEAGUE_APP_CONTENT = `## Who
 
 I needed a creator/fan product that was still honest about being a scaffold: leagues, posts, Stripe Connect, before I verticalized it into golf.
 
@@ -5590,8 +5330,6 @@ The schema still says **influencer**: \`users.isInfluencer\`, \`influencerProfil
 ![Mobile leagues](/blog/ileague-app-influencer-monorepo-before-golf-rebrand/screenshots/mobile-leagues.png)
 
 Web: lander (Where Influencers and Fans Unite), Clerk auth, onboarding, dashboard, explore, leagues, notifications. Mobile tabs match. HEAD (Feb 4) wires mobile leagues to \`getFeaturedLeagues\` / \`getUserLeagues\` / paginated \`getLeagues\` + \`joinLeague\`, and adds \`eas.json\`.
-
-![Gaps](/blog/ileague-app-influencer-monorepo-before-golf-rebrand/screenshots/honest-gaps.png)
 
 Honest gaps: create-league button pushes \`/create-league\` with **no screen**; EAS submit + Apple IDs + Sentry org are placeholders; mobile icon/splash paths declared with **empty assets**; README claims MIT with **no LICENSE file**; lander vanity stats (50K+/2M+) are placeholders; commit message says Add mobile .env but the diff does not. \`www.ileague.app\` is a **Coming Soon** static page. The Jan Vercel preview URL now 308s there. The live golf product is a **different** repo and pack.
 
@@ -5627,8 +5365,7 @@ If you only read the golf pack, you miss the **pre-rebrand** vocabulary: the sam
 **Engagement Q:** Keep shipping the generic influencer scaffold, or treat this repo as archive and push all energy into ileague.golf?
 `;
 
-const AGENT_OS_COVER =
-  "/blog/agent-os-bun-ink-websocket-zsh-orchestrator/cover.png";
+const AGENT_OS_COVER = "/blog/agent-os-bun-ink-websocket-zsh-orchestrator/cover.png";
 
 const AGENT_OS_CONTENT = `## Who
 
@@ -5640,8 +5377,6 @@ For operators wiring local agent pools against a Mission Control ship list on th
 
 I shipped **HurleyUS Agent OS**, public https://github.com/michaelmonetized/agent-os. HEAD \`f66fffa\`. **2** commits. package **hurleyus-agent-os@1.0.0**.
 
-![Ink UI](/blog/agent-os-bun-ink-websocket-zsh-orchestrator/screenshots/ink-ui.png)
-
 \`orchestrator.ts\` is an Ink React terminal UI plus a \`WebSocketServer\` on **ws://localhost:9999**. Agents connect with \`?agent=<name>\`, pull \`task_dispatch\`, and stream \`task_output\` / complete / fail. State lives in \`~/.hurleyus/agent-os/state.json\`; every session transcript lands in \`~/.hurleyus/agent-os/sessions/<sessionId>.log\`.
 
 ![Zsh agent](/blog/agent-os-bun-ink-websocket-zsh-orchestrator/screenshots/zsh-agent.png)
@@ -5652,9 +5387,7 @@ I shipped **HurleyUS Agent OS**, public https://github.com/michaelmonetized/agen
 
 \`mission-control-tasks.ts\` seeds **seven Phase 1 tasks** aimed at \`hurley-mission-control\`: Convex backend, web layout, architecture review, message wiring, polling, Vercel deploy, QA smoke. \`cli.ts load-mission-control\` / \`start.sh\` load that list.
 
-![Dual path gaps](/blog/agent-os-bun-ink-websocket-zsh-orchestrator/screenshots/dual-path-gaps.png)
-
-Same tree also has \`core.ts\`: four personas (Codex Dev, SR Designer, SR Architect, QA Auditor) on \`claude-opus-4-6\` via Anthropic Messages API, with a dependency-aware priority queue. Honest gaps: \`@anthropic-ai/sdk\` is imported but **missing** from \`package.json\`; \`.env\` with \`ANTHROPIC_API_KEY\` is **still tracked** after the \`.gitignore\` commit (gitignore only covers \`node_modules/\`, \`*.log\`, \`.DS_Store\`). OpenClaw relay to \`ws://192.168.1.134:18789\` is stubbed. \`agent-runner.sh\` is a file inbox/outbox fallback, not live WS.
+Same tree also has \`core.ts\`: four personas (Codex Dev, SR Designer, SR Architect, QA Auditor) on \`claude-opus-4-6\` via Anthropic Messages API, with a dependency-aware priority queue. Honest gaps: \`@anthropic-ai/sdk\` is imported but **missing** from \`package.json\`, and \`.gitignore\` is still minimal (\`node_modules/\`, \`*.log\`, \`.DS_Store\`). OpenClaw relay to \`ws://<lan-host>:18789\` is stubbed. \`agent-runner.sh\` is a file inbox/outbox fallback, not live WS.
 
 Sibling tools in the same shop: orclawstrator's OpenClaw \`:3377\` gateway, the Go p10k \`mission-control\` portfolio TUI, the Convex human|agent \`hurley-mission-control\` web plane, and \`shagent\`'s MCP/OpenRouter loop. Agent OS is the Ink/WS/zsh control plane with a Mission Control Phase 1 seed.
 
@@ -5684,13 +5417,12 @@ Created on GitHub **2026-03-20**. First commit **11:13 AM ET** same day: full v2
 
 ## Why
 
-I needed a shell-native control plane that treats agents like terminals with jobs. Ink for the operator view, WebSocket for fan-out, real zsh so aliases and git muscle memory stay intact, and a Mission Control Phase 1 seed so the queue is not empty on day one. The Anthropic \`core.ts\` path is the API-side twin when you want model output without a shell; the gaps (missing SDK dep, tracked \`.env\`) are the honest day-one scars.
+I needed a shell-native control plane that treats agents like terminals with jobs. Ink for the operator view, WebSocket for fan-out, real zsh so aliases and git muscle memory stay intact, and a Mission Control Phase 1 seed so the queue is not empty on day one. The Anthropic \`core.ts\` path is the API-side twin when you want model output without a shell; the gaps (missing SDK dep, minimal \`.gitignore\`) are the honest day-one scars.
 
 **Engagement Q:** How would you unify the Ink/WS/zsh path and the Anthropic \`core.ts\` path: one CLI surface, or keep them as two intentional modes?
 `;
 
-const LAUNCHPAD_COVER =
-  "/blog/launchpad-nye2024-boilerplate-providers-unwired/cover.png";
+const LAUNCHPAD_COVER = "/blog/launchpad-nye2024-boilerplate-providers-unwired/cover.png";
 
 const LAUNCHPAD_CONTENT = `![README vs tree](/blog/launchpad-nye2024-boilerplate-providers-unwired/screenshots/readme-vs-tree.png)
 
@@ -5741,8 +5473,7 @@ A README that lists the whole MarTech stack is not a framework. Mounting provide
 **Engagement Q:** Would you publish a starter whose README lists Stripe/Sentry/Convex before the providers are mounted, or keep it private until \`layout.tsx\` and DNS match the marketing?
 `;
 
-const SIMPLE_COVER =
-  "/blog/simple-nextjs-firebase-auth-social-keep-decision/cover.png";
+const SIMPLE_COVER = "/blog/simple-nextjs-firebase-auth-social-keep-decision/cover.png";
 
 const SIMPLE_CONTENT = `
 ## Who
@@ -5795,8 +5526,7 @@ Because launch week needed auth that already worked, with a written keep-Firebas
 
 `;
 
-const SALESPROMIS_COVER =
-  "/blog/salespromis-wp-elementor-dump-vs-lovable-live/cover.png";
+const SALESPROMIS_COVER = "/blog/salespromis-wp-elementor-dump-vs-lovable-live/cover.png";
 
 const SALESPROMIS_CONTENT = `![WP Engine Elementor dump vs Lovable live domain](/blog/salespromis-wp-elementor-dump-vs-lovable-live/screenshots/wp-vs-lovable.png)
 
@@ -5959,8 +5689,7 @@ The key that was in git history is not magically clean. Rotate it at Salespromis
 Would you rotate the old Salespromis key first, or confirm File Manager is gone from the production host copy before the next lead form test?
 `;
 
-const SIMPLE_FIREBASE_FOLLOWUP_COVER =
-  "/blog/simple-firebase-env-only-sa-wiped/cover.png";
+const SIMPLE_FIREBASE_FOLLOWUP_COVER = "/blog/simple-firebase-env-only-sa-wiped/cover.png";
 
 const SIMPLE_FIREBASE_FOLLOWUP_CONTENT = `![Firebase residue cleared from simple starter](/blog/simple-nextjs-firebase-auth-social-keep-decision/screenshots/residue-gaps.png)
 
@@ -5996,8 +5725,7 @@ A written keep-Firebase decision is not the same as a clean tree. Env-only clien
 
 Would you rotate any Firebase web keys that ever lived in git history, or redeploy simple-ivory next now that the residue is gone?`;
 
-const LAUNCHPAD_PROVIDERS_FOLLOWUP_COVER =
-  "/blog/launchpad-clerk-convex-posthog-wired/cover.png";
+const LAUNCHPAD_PROVIDERS_FOLLOWUP_COVER = "/blog/launchpad-clerk-convex-posthog-wired/cover.png";
 
 const LAUNCHPAD_PROVIDERS_FOLLOWUP_CONTENT = `![Providers now mounted in launchpad layout](/blog/launchpad-nye2024-boilerplate-providers-unwired/screenshots/providers-unwired.png)
 
@@ -6036,9 +5764,7 @@ Would you point launchpad.hustlelaunch.com at this tree next, or keep the starte
 const MISSION_CONTROL_OS_AUTH_FOLLOWUP_COVER =
   "/blog/mission-control-os-pending-auth-agency-timeout/cover.png";
 
-const MISSION_CONTROL_OS_AUTH_FOLLOWUP_CONTENT = `![mission-control-os auth gates after pending-session fix](/blog/hurley-mission-control-human-agent-comms/screenshots/dashboard-threads.png)
-
-## Who
+const MISSION_CONTROL_OS_AUTH_FOLLOWUP_CONTENT = `## Who
 
 Operators hitting **Hustle-Launch/mission-control-os** after Google OAuth who saw AgencyGate / PortalGate / cockpit flash signed-out while Clerk was still pending, or sat on infinite Working during agency create/select.
 
@@ -6068,12 +5794,9 @@ Pending Clerk sessions that render as signed-out train operators to re-auth loop
 
 Would you rotate VERCEL_TOKEN first, or smoke AgencyGate against a preview deploy before touching prod?`;
 
-const HUSTLE_SUITE_VERCEL_FOLLOWUP_COVER =
-  "/blog/hustle-suite-vercel-app-restores/cover.png";
+const HUSTLE_SUITE_VERCEL_FOLLOWUP_COVER = "/blog/hustle-suite-vercel-app-restores/cover.png";
 
-const HUSTLE_SUITE_VERCEL_FOLLOWUP_CONTENT = `![hustle suite vercel.app landers restored](/blog/hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain/cover.png)
-
-## Who
+const HUSTLE_SUITE_VERCEL_FOLLOWUP_CONTENT = `## Who
 
 Operators who opened Hustle Launch product landers after packs flagged DEPLOYMENT_NOT_FOUND and found no live Vercel host.
 
@@ -6105,8 +5828,7 @@ A lander with no deploy is a dead demo. vercel.app hosts unblock review while cu
 Would you point custom DNS next, or smoke each vercel.app host against the pack checklist first?
 `;
 
-const HMS_VERCEL_FOLLOWUP_COVER =
-  "/blog/hms-cyan-six-vercel-live/cover.png";
+const HMS_VERCEL_FOLLOWUP_COVER = "/blog/hms-cyan-six-vercel-live/cover.png";
 
 const HMS_VERCEL_FOLLOWUP_CONTENT = `![hms live on hms-cyan-six.vercel.app](/blog/hms-hustle-management-system-live-editor/cover.png)
 
@@ -6133,8 +5855,7 @@ A management system with no deploy is a dead demo. The cyan-six host unblocks re
 Would you smoke the live editor against the pack checklist next, or point custom DNS once cyan-six looks clean?
 `;
 
-const CODEFOLIO_DEPLOY_MD_FOLLOWUP_COVER =
-  "/blog/codefolio-deploy-md-no-live-url/cover.png";
+const CODEFOLIO_DEPLOY_MD_FOLLOWUP_COVER = "/blog/codefolio-deploy-md-no-live-url/cover.png";
 
 const CODEFOLIO_DEPLOY_MD_FOLLOWUP_CONTENT = `![codefolio DEPLOY.md landed, no live URL yet](/blog/codefolio-spec-first-github-portfolio-saas/cover.png)
 
@@ -6163,9 +5884,7 @@ Shipping a deploy guide without Convex env still leaves a dead demo. Documenting
 Would you fill Convex env and cut a vercel.app preview next, or keep codefolio.dev parked until the full auth stack is ready?
 `;
 
-
-const LICENSE_COPYRIGHT_FLEET_FOLLOWUP_COVER =
-  "/blog/license-copyright-alignment-fleet/cover.png";
+const LICENSE_COPYRIGHT_FLEET_FOLLOWUP_COVER = "/blog/license-copyright-alignment-fleet/cover.png";
 
 const LICENSE_COPYRIGHT_FLEET_FOLLOWUP_CONTENT = `![LICENSE copyright alignment across the portfolio](/blog/license-copyright-alignment-fleet/cover.png)
 
@@ -6207,8 +5926,7 @@ Mismatched LICENSE copyright is a trust and compliance scar. One narrative cover
 Would you audit remaining private repos next, or leave LICENSE sweeps for the next pack day?
 `;
 
-const EMPTY_README_FILLS_FLEET_FOLLOWUP_COVER =
-  "/blog/empty-readme-fills-fleet/cover.png";
+const EMPTY_README_FILLS_FLEET_FOLLOWUP_COVER = "/blog/empty-readme-fills-fleet/cover.png";
 
 const EMPTY_README_FILLS_FLEET_FOLLOWUP_CONTENT = `![Empty READMEs filled with real usage](/blog/fab-analytics-same-day-php-js-ga-drop-in-json-disk/cover.png)
 
@@ -6242,9 +5960,7 @@ Would you keep README fills in the next pack day sweep, or require a usage secti
 const VANITY_PHONE_METRICS_FLEET_FOLLOWUP_COVER =
   "/blog/vanity-phone-metrics-honesty-fleet/cover.png";
 
-const VANITY_PHONE_METRICS_FLEET_FOLLOWUP_CONTENT = `![Vanity phones and fake metrics scrubbed across five repos](/blog/vanity-phone-metrics-honesty-fleet/cover.png)
-
-## Who
+const VANITY_PHONE_METRICS_FLEET_FOLLOWUP_CONTENT = `## Who
 
 Operators and visitors hitting HurleyUS public sites who still saw 555 vanity phone numbers or inflated hero metrics that did not match reality.
 
@@ -6401,8 +6117,7 @@ Sibling context: Mack's Shack and Barbque Wagon are WNC food clients whose apex 
 If you run a WordPress local-business site in the mountains, would you flip DNS the week the Next rebuild matches content 1:1, or keep WordPress live until every \`wp-content\` hotlink is gone?
 `;
 
-const KINGSROOFINGNC_COVER =
-  "/blog/kingsroofingnc-pixel-perfect-wp-to-next-lift/cover.png";
+const KINGSROOFINGNC_COVER = "/blog/kingsroofingnc-pixel-perfect-wp-to-next-lift/cover.png";
 
 const KINGSROOFINGNC_CONTENT = `![Kings Roofing homepage hero. Green metal roof, Free Quote CTA](/blog/kingsroofingnc-pixel-perfect-wp-to-next-lift/screenshots/home.png)
 
@@ -6465,8 +6180,7 @@ I kept the orange, the lion, the color pickers, and the metal-structure tree bec
 When you migrate a referral-driven local business off WordPress, do you keep the weird brand orange, or do you "modernize" it until nobody recognizes the truck wrap?
 `;
 
-const APPESTATESALES_COVER =
-  "/blog/appestatesales-elementor-to-next-wnc-liquidation/cover.png";
+const APPESTATESALES_COVER = "/blog/appestatesales-elementor-to-next-wnc-liquidation/cover.png";
 
 const APPESTATESALES_CONTENT = `![Appalachian Estate Sales homepage, live capture](/blog/appestatesales-elementor-to-next-wnc-liquidation/screenshots/home.png)
 
@@ -6604,8 +6318,7 @@ Checkboxes that leave TrustIndex and login handoff open are more honest than a f
 Would you move NS off Bluehost next, or fix homepage GA injection and kill the About Partners lorem first?
 `;
 
-const RENTED_PIPELINE_COVER =
-  "/blog/when-ai-answers-move-rented-lead-sources/cover.png";
+const RENTED_PIPELINE_COVER = "/blog/when-ai-answers-move-rented-lead-sources/cover.png";
 
 const RENTED_PIPELINE_CONTENT = `Josh Ries published a clean diagnosis on Inman today: [Why lead source dependence is killing real estate businesses](https://www.inman.com/2026/09/29/lead-source-dependence/). One portal, one paid ZIP, one referral feed. It feels like a system until the price moves, the inventory thins, or the platform changes the rules. Then you learn you were renting opportunity instead of owning pipeline.
 
@@ -6670,13 +6383,13 @@ export const staticPosts: StaticPost[] = [
   codexBudgetPost,
   {
     _id: "static:when-ai-answers-move-rented-lead-sources",
-    title: 'When AI answers move, rented lead sources stop being a strategy',
+    title: "When AI answers move, rented lead sources stop being a strategy",
     slug: "when-ai-answers-move-rented-lead-sources",
     excerpt:
-      'Josh Ries is right that lead-source dependence kills real estate businesses. The durable fix is an owned site, structured content, and a CRM that still works when AI answers and local intent shift.',
+      "Josh Ries is right that lead-source dependence kills real estate businesses. The durable fix is an owned site, structured content, and a CRM that still works when AI answers and local intent shift.",
     content: RENTED_PIPELINE_CONTENT,
     coverImage: RENTED_PIPELINE_COVER,
-    tags: ['AEO', 'GEO', 'SEO', 'real-estate', 'lead-generation', 'owned-media'],
+    tags: ["AEO", "GEO", "SEO", "real-estate", "lead-generation", "owned-media"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-29T14:00:00Z"),
@@ -6738,7 +6451,8 @@ export const staticPosts: StaticPost[] = [
   },
   {
     _id: "static:appestatesales-elementor-to-next-wnc-liquidation",
-    title: "Appalachian Estate Sales: I rebuilt the Elementor site in Next before the gallery existed",
+    title:
+      "Appalachian Estate Sales: I rebuilt the Elementor site in Next before the gallery existed",
     slug: "appestatesales-elementor-to-next-wnc-liquidation",
     excerpt:
       "Appalachian Estate Sales is a private Next.js 16.1.7 + Convex + Resend rebuild (HEAD 7a87d72, 24 commits) with seven routes and live lead capture on www.appestatesales.com. Previous/Upcoming still embed Facebook; README still says Convex/Resend are coming soon.",
@@ -6793,7 +6507,8 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:salespromis-wp-elementor-dump-vs-lovable-live",
-    title: "SalesPromis: GitHub still versions a WP Engine Elementor funnel \u2014 live left for Lovable",
+    title:
+      "SalesPromis: GitHub still versions a WP Engine Elementor funnel \u2014 live left for Lovable",
     slug: "salespromis-wp-elementor-dump-vs-lovable-live",
     excerpt:
       "HurleyUS/SalesPromis is a private WordPress wp-content dump of an Elementor SSDI qualify funnel (Salert + HurryTimer + custom ssdi-qualify.js). Live salespromis.com is already a Lovable/Vite SPA. Two commits. HEAD only added a Stripe cursor rule.",
@@ -6820,7 +6535,8 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:mybathroomconversion-elementor-salespromis-xdebug-purge",
-    title: "MyBathroomConversion.com: Elementor Opt-In \u2192 SalesPromis, then I deleted the xdebug_info() probe",
+    title:
+      "MyBathroomConversion.com: Elementor Opt-In \u2192 SalesPromis, then I deleted the xdebug_info() probe",
     slug: "mybathroomconversion-elementor-salespromis-xdebug-purge",
     excerpt:
       "www.mybathroomconversion.com is a SalesPromis/Hustle Launch Elementor lander whose child theme already POSTs Opt In leads to api.salespromis.com while PLAN.md once claimed lead capture Not Started. Feb 27 HEAD dc5a091 deleted webroot xdebug_info(); WP File Manager 7.2.9 and a hardcoded API key remain.",
@@ -6877,14 +6593,7 @@ export const staticPosts: StaticPost[] = [
       "Follow-up: michaelmonetized/simple PR #12 closed Issue #7. Client Firebase is env-only and fails closed without logging values; serviceAccount/admin credential patterns gitignored; leftover local SA file wiped. Prior keep-Firebase notes still stand.",
     content: SIMPLE_FIREBASE_FOLLOWUP_CONTENT,
     coverImage: SIMPLE_FIREBASE_FOLLOWUP_COVER,
-    tags: [
-      "simple",
-      "firebase",
-      "secrets",
-      "security",
-      "follow-up",
-      "michaelmonetized",
-    ],
+    tags: ["simple", "firebase", "secrets", "security", "follow-up", "michaelmonetized"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:05:00Z"),
@@ -6899,15 +6608,7 @@ export const staticPosts: StaticPost[] = [
       "Follow-up: michaelmonetized/launchpad PR #7 closed Issue #3. Root layout mounts Clerk then Convex then PostHog; Convex uses @clerk/nextjs useAuth matching clerkMiddleware. Soft-guards when env is unset. Providers are no longer orphan files.",
     content: LAUNCHPAD_PROVIDERS_FOLLOWUP_CONTENT,
     coverImage: LAUNCHPAD_PROVIDERS_FOLLOWUP_COVER,
-    tags: [
-      "launchpad",
-      "clerk",
-      "convex",
-      "posthog",
-      "nextjs",
-      "follow-up",
-      "michaelmonetized",
-    ],
+    tags: ["launchpad", "clerk", "convex", "posthog", "nextjs", "follow-up", "michaelmonetized"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:05:00Z"),
@@ -6922,17 +6623,11 @@ export const staticPosts: StaticPost[] = [
       "Follow-up: Hustle-Launch/mission-control-os PR #64 (d09322c) closed Issues #50 and #51. Shared auth hooks keep pending sessions from looking signed-out on AgencyGate/PortalGate/cockpit; agency org create/select gets a hard timeout plus error instead of infinite Working. Prod redeploy still blocked on bad VERCEL_TOKEN (infra).",
     content: MISSION_CONTROL_OS_AUTH_FOLLOWUP_CONTENT,
     coverImage: MISSION_CONTROL_OS_AUTH_FOLLOWUP_COVER,
-    tags: [
-      "mission-control-os",
-      "clerk",
-      "auth",
-      "agency",
-      "hustle-launch",
-      "follow-up",
-    ],
+    tags: ["mission-control-os", "clerk", "auth", "agency", "hustle-launch", "follow-up"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:05:00Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 2,
   },
 
@@ -6944,17 +6639,11 @@ export const staticPosts: StaticPost[] = [
       "Follow-up: hustledesk/crm/convert/chat/forms #1 and hustlemail #2 closed. Packs that showed DEPLOYMENT_NOT_FOUND now resolve on *.vercel.app hosts for desk, crm, convert, chat, forms, and mail. hustlemail also needed a PostCSS @tailwindcss/postcss fix. Custom DNS still parked overnight.",
     content: HUSTLE_SUITE_VERCEL_FOLLOWUP_CONTENT,
     coverImage: HUSTLE_SUITE_VERCEL_FOLLOWUP_COVER,
-    tags: [
-      "hustle",
-      "vercel",
-      "deployment",
-      "landers",
-      "follow-up",
-      "hustlemail",
-    ],
+    tags: ["hustle", "vercel", "deployment", "landers", "follow-up", "hustlemail"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:15:00Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 2,
   },
 
@@ -6966,13 +6655,7 @@ export const staticPosts: StaticPost[] = [
       "Follow-up: hms#1 closed. Live host https://hms-cyan-six.vercel.app is up after packs flagged a missing deploy.",
     content: HMS_VERCEL_FOLLOWUP_CONTENT,
     coverImage: HMS_VERCEL_FOLLOWUP_COVER,
-    tags: [
-      "hms",
-      "vercel",
-      "deployment",
-      "follow-up",
-      "hustle-management-system",
-    ],
+    tags: ["hms", "vercel", "deployment", "follow-up", "hustle-management-system"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:15:00Z"),
@@ -6987,13 +6670,7 @@ export const staticPosts: StaticPost[] = [
       "Follow-up: codefolio#1 closed with DEPLOY.md only. No live URL yet; Convex env and codefolio.dev remain parked.",
     content: CODEFOLIO_DEPLOY_MD_FOLLOWUP_CONTENT,
     coverImage: CODEFOLIO_DEPLOY_MD_FOLLOWUP_COVER,
-    tags: [
-      "codefolio",
-      "deploy",
-      "convex",
-      "docs",
-      "follow-up",
-    ],
+    tags: ["codefolio", "deploy", "convex", "docs", "follow-up"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:15:00Z"),
@@ -7008,15 +6685,7 @@ export const staticPosts: StaticPost[] = [
       "Follow-up: 20 issues across 10 repos closed. LICENSE copyright aligned to Michael Hurley / owning org on stripe-convex, slopops, orclawstrator, nvibe, compare, agent-os, agent-computer-use, WhisperCPPonEverything, s12.in, and ileague-app; MIT added where missing. Sample PRs stripe-convex#18 and s12.in#35.",
     content: LICENSE_COPYRIGHT_FLEET_FOLLOWUP_CONTENT,
     coverImage: LICENSE_COPYRIGHT_FLEET_FOLLOWUP_COVER,
-    tags: [
-      "license",
-      "copyright",
-      "mit",
-      "follow-up",
-      "portfolio",
-      "HurleyUS",
-      "michaelmonetized",
-    ],
+    tags: ["license", "copyright", "mit", "follow-up", "portfolio", "HurleyUS", "michaelmonetized"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:20:00Z"),
@@ -7054,13 +6723,7 @@ export const staticPosts: StaticPost[] = [
       "Follow-up: six content-factory-gap empty README issues closed via three PRs. animated-gradient-border, fab-analytics, and shagent now document real install/run usage. No fake stars or metrics.",
     content: EMPTY_README_FILLS_FLEET_FOLLOWUP_CONTENT,
     coverImage: EMPTY_README_FILLS_FLEET_FOLLOWUP_COVER,
-    tags: [
-      "follow-up",
-      "readme",
-      "content-factory",
-      "michaelmonetized",
-      "portfolio",
-    ],
+    tags: ["follow-up", "readme", "content-factory", "michaelmonetized", "portfolio"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:30:00Z"),
@@ -7075,17 +6738,12 @@ export const staticPosts: StaticPost[] = [
       "Follow-up: ten vanity-phone and fake-metrics issues closed. yourzaxbys and iPro dropped 555 vanity numbers; s12.in hero stats became honest capability copy; freview was a false positive; ileague metrics already fixed on main.",
     content: VANITY_PHONE_METRICS_FLEET_FOLLOWUP_CONTENT,
     coverImage: VANITY_PHONE_METRICS_FLEET_FOLLOWUP_COVER,
-    tags: [
-      "follow-up",
-      "vanity-phone",
-      "fake-metrics",
-      "honesty",
-      "HurleyUS",
-      "portfolio",
-    ],
+    tags: ["follow-up", "vanity-phone", "fake-metrics", "honesty", "HurleyUS", "portfolio"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:45:00Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 2,
   },
 
@@ -7172,6 +6830,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-02-04T17:04:34Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 2,
   },
 
@@ -7180,7 +6839,7 @@ export const staticPosts: StaticPost[] = [
     title: "Agent OS: Bun + Ink + WebSocket shell-native orchestrator",
     slug: "agent-os-bun-ink-websocket-zsh-orchestrator",
     excerpt:
-      "HurleyUS Agent OS is a public Ink + WebSocket + interactive-zsh orchestrator (HEAD f66fffa, 2 commits) with a Mission Control Phase 1 seed and a separate Anthropic core.ts persona queue. Local only on ws://localhost:9999; SDK dep missing and .env still tracked.",
+      "HurleyUS Agent OS is a public Ink + WebSocket + interactive-zsh orchestrator (HEAD f66fffa, 2 commits) with a Mission Control Phase 1 seed and a separate Anthropic core.ts persona queue. Local only on ws://localhost:9999; SDK dep missing and minimal .gitignore.",
     content: AGENT_OS_CONTENT,
     coverImage: AGENT_OS_COVER,
     tags: [
@@ -7200,6 +6859,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-03-21T02:25:12Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 2,
   },
 
@@ -7354,7 +7014,7 @@ export const staticPosts: StaticPost[] = [
     title: "codemail: mail.config.ts founder email \u2014 per-domain, not per-seat",
     slug: "codemail-mail-config-as-code-founder-email-infra",
     excerpt:
-      "Private michaelmonetized/codemail: Turborepo mail stack where mail.config.ts is law (Convex + Clerk + Resend + Fly SMTP + Next web mail/dashboard). Pricing Free Forever BYO keys / $8 Simple / $80 Managed. README still lists IMAP; PLAN marks IMAP out of MVP. Live codemail-web.vercel.app 200; codemail.vercel.app 500. 27 commits. HEAD e9fece4.",
+      "Private michaelmonetized/codemail: Turborepo mail stack where mail.config.ts is law (Convex + Clerk + Resend + Fly SMTP + Next web mail/dashboard). Tiers span Free Forever (BYO keys), Simple, and Managed. README still lists IMAP; PLAN marks IMAP out of MVP. Live codemail-web.vercel.app 200; codemail.vercel.app 500. 27 commits. HEAD e9fece4.",
     content: CODEMAIL_CONTENT,
     coverImage: CODEMAIL_COVER,
     tags: [
@@ -7374,6 +7034,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-03-26T07:09:00Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 1,
   },
 
@@ -7644,7 +7305,8 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:neovim-ide-tmux-gigachad-layout-cursor-agent",
-    title: "neovim-ide: the GIGACHAD of NvChad is a tmux layout (ollama ASCII, cursor-agent reality)",
+    title:
+      "neovim-ide: the GIGACHAD of NvChad is a tmux layout (ollama ASCII, cursor-agent reality)",
     slug: "neovim-ide-tmux-gigachad-layout-cursor-agent",
     excerpt:
       "Public michaelmonetized/neovim-ide: zsh + tmux launcher that builds an IDE-shaped pane grid (Agent | Neovim | Tasks/Git + Console/Terminal). Banner still draws ollama; init starts cursor-agent. README says MIT, LICENSE.md is GPL-3.0, package.json ISC. install.sh is 0 bytes. Ink CLI never calls tmux. 9 commits. HEAD 38ed773.",
@@ -7756,7 +7418,7 @@ export const staticPosts: StaticPost[] = [
     title: "hustlechat.com: Intercom-alt lander that claims Convex with no Convex dep",
     slug: "hustlechat-com-intercom-alt-convex-claims-parkweb",
     excerpt:
-      "Private Next 16 live-chat marketing shell \u2014 Free/$0 \u00b7 Teams $8 \u00b7 Premium $18 \u00b7 Enterprise $28 vs Intercom $74+/Drift $2,500+/Crisp $25+. Copy says powered by Convex; package.json has next/react only. Fake @hustlechat/* SDKs, github.com/hustlechat 404, app/cdn NXDOMAIN. Live hustlechat.com is GoDaddy parkweb (/lander). Demo ChatWidget is setState. 3 commits. HEAD a570134.",
+      "Private Next 16 live-chat marketing shell \u2014 Free, Teams, Premium, and Enterprise tiers positioned against Intercom, Drift, and Crisp. Copy says powered by Convex; package.json has next/react only. Fake @hustlechat/* SDKs, github.com/hustlechat 404, app/cdn NXDOMAIN. Live hustlechat.com is GoDaddy parkweb (/lander). Demo ChatWidget is setState. 3 commits. HEAD a570134.",
     content: HUSTLECHAT_CONTENT,
     coverImage: HUSTLECHAT_COVER,
     tags: [
@@ -7777,14 +7439,15 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:11:37Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 1,
   },
   {
     _id: "static:hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain",
-    title: "hustlecrm.com: $8/user CRM lander vs legacy PHP login domain",
+    title: "hustlecrm.com: per-seat CRM lander vs legacy PHP login domain",
     slug: "hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain",
     excerpt:
-      "Private Next 16 marketing shell for HustleCRM (HEAD 2c50bbb, 3 commits): HubSpot/Pipedrive/Salesforce comparison, $8/user/mo Pro + 14-day free trial, Kanban demo chrome, docs/API cards with hash hrefs. Live hustlecrm.com still serves a 2023 Bootstrap PHP login; Vercel aliases 404.",
+      "Private Next 16 marketing shell for HustleCRM (HEAD 2c50bbb, 3 commits): HubSpot/Pipedrive/Salesforce comparison, per-user Pro tier + 14-day free trial, Kanban demo chrome, docs/API cards with hash hrefs. Live hustlecrm.com still serves a 2023 Bootstrap PHP login; Vercel aliases 404.",
     content: HUSTLECRM_CONTENT,
     coverImage: HUSTLECRM_COVER,
     tags: [
@@ -7806,15 +7469,17 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:11:02Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 3,
   },
 
   {
     _id: "static:hustleforms-com-eight-dollar-crm-form-lander-nxdomain",
-    title: "hustleforms.com: $8/mo CRM form lander, Typeform table, NXDOMAIN",
+    title: "hustleforms.com: low-cost CRM form lander, Typeform table, NXDOMAIN",
     slug: "hustleforms-com-eight-dollar-crm-form-lander-nxdomain",
     excerpt:
-      "Private michaelmonetized/hustleforms-com is a Next 16 marketing shell (Free / $8 Pro / $24 Business, Typeform/Jotform/Wufoo table, docs hash-anchor index). CTAs hit local /signup|/login|/contact with no pages; hustleforms.com NXDOMAIN; vercel.app DEPLOYMENT_NOT_FOUND. Stock create-next-app README. 3 commits. HEAD 80c54f4.",
+      "Private michaelmonetized/hustleforms-com is a Next 16 marketing shell (Free / Pro / Business tiers, Typeform/Jotform/Wufoo table, docs hash-anchor index). CTAs hit local /signup|/login|/contact with no pages; hustleforms.com NXDOMAIN; vercel.app DEPLOYMENT_NOT_FOUND. Stock create-next-app README. 3 commits. HEAD 80c54f4.",
     content: HUSTLEFORMS_CONTENT,
     coverImage: HUSTLEFORMS_COVER,
     tags: [
@@ -7836,15 +7501,18 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:10:34Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 3,
   },
 
   {
     _id: "static:ipro-golf-agency-lander-ecosystem-hub",
-    title: "iPro.golf: the golf course & resort marketing agency lander \u2014 not iLeague, not iTour",
+    title:
+      "iPro.golf: the golf course & resort marketing agency lander \u2014 not iLeague, not iTour",
     slug: "ipro-golf-agency-lander-ecosystem-hub",
     excerpt:
-      "HurleyUS/iPro-main-web is the live agency site for courses and resorts (ipro.golf): Next 16 pages, retainers $1,997 to $9,997+, ecosystem Coming Soon shells, iconference.golf rewritten to /iconf. Sibling vault michaelmonetized/iPro was SKIP. Distinct from ileague creator SaaS and itour season lander. 10 commits, HEAD b8dfdba.",
+      "HurleyUS/iPro-main-web is the live agency site for courses and resorts (ipro.golf): Next 16 pages, Starter/Growth/Premium retainers, ecosystem Coming Soon shells, iconference.golf rewritten to /iconf. Sibling vault michaelmonetized/iPro was SKIP. Distinct from ileague creator SaaS and itour season lander. 10 commits, HEAD b8dfdba.",
     content: IPRO_CONTENT,
     coverImage: IPRO_COVER,
     tags: [
@@ -7867,12 +7535,14 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:15:19Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 5,
   },
 
   {
     _id: "static:assessment-toolbar-chrome-mv3-lighthouse-missing-double-inject",
-    title: "Assessment-Toolbar: pink SEO chrome bar that promises Lighthouse and double-injects itself",
+    title:
+      "Assessment-Toolbar: pink SEO chrome bar that promises Lighthouse and double-injects itself",
     slug: "assessment-toolbar-chrome-mv3-lighthouse-missing-double-inject",
     excerpt:
       "Assessment-Toolbar is a public Chrome MV3 pink SEO strip (HEAD 9652620, 6 commits, GPL-3.0) that ships SpyFu through Whois helpers but zero Lighthouse links despite Manifest/README claims. background.js dual-loads content.js; hustlelaunch.com/assessment-toolbar is 404.",
@@ -7927,10 +7597,10 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:hustleconvert-com-eight-dollar-popup-lander-nxdomain",
-    title: "hustleconvert.com: $8/mo popup lander, OptinMonster table, NXDOMAIN",
+    title: "hustleconvert.com: low-cost popup lander, OptinMonster table, NXDOMAIN",
     slug: "hustleconvert-com-eight-dollar-popup-lander-nxdomain",
     excerpt:
-      "Private michaelmonetized/hustleconvert-com is a Next 16 popup marketing shell (Free / $8 Pro / $24 Team, OptinMonster vs Sumo table, docs index of dead child links). Auth CTAs point at app.hustleconvert.com; claimed domain NXDOMAIN; vercel.app DEPLOYMENT_NOT_FOUND. Stock create-next-app README. 3 commits. HEAD a5d3f13.",
+      "Private michaelmonetized/hustleconvert-com is a Next 16 popup marketing shell (Free / Pro / Team tiers, OptinMonster vs Sumo table, docs index of dead child links). Auth CTAs point at app.hustleconvert.com; claimed domain NXDOMAIN; vercel.app DEPLOYMENT_NOT_FOUND. Stock create-next-app README. 3 commits. HEAD a5d3f13.",
     content: HUSTLECONVERT_CONTENT,
     coverImage: HUSTLECONVERT_COVER,
     tags: [
@@ -7951,6 +7621,8 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:11:58Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 2,
   },
 
@@ -7984,7 +7656,8 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:redactthing-streamer-pii-mv3-jquery-ghost-iframe-gap",
-    title: "redactthing: streamer PII Chrome extension that still ships unused jQuery and a 404 lander",
+    title:
+      "redactthing: streamer PII Chrome extension that still ships unused jQuery and a 404 lander",
     slug: "redactthing-streamer-pii-mv3-jquery-ghost-iframe-gap",
     excerpt:
       "Public michaelmonetized/redactthing is a Manifest V3 Chrome extension for streamers: one-click redact/blur/mask/hide of emails, phones, and custom PII via MutationObserver. HEAD 5c4661c. 7 commits. June 22 nightly rewrote foreground.js to vanilla JS \u2014 jquery.js stays in the manifest unused. Google Sites fails on iframe piles. hustlelaunch.com/redactthing 404s. ROADMAP describes a different product.",
@@ -8001,7 +7674,7 @@ export const staticPosts: StaticPost[] = [
       "jquery",
       "google-sites",
       "hustlelaunch",
-      "michaelmonetized"
+      "michaelmonetized",
     ],
     featured: true,
     published: true,
@@ -8011,10 +7684,10 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain",
-    title: "hustledesk.com: $8 flat helpdesk lander vs WordPress domain",
+    title: "hustledesk.com: flat-rate helpdesk lander vs WordPress domain",
     slug: "hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain",
     excerpt:
-      "hustledesk-com is a three-commit Next 16 lander selling $8 flat helpdesk tickets while hustledesk.com still serves a WordPress Make extra income parking page. The app subdomain 301s to that WordPress home; the Vercel project alias is DEPLOYMENT_NOT_FOUND.",
+      "hustledesk-com is a three-commit Next 16 lander pitching flat-rate helpdesk tickets while hustledesk.com still serves a WordPress Make extra income parking page. The app subdomain 301s to that WordPress home; the Vercel project alias is DEPLOYMENT_NOT_FOUND.",
     content: HUSTLEDESK_CONTENT,
     coverImage: HUSTLEDESK_COVER,
     tags: [
@@ -8029,17 +7702,20 @@ export const staticPosts: StaticPost[] = [
       "pricing",
       "wordpress",
       "lander",
-      "michaelmonetized"
+      "michaelmonetized",
     ],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:14:36Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 3,
   },
 
   {
     _id: "static:kitchen-cloud-native-project-store",
-    title: "Kitchen: I built a cloud project store where files are rows and disk is a Mirror \u2014 no git",
+    title:
+      "Kitchen: I built a cloud project store where files are rows and disk is a Mirror \u2014 no git",
     slug: "kitchen-cloud-native-project-store",
     excerpt:
       "Kitchen is a public Next 16.2.9 + Convex + Clerk + Mirror project store (HEAD 97bec56, 34 commits, web 0.1.0) aimed at live sync without git ceremony verbs. Marketing routes return 200; discover/vision/mission still 404 and the working tree is dirty.",
@@ -8067,10 +7743,10 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:hustlemail-com-eight-dollar-lander-missing-signup",
-    title: "hustlemail.com: $8/mo email-marketing lander with missing /signup",
+    title: "hustlemail.com: low-cost email-marketing lander with missing /signup",
     slug: "hustlemail-com-eight-dollar-lander-missing-signup",
     excerpt:
-      "Private Next 16 marketing shell for HustleMail (Free / $8 Pro / $24 Business, Mailchimp vs ConvertKit comparison table, docs index full of dead child links, CTAs to /signup and /login that do not exist). No README. 3 commits. HEAD ab984f2. Sibling Resend+Convex hustlemail mail client is a different repo.",
+      "Private Next 16 marketing shell for HustleMail (Starter Free / Pro / Business tiers, Mailchimp vs ConvertKit comparison table, docs index full of dead child links, CTAs to /signup and /login that do not exist). No README. 3 commits. HEAD ab984f2. Sibling Resend+Convex hustlemail mail client is a different repo.",
     content: HUSTLEMAIL_CONTENT,
     coverImage: HUSTLEMAIL_COVER,
     tags: [
@@ -8089,15 +7765,18 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:16:19Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 2,
   },
 
   {
     _id: "static:nvibe-neovim-cursor-coderabbit-layout-until-it-works",
-    title: "nvibe: I wired Cursor Agent + CodeRabbit into Neovim, then fought the window manager until \"it works!\"",
+    title:
+      'nvibe: I wired Cursor Agent + CodeRabbit into Neovim, then fought the window manager until "it works!"',
     slug: "nvibe-neovim-cursor-coderabbit-layout-until-it-works",
     excerpt:
-      "nvibe is a public Lua Neovim plugin (HEAD 56d0152, 35 commits) that auto-lays out Cursor Agent + CodeRabbit on the left and LazyGit/shells on the bottom with a hard NvChad dependency. Arc runs from Product Hunt README through \"it works!\" window-management hell, NvimTree #4/#5 fixes, a GitHub Actions gate that got deleted for \"Vercel is our only CI/CD,\" and June 22 nightlies. HEAD 56d0152.",
+      'nvibe is a public Lua Neovim plugin (HEAD 56d0152, 35 commits) that auto-lays out Cursor Agent + CodeRabbit on the left and LazyGit/shells on the bottom with a hard NvChad dependency. Arc runs from Product Hunt README through "it works!" window-management hell, NvimTree #4/#5 fixes, a GitHub Actions gate that got deleted for "Vercel is our only CI/CD," and June 22 nightlies. HEAD 56d0152.',
     content: NVIBE_CONTENT,
     coverImage: NVIBE_COVER,
     tags: [
@@ -8179,7 +7858,8 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:orclawstrator-swift-appkit-to-go-tui-openclaw-gateway",
-    title: "orclawstrator: I built the OpenClaw command center in Swift, then archived it for a Go TUI",
+    title:
+      "orclawstrator: I built the OpenClaw command center in Swift, then archived it for a Go TUI",
     slug: "orclawstrator-swift-appkit-to-go-tui-openclaw-gateway",
     excerpt:
       "Orclawstrator is the dual-runtime OpenClaw agent command center: Feb 2026 Swift AppKit plus SQLite and Gateway WS on :3377, then a Jun nightly that archived AppKit under swift-appkit/ and made the Bubble Tea TUI the recommended surface on the same ~/.orclawstrator/cache.db. Eight commits. HEAD 01d9a20. Separate from mission-control and hurley-mission-control.",
@@ -8236,10 +7916,11 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:codefolio-spec-first-github-portfolio-saas",
-    title: "Codefolio: I shipped a GitHub-sync portfolio SaaS with 4k lines of specs \u2014 and claimed a domain that isn't mine",
+    title:
+      "Codefolio: I shipped a GitHub-sync portfolio SaaS with 4k lines of specs \u2014 and claimed a domain that isn't mine",
     slug: "codefolio-spec-first-github-portfolio-saas",
     excerpt:
-      "Private michaelmonetized/codefolio is a Next.js 16 + Clerk + Convex developer portfolio platform: /:username public pages, resume, dashboard analytics, Free/$9 Pro/$29 Team. Three commits. Marketing OG points at codefolio.dev, which currently serves someone else's portfolio. HEAD c499a72.",
+      "Private michaelmonetized/codefolio is a Next.js 16 + Clerk + Convex developer portfolio platform: /:username public pages, resume, dashboard analytics, and Free/Pro/Team tiers. Three commits. Marketing OG points at codefolio.dev, which currently serves someone else's portfolio. HEAD c499a72.",
     content: CODEFOLIO_CONTENT,
     coverImage: CODEFOLIO_COVER,
     tags: [
@@ -8260,12 +7941,14 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:19:28Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 3,
   },
 
   {
     _id: "static:stripe-convex-email-payments-theo-unpublished",
-    title: "stripe-convex: I shipped a Theo-compliant Stripe+Convex library \u2014 and never published the package",
+    title:
+      "stripe-convex: I shipped a Theo-compliant Stripe+Convex library \u2014 and never published the package",
     slug: "stripe-convex-email-payments-theo-unpublished",
     excerpt:
       "Public michaelmonetized/stripe-convex is a TypeScript Stripe + Convex payment library (email-indexed sc_* tables, cart/coupons, Pay/AddToCart/Checkout/Has, 19 webhook events, Theo sync/portal helpers). package.json 0.1.0 with a release workflow and README version badge, yet zero GitHub Releases and registry 404; LICENSE still says Michael Shilman. HEAD 22e099e (PR #13). 11 commits.",
@@ -8290,6 +7973,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-03-20T23:54:13Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 3,
   },
 
@@ -8323,7 +8007,8 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:itour-golf-tour-lander-ahead-of-deploy",
-    title: "iTour.golf: I rewrote the national creator-tour lander for May 2027 \u2014 production still serves the 2026 fake season",
+    title:
+      "iTour.golf: I rewrote the national creator-tour lander for May 2027 \u2014 production still serves the 2026 fake season",
     slug: "itour-golf-tour-lander-ahead-of-deploy",
     excerpt:
       "iTour.golf is the HurleyUS national golf creator tour, separate from the iLeague creator platform. Repo HEAD markets a 36-week 2027 season; live www still shows a 2026 story. No Stripe in the web package.",
@@ -8348,12 +8033,14 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:20:27Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 5,
   },
 
   {
     _id: "static:ascii-commit-graph-terminal-heatmap-cd-hook-fastpath",
-    title: "ascii-commit-graph: GitHub's heatmap in my terminal \u2014 then I made the cd hook fast",
+    title:
+      "ascii-commit-graph: GitHub's heatmap in my terminal \u2014 then I made the cd hook fast",
     slug: "ascii-commit-graph-terminal-heatmap-cd-hook-fastpath",
     excerpt:
       "ascii-commit-graph is a public 209-line shell heatmap (README V1.0.4, HEAD 9221b76) with a zoxide cd hook and a Jul 2026 single-git log / one-GraphQL fast path. ROADMAP release checkbox still open; install snippet still mentions michael-k/.",
@@ -8381,7 +8068,8 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:niri-macos-scrollable-tiling-swift-ax-port",
-    title: "niri-macos: I ported niri's scrollable tiling to macOS, then wrote an autopsy on my own Swift",
+    title:
+      "niri-macos: I ported niri's scrollable tiling to macOS, then wrote an autopsy on my own Swift",
     slug: "niri-macos-scrollable-tiling-swift-ax-port",
     excerpt:
       "Native Swift 0.1.0 port of YaLTeR/niri's infinite horizontal strip to macOS via Accessibility APIs: four commits, ~226KB Swift, AUTOPSY.md roasting the early prototype, then nightly commits that answered it with 112 tests, ConfigManager, and a NiriCore library split. HEAD d21a739.",
@@ -8431,12 +8119,14 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:54:33Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 1,
   },
 
   {
     _id: "static:mission-control-go-tui-p10k-portfolio-ops",
-    title: "mission-control: I built a p10k Go TUI for the whole portfolio \u2014 not the agent thread plane",
+    title:
+      "mission-control: I built a p10k Go TUI for the whole portfolio \u2014 not the agent thread plane",
     slug: "mission-control-go-tui-p10k-portfolio-ops",
     excerpt:
       "Mission Control is the public Go Bubble Tea mc TUI for Vercel, git, Swift, and GitHub across a local portfolio, separate from Hurley Mission Control's Convex human|agent plane. Phase 1 is the local strip; Phase 2 scaffolds metered Fly VMs and BYO Claude without claiming the other product's name.",
@@ -8458,6 +8148,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:49:27Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 2,
   },
 
@@ -8513,6 +8204,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:50:14Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 3,
   },
 
@@ -8541,12 +8233,14 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:49:39Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 3,
   },
 
   {
     _id: "static:convex-nextfaster-perf-meets-convex-ecommerce-scaffold",
-    title: "Convex NextFaster: I swapped Neon for a Convex e-commerce template before the demo store existed",
+    title:
+      "Convex NextFaster: I swapped Neon for a Convex e-commerce template before the demo store existed",
     slug: "convex-nextfaster-perf-meets-convex-ecommerce-scaffold",
     excerpt:
       "I took NextFaster PPR/prefetch DNA, ripped out Neon/Drizzle storefront pages, and shipped a public Convex + Clerk + Stripe + Sentry + PostHog + Resend e-commerce template with ~1.1k lines of Convex schema/mutations and a marketing homepage that still links to a /products route that does not exist yet.",
@@ -8575,7 +8269,8 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:citation-manager-uberall-competitor-958-directories",
-    title: "Citation Manager: I built an Uberall competitor with 958 directories — and left auth on three stacks",
+    title:
+      "Citation Manager: I built an Uberall competitor with 958 directories — and left auth on three stacks",
     slug: "citation-manager-uberall-competitor-958-directories",
     excerpt:
       "HurleyUS/citation-manager is an Uberall-framed local listings SaaS with a real 958-row directories.json registry, Convex schema, and 83 commits to HEAD 78e9fb1. Pack-day probe: citation-manager-pi.vercel.app returns 500 MIDDLEWARE_INVOCATION_FAILED.",
@@ -8599,6 +8294,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:54:35Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 4,
   },
 
@@ -8652,6 +8348,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-03-22T02:52:05Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 3,
   },
 
@@ -8660,7 +8357,7 @@ export const staticPosts: StaticPost[] = [
     title: "DJ Side Three: WNC wedding DJ funnel after cutting Clerk",
     slug: "djsidethree-wnc-wedding-dj-funnel-after-clerk-cut",
     excerpt:
-      "djsidethree.com is a purple Next.js wedding-DJ landing with $500 / $1,200 / $1,500 packages, Convex inquiry, and an admin board. Feb 27 ripped Clerk, Turnstile, and Sentry to kill a production 500. Zod, rate limits, and Phosphor stayed.",
+      "djsidethree.com is a purple Next.js wedding-DJ landing with Ceremony, Reception, and Full Day packages, Convex inquiry, and an admin board. Feb 27 ripped Clerk, Turnstile, and Sentry to kill a production 500. Zod, rate limits, and Phosphor stayed.",
     content: DJSIDETHREE_CONTENT,
     coverImage: DJSIDETHREE_COVER,
     tags: [
@@ -8678,11 +8375,13 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:54:45Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 3,
   },
   {
     _id: "static:everythingmonetized-parody-lms-course-bros",
-    title: "EverythingMonetized: I built a parody LMS where course bros sell courses about selling courses",
+    title:
+      "EverythingMonetized: I built a parody LMS where course bros sell courses about selling courses",
     slug: "everythingmonetized-parody-lms-course-bros",
     excerpt:
       "I shipped EverythingMonetized.com, a Next.js 16 + Convex parody LMS with 5 AI course-bro personas, 10 absurd courses, admin CRUD, and a purchase flow that admits nothing ships, then left the live catalog at Showing 0 of 0 because Convex never got seeded on Vercel.",
@@ -8704,6 +8403,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:54:47Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 4,
   },
   {
@@ -8711,7 +8411,7 @@ export const staticPosts: StaticPost[] = [
     title: "Cravees: I built a catering martech agency site with dual pricing honesty",
     slug: "cravees-catering-martech-agency-site",
     excerpt:
-      "I built Cravees, a Next.js 16 + Convex + Clerk catering marketing agency site, with $299-$999 packages on the page and a different Stripe bronze/silver/gold ladder in code. Lead enums, ROI calculator, newsletter double opt-in. Live on www.cravees.com.",
+      "I built Cravees, a Next.js 16 + Convex + Clerk catering marketing agency site, with Starter/Growth/Premium packages on the page and a different Stripe bronze/silver/gold ladder in code. Lead enums, ROI calculator, newsletter double opt-in. Live on www.cravees.com.",
     content: CRAVEES_CONTENT,
     coverImage: CRAVEES_COVER,
     tags: [
@@ -8731,6 +8431,8 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:54:41Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 4,
   },
   {
@@ -8757,6 +8459,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:54:39Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 4,
   },
 
@@ -8787,7 +8490,8 @@ export const staticPosts: StaticPost[] = [
   },
   {
     _id: "static:waynesville-zaxbys-single-store-ops-portal",
-    title: "modern-design-playground: I left agents running for ten hours and they rebuilt nine worlds",
+    title:
+      "modern-design-playground: I left agents running for ten hours and they rebuilt nine worlds",
     slug: "waynesville-zaxbys-single-store-ops-portal",
     excerpt:
       "I shipped waynesville.yourzaxbys.com as a Next.js 16 + Convex + Clerk single-store portal for 424 Russ Ave: public events/careers/community out front, live shift metrics, Steritech CAPs, hiring, training, and attendance behind the door. Package 0.1.0, 235 commits, HEAD c9f97b7. Not the franchise SaaS sibling.",
@@ -8809,11 +8513,13 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:55:40Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 5,
   },
   {
     _id: "static:modern-design-playground-afk-webgl-nine-worlds",
-    title: "modern-design-playground: I left agents running for ten hours and they rebuilt nine worlds",
+    title:
+      "modern-design-playground: I left agents running for ten hours and they rebuilt nine worlds",
     slug: "modern-design-playground-afk-webgl-nine-worlds",
     excerpt:
       "I shipped a WebGL instrument homepage and nine landing worlds, then left a marathon agent loop overnight after WebGL went blank. Live on mdp-seven.vercel.app.",
@@ -8839,7 +8545,8 @@ export const staticPosts: StaticPost[] = [
   },
   {
     _id: "static:yourzaxbys-franchise-management-platform",
-    title: "Your ZAXBYS: I built a franchise ops platform so the store and the above-store stop living in different spreadsheets",
+    title:
+      "Your ZAXBYS: I built a franchise ops platform so the store and the above-store stop living in different spreadsheets",
     slug: "yourzaxbys-franchise-management-platform",
     excerpt:
       "I shipped Your ZAXBYS as a Next.js 16 + Convex + Clerk franchise management platform (employees, stores, schedules, CAPs, audits) with a public marketing lander and a private dashboard, package 1.0.0, 46 commits, HEAD 705473f.",
@@ -8860,6 +8567,8 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:55:46Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 5,
   },
   {
@@ -8939,7 +8648,8 @@ export const staticPosts: StaticPost[] = [
   },
   {
     _id: "static:ileague-golf-patreon-meets-18birdies",
-    title: "iLeague.golf: I built Patreon meets 18Birdies for golf creators — and left Clerk on pk_test",
+    title:
+      "iLeague.golf: I built Patreon meets 18Birdies for golf creators — and left Clerk on pk_test",
     slug: "ileague-golf-patreon-meets-18birdies",
     excerpt:
       "iLeague.golf is the HurleyUS golf creator platform: Patreon-meets-18Birdies with Stripe tiers and a fifteen percent fee. Distinct from the iTour national tour lander.",
@@ -8963,6 +8673,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:55:02Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 4,
   },
 
@@ -8971,7 +8682,7 @@ export const staticPosts: StaticPost[] = [
     title: "GetFarmin: I scaffolded a farm equipment marketplace with escrow math first",
     slug: "getfarmin-farm-equipment-marketplace-scaffold",
     excerpt:
-      "I scaffolded GetFarmin as a Next.js farm-equipment marketplace with Convex listings and Clerk: tractor/implement catalog path, not a $49 SaaS seat. Honest about Connect onboarding still unfinished.",
+      "I scaffolded GetFarmin as a Next.js farm-equipment marketplace with Convex listings and Clerk: tractor/implement catalog path, not a standard SaaS seat. Honest about Connect onboarding still unfinished.",
     content: GETFARMIN_CONTENT,
     coverImage: GETFARMIN_COVER,
     tags: [
@@ -8990,6 +8701,8 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:54:53Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 4,
   },
   {
@@ -9016,6 +8729,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:55:11Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 3,
   },
   {
@@ -9042,6 +8756,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-27T18:34:42Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 6,
   },
   {
@@ -9068,6 +8783,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T10:55:42Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 4,
   },
 
@@ -9095,6 +8811,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-14T14:38:37Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 4,
   },
   {
@@ -9119,6 +8836,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-15T21:15:00Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 3,
   },
 
@@ -9127,7 +8845,7 @@ export const staticPosts: StaticPost[] = [
     title: "Best Jeep Decals: I shipped a dark-first vinyl storefront for Jeep identity",
     slug: "best-jeep-decals-convex-stripe-storefront",
     excerpt:
-      "Private Next.js 16 Jeep vinyl e-commerce: Convex catalog, Clerk auth, Stripe checkout, wishlist, reviews. 30 seeded SKUs at $29.99. Live at bestjeepdecals.com.",
+      "Private Next.js 16 Jeep vinyl e-commerce: Convex catalog, Clerk auth, Stripe checkout, wishlist, reviews. 30 seeded SKUs. Live at bestjeepdecals.com.",
     content: BESTJEEP_CONTENT,
     coverImage: BESTJEEP_COVER,
     tags: [
@@ -9145,6 +8863,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T12:24:45Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 6,
   },
   {
@@ -9152,7 +8871,7 @@ export const staticPosts: StaticPost[] = [
     title: "Sonny's Shining: I wrote a rubber-hose beat-em-up tragedy before I picked an engine",
     slug: "sonnys-shining-rubber-hose-beat-em-up",
     excerpt:
-      "I shipped Sonny's Shining as a Fleischer-noir beat-em-up bible (GDD, novel, screenplay) plus a Next.js 16 newspaper site with an $8 Stripe preorder aimed at Christmas 2026.",
+      "I shipped Sonny's Shining as a Fleischer-noir beat-em-up bible (GDD, novel, screenplay) plus a Next.js 16 newspaper site with a Stripe preorder aimed at Christmas 2026.",
     content: SONNY_CONTENT,
     coverImage: SONNY_COVER,
     tags: [
@@ -9170,11 +8889,13 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-06-22T22:16:09Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 5,
   },
   {
     _id: "static:reaferral-agent-referral-platform",
-    title: "reaferral: I built a free referral tracker so agents stop bleeding commissions into spreadsheets",
+    title:
+      "reaferral: I built a free referral tracker so agents stop bleeding commissions into spreadsheets",
     slug: "reaferral-agent-referral-platform",
     excerpt:
       "Reaferral is an agent referral platform: who sent it, what fee attaches, where it sits in the pipeline. Accountability, not a CRM dump.",
@@ -9195,9 +8916,11 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-08T12:18:47Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 5,
   },
-{
+  {
     _id: "static:uncap-us-repo-native-social-layer",
     title: "uncap.us: I rebuilt the social layer around the repo",
     slug: "uncap-us-repo-native-social-layer",
@@ -9322,6 +9045,8 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-08T02:45:21Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
+    coverVersion: "20261206",
     readingTime: 4,
   },
   {
@@ -9346,6 +9071,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-27T18:40:41Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 5,
   },
   {
@@ -9372,6 +9098,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-08-26T13:55:42Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 4,
   },
   {
@@ -9397,6 +9124,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-08T18:36:27Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 4,
   },
   {
@@ -9473,6 +9201,7 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-08T08:13:01Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 4,
   },
   {
@@ -9480,13 +9209,14 @@ export const staticPosts: StaticPost[] = [
     title: "Naarchy: a Dynamic Island for Linux that owns the notch",
     slug: "naarchy-linux-dynamic-island",
     excerpt:
-      "I built a native GTK4 Dynamic Island for Omarchy and Hyprland. It fills the 16\" M1 Pro camera hole, grows ears for a live timer, and takes over the screen when the countdown hits zero.",
+      'I built a native GTK4 Dynamic Island for Omarchy and Hyprland. It fills the 16" M1 Pro camera hole, grows ears for a live timer, and takes over the screen when the countdown hits zero.',
     content: NAARCHY_CONTENT,
     coverImage: NAARCHY_COVER,
     tags: ["naarchy", "linux", "omarchy", "hyprland", "open-source"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-03T00:00:00Z"),
+    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 3,
   },
   bestwncGuidePost,

@@ -28,7 +28,7 @@ This document outlines the launch week improvements and how to validate readines
   - Open Graph and Twitter Card meta tags
 
 - **Testing Framework** (Issue #24)
-  - Jest testing framework with Testing Library
+  - `bun test` native test runner
   - Unit tests for validation, API health, and pages
   - Test scripts in package.json
   - CI-ready test configuration

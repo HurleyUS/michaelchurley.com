@@ -1,6 +1,7 @@
 import type { Piece } from "@/lib/portfolio/pieces";
 import { RESUME, RESUME_UPDATED } from "@/lib/resume";
 import { PROFILE, SITE_URL } from "@/lib/site-profile";
+import { versionedCoverUrl } from "@/lib/static-posts";
 
 export const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -97,14 +98,33 @@ type ArticleInput = {
   slug: string;
   excerpt?: string;
   coverImage?: string;
+  coverVersion?: string;
   publishedAt?: number;
+  updatedAt?: number;
   tags?: string[];
 };
+
+const SAFE_PUBLIC_IMAGE_RE = /^(?:https?:\/\/|\/(?![\\/]))[^\s\p{Cc}]+$/iu;
+
+function resolvePublicImageUrl(coverImage?: string, coverVersion?: string): string | undefined {
+  const trimmed = coverImage?.trim();
+  if (!trimmed || !SAFE_PUBLIC_IMAGE_RE.test(trimmed)) return undefined;
+  try {
+    const url = new URL(versionedCoverUrl(trimmed, coverVersion), SITE_URL);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
+    return url.toString();
+  } catch {
+    return undefined;
+  }
+}
 
 /** BlogPosting for a single post, authored by the site Person. */
 export function blogPostingSchema(post: ArticleInput) {
   const url = `${SITE_URL}/blog/${post.slug}`;
   const published = post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined;
+  const modifiedAt = post.updatedAt ?? post.publishedAt;
+  const modified = modifiedAt ? new Date(modifiedAt).toISOString() : undefined;
+  const image = resolvePublicImageUrl(post.coverImage, post.coverVersion);
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -113,8 +133,9 @@ export function blogPostingSchema(post: ArticleInput) {
     url,
     headline: post.title,
     description: post.excerpt || post.title,
-    ...(post.coverImage ? { image: new URL(post.coverImage, SITE_URL).toString() } : {}),
-    ...(published ? { datePublished: published, dateModified: published } : {}),
+    ...(image ? { image } : {}),
+    ...(published ? { datePublished: published } : {}),
+    ...(modified ? { dateModified: modified } : {}),
     ...(post.tags?.length ? { keywords: post.tags.join(", ") } : {}),
     author: { "@id": PERSON_ID, "@type": "Person", name: PROFILE.name, url: PROFILE.url },
     publisher: PERSON_REF,
