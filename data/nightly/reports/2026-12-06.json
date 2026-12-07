@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-06",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 6, 2026 · 5:00 AM EST → Dec 7, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-06T10:00:00Z → 2026-12-07T10:00:00Z",
+    "tldr": "A release-heavy Sunday on the public repos: Naarchy 0.5.3 and Omatainer 0.1.1 and 0.1.2 shipped, Slopops got an adoption pass, Omadesign cleanup tooling was hardened, and the Flea renderer got compatibility updates."
+  },
+  "shipped": [
+    {
+      "title": "Naarchy · v0.5.3 release",
+      "kind": "shipped",
+      "summary": "Released Naarchy 0.5.3 with install and first-run reliability fixes, plugin doctor checks and Hyprland 0.53+ support, plus a plugin system design doc with a hot-reload loader, WCAG AA light-theme contrast, Omarchy 3.x theme/DND paths, install-binds --lua, and a Hyprland 0.57+ Lua config template.",
+      "when": "Dec 6 · 4:32 PM EST",
+      "links": [
+        {
+          "label": "Release v0.5.3",
+          "href": "https://github.com/michaelmonetized/naarchy/releases/tag/v0.5.3"
+        },
+        {
+          "label": "Public source",
+          "href": "https://github.com/michaelmonetized/naarchy"
+        }
+      ]
+    },
+    {
+      "title": "Omatainer · v0.1.1 and v0.1.2 releases",
+      "kind": "shipped",
+      "summary": "Shipped v0.1.1 (hardened Linux/Omarchy install, CLI/IPC and first-run UX, README quickstart) and v0.1.2 (Linux x86_64 release workflow, prebuilt installer, PR consolidation plan).",
+      "when": "Dec 6 · 2:12 PM EST – Dec 6 · 10:50 PM EST",
+      "links": [
+        {
+          "label": "v0.1.1",
+          "href": "https://github.com/michaelmonetized/omatainer/releases/tag/v0.1.1"
+        },
+        {
+          "label": "v0.1.2",
+          "href": "https://github.com/michaelmonetized/omatainer/releases/tag/v0.1.2"
+        }
+      ]
+    },
+    {
+      "title": "Slopops · adoption pass toward v0.1.0",
+      "kind": "shipped",
+      "summary": "Added an installer, full docs, QML/script fixes and tests, dropped the GitHub Actions dependency for a local CI script, and prepped the v0.1.0 draft.",
+      "when": "Dec 6",
+      "links": [
+        {
+          "label": "Public source",
+          "href": "https://github.com/michaelmonetized/slopops"
+        }
+      ]
+    },
+    {
+      "title": "Omadesign · cleanup tooling hardened",
+      "kind": "shipped",
+      "summary": "Hardened oma-cleanup and the timer installer, updated docs, and added tests (refs #486).",
+      "when": "Dec 6",
+      "links": [
+        {
+          "label": "Public source",
+          "href": "https://github.com/HurleyUS/omadesign/commit/6cd7350"
+        }
+      ]
+    },
+    {
+      "title": "Flea · native .oma renderer and compatibility",
+      "kind": "shipped",
+      "summary": "Hardened the native .oma renderer and Flea adapter with offline tests, and added GPUI Flea 0.4+ detection with updated compatibility docs.",
+      "when": "Dec 6",
+      "links": [
+        {
+          "label": "Public source",
+          "href": "https://github.com/michaelmonetized/flea-omadesign"
+        }
+      ]
+    }
+  ],
+  "landed": [
+    {
+      "title": "michaelchurley.com · new engineering guides",
+      "kind": "landed",
+      "summary": "Published the BestWNC engineering guide, a Field Guide audit and a getat.me production engineering guide with a reusable guide loader, then cleaned up a legacy post, scrubbed broken assets and moved tests to bun test.",
+      "when": "Dec 6 · 4:31 PM – Dec 7 · 3:10 AM EST",
+      "links": [
+        {
+          "label": "Public source",
+          "href": "https://github.com/HurleyUS/michaelchurley.com/commit/0fac5d1"
+        }
+      ]
+    }
+  ],
+  "inbox": [],
+  "loops": []
+}
