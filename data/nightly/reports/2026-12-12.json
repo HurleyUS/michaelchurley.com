@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-12",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 12, 2026 · 5:00 AM EST → Dec 13, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-12T10:00:00Z → 2026-12-13T10:00:00Z",
+    "tldr": "A building Saturday on the public repos: getat.me shipped 17 static SEO pages."
+  },
+  "shipped": [
+    {
+      "title": "getat.me · 17 static SEO pages",
+      "kind": "shipped",
+      "summary": "Shipped 17 static comparison, use-case and template pages with sign-up calls to action and funnel attribution.",
+      "when": "Dec 12 · 6:26 PM EST",
+      "links": [
+        {
+          "label": "Public source",
+          "href": "https://github.com/HurleyUS/getat.me"
+        }
+      ]
+    }
+  ],
+  "landed": []
+}
