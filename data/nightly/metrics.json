@@ -823,6 +823,24 @@
     ]
   },
   {
+    "date": "2026-12-07",
+    "productivity": 1,
+    "audience": {},
+    "source": "public-project-cards",
+    "links": [
+      {
+        "label": "Commit 4d38de7",
+        "href": "https://github.com/HurleyUS/michaelchurley.com/commit/4d38de7"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "productivity": 0,
+    "audience": {},
+    "source": "public-project-cards"
+  },
+  {
     "date": "2026-12-09",
     "productivity": 0,
     "audience": {},

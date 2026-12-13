@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const GUIDE_TRACE = ["./content/guides/**"];
+const NIGHTLY_TRACE = ["./data/nightly/metrics.json", "./data/nightly/reports/*.json"];
+const GUIDE_AND_NIGHTLY_TRACE = [...GUIDE_TRACE, ...NIGHTLY_TRACE];
 
 const nextConfig = {
   outputFileTracingIncludes: {
@@ -9,10 +11,12 @@ const nextConfig = {
     "/feed.xml": GUIDE_TRACE,
     "/feed.json": GUIDE_TRACE,
     "/llms.txt": GUIDE_TRACE,
-    "/llms-full.txt": GUIDE_TRACE,
-    "/md/[[...path]]": GUIDE_TRACE,
-    "/mcp": GUIDE_TRACE,
-    "/sitemap.xml": GUIDE_TRACE,
+    "/llms-full.txt": GUIDE_AND_NIGHTLY_TRACE,
+    "/md/[[...path]]": GUIDE_AND_NIGHTLY_TRACE,
+    "/mcp": GUIDE_AND_NIGHTLY_TRACE,
+    "/sitemap.xml": GUIDE_AND_NIGHTLY_TRACE,
+    "/nightly": NIGHTLY_TRACE,
+    "/nightly/report/[date]": NIGHTLY_TRACE,
   },
   async redirects() {
     return [

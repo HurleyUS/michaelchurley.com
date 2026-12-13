@@ -23,6 +23,7 @@ function indexMarkdown() {
 
 - [Portfolio](${SITE_URL}/portfolio) ([Markdown](${SITE_URL}/portfolio.md))
 - [Blog](${SITE_URL}/blog) ([Markdown](${SITE_URL}/blog.md))
+- [Nightly](${SITE_URL}/nightly) ([Markdown](${SITE_URL}/nightly.md))
 - [Agent usage guide](${SITE_URL}/agents.md)
 `;
 }
@@ -290,7 +291,7 @@ Without WebMCP, send the visitor to ${PROFILE.bookingUrl}: pick a day and time (
 ## Policy
 
 - robots.txt allows search engines, answer engines, and user-triggered agents (OAI-SearchBot, ChatGPT-User, GPTBot, PerplexityBot, ClaudeBot, Google-Extended, and others) with \`Content-Signal: search=yes, ai-input=yes, ai-train=no\`.
-- CCBot is blocked. Private paths (\`/api/\`, \`/manage/\`, and \`/nightly\`) are disallowed for crawlers.
+- CCBot is blocked. Private paths (\`/api/\` and \`/manage/\`) are disallowed for crawlers.
 - Please cite the canonical page URL (without \`.md\`) when quoting.
 
 ## Contact or book Michael

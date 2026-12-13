@@ -1,32 +1,96 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { ReportCardView } from "@/components/nightly/ReportCard";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getReport, listReportDates } from "@/lib/nightly/data";
 import { formatDateLabel } from "@/lib/nightly/format";
+import type { DailyReport } from "@/lib/nightly/types";
+import { PROFILE, SITE_URL } from "@/lib/site-profile";
+import { breadcrumbSchema, nightlyReportSchema } from "@/lib/structured-data";
 
 export const dynamic = "force-static";
+export const dynamicParams = false;
+
+const loadReport = cache((date: string) => getReport(date));
+
+function buildReportDescription(report: DailyReport): string {
+  const raw = report.meta.tldr
+    ? `Daily stand-up report for ${formatDateLabel(report.date)} — ${report.meta.tldr}`
+    : `Michael Hurley’s public daily stand-up report for ${formatDateLabel(report.date)} — shipped releases and public project updates.`;
+  const normalized = raw.replace(/\s+/g, " ").trim();
+  if (normalized.length <= 160) return normalized;
+  return `${normalized.slice(0, 157).trimEnd()}…`;
+}
 
 export async function generateStaticParams() {
   const dates = await listReportDates();
   return dates.map((date) => ({ date }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ date: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ date: string }>;
+}): Promise<Metadata> {
   const { date } = await params;
+  const report = await loadReport(date);
+  if (!report) notFound();
+
+  const title = `Nightly Stand Up · ${date}`;
+  const fullTitle = `${title} | ${PROFILE.name}`;
+  const description = buildReportDescription(report);
+  const canonical = `${SITE_URL}/nightly/report/${date}`;
+
   return {
-    title: `Stand Up · ${date}`,
-    robots: { index: true, follow: true },
-    alternates: { canonical: `https://www.michaelchurley.com/nightly/report/${date}` },
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "article",
+      locale: "en_US",
+      siteName: PROFILE.name,
+      url: canonical,
+      title: fullTitle,
+      description,
+      publishedTime: `${date}T00:00:00.000Z`,
+      authors: [PROFILE.name],
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: fullTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: "@michaelh_rley",
+      creator: "@michaelh_rley",
+      title: fullTitle,
+      description,
+      images: ["/og-image.png"],
+    },
   };
 }
 
 export default async function NightlyReportPage({ params }: { params: Promise<{ date: string }> }) {
   const { date } = await params;
-  const report = await getReport(date);
+  const report = await loadReport(date);
   if (!report) notFound();
+  const description = buildReportDescription(report);
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbSchema([
+          ["Nightly", "/nightly"],
+          [date, `/nightly/report/${date}`],
+        ])}
+      />
+      <JsonLd data={nightlyReportSchema(report, description)} />
       <nav className="ny-nav" aria-label="Report sections">
         <Link href="/nightly" className="brand">
           Nightly · {date}
@@ -43,7 +107,7 @@ export default async function NightlyReportPage({ params }: { params: Promise<{ 
       </nav>
       <div className="ny-wrap">
         <header className="ny-hero">
-          <h1>Daily Stand Up Report</h1>
+          <h1>{`Daily Stand Up Report · ${date}`}</h1>
           <p className="ny-subtitle">
             Michael Hurley · {formatDateLabel(date)}
             {report.meta.tldr ? ` — ${report.meta.tldr}` : ""}

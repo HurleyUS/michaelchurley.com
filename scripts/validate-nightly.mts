@@ -1,7 +1,15 @@
-import { getMetrics, getReport, listReportDates } from "../lib/nightly/data";
+import { readdir } from "node:fs/promises";
+import path from "node:path";
 import { assertAudienceArchive } from "../lib/nightly/archive";
+import { getMetrics, getReport, listReportDates } from "../lib/nightly/data";
 
 try {
+  const reportsDir = path.join(process.cwd(), "data", "nightly", "reports");
+  const reportEntries = await readdir(reportsDir);
+  const strayEntries = reportEntries.filter((name) => !/^\d{4}-\d{2}-\d{2}\.json$/.test(name));
+  if (strayEntries.length > 0) {
+    throw new Error("Unexpected non-report files in data/nightly/reports");
+  }
   const dates = await listReportDates();
   const metrics = await getMetrics();
   const reports = await Promise.all(dates.map(getReport));

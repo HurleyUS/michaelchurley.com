@@ -19,8 +19,6 @@ const PRIVATE_PATHS = [
   "/billing/",
   "/settings/",
   "/support/",
-  "/nightly",
-  "/nightly/",
 ];
 
 const ANSWER_ENGINE_AGENTS = [

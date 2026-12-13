@@ -95,6 +95,7 @@ ${resumeSectionsMarkdown()}
 - [Book a call](${PROFILE.bookingUrl}): Schedule a 30-minute call with Michael
 - [Portfolio](${SITE_URL}/portfolio): Sites, interfaces, and marks
 - [Blog](${SITE_URL}/blog): Build logs and notes on web development, SEO, and AI agents
+- [Nightly](${SITE_URL}/nightly): Public daily stand-up log of shipped project updates and releases
 - [How this site is built for AI search and agents](${SITE_URL}/aeo): Every machine-readable surface, with live links and why each exists
 - [Technical SEO Field Guide](${PROFILE.fieldGuideUrl}): Technical SEO in the Age of Agentic AI (68 pages, workbook, toolkit)
 ${guideSection}

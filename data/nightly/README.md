@@ -37,20 +37,20 @@ announcements supported by sources accessible without signing in. Review every
 field, including summaries, quotes, bullets, link labels, metrics, and metadata.
 A public repository link does not make private operational context publishable.
 
-Inbox-as-evidence and open-loops sections are allowed (policy 2026-10-15), but
-they must never include financial obligations (debts, collections, bills,
-settlements, payments owed), personal or private information, or personal or
-private engagements and partnerships. Examples that must never appear: Vizible
-Agency, Leadminerr, Birdeye, Sinclair, TalentFoot job hunting, and any
-collections agency. Lists of items Michael should follow up on must never appear
-in the public report; send them to him privately in chat instead.
+Never include `inbox`, `loops`, or `notes` sections (even when empty) — the
+publication contract rejects unknown top-level keys and non-public sections.
+Lists of private follow-up items must never appear in the public report; send
+them privately instead.
 
-Also exclude email links, personal meetings or appointments, billing or account
-information, credentials and security administration, private support
-conversations, and private operational status. Do not move excluded copy to
-another card, notes, metadata, test fixture, commit message, or public log. When
-public evidence is missing, omit the item; do not substitute inferred
-achievements or chart totals.
+Strictly exclude financial data (money figures, revenue, MRR/ARR, invoices,
+Stripe, billing, payments, debts, collections, settlements, payroll, or bank
+details), calendar entries, personal meetings or appointments, email links,
+personal or private engagements, client work, job-search activity, credentials
+and security administration, private support conversations, private network
+addresses, and private operational status. Do not move excluded copy to another
+card, notes, metadata, test fixture, commit message, or public log. When public
+evidence is missing, omit the item; do not substitute inferred achievements or
+chart totals.
 
 `lib/nightly/publication.ts` rejects unknown fields, excluded sections, common
 private-content patterns, and links outside reviewed public source paths.

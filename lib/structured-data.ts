@@ -1,3 +1,4 @@
+import type { DailyReport } from "@/lib/nightly/types";
 import type { Piece } from "@/lib/portfolio/pieces";
 import { RESUME, RESUME_UPDATED } from "@/lib/resume";
 import { PROFILE, SITE_URL } from "@/lib/site-profile";
@@ -222,5 +223,67 @@ export function faqSchema(faq: { question: string; answer: string }[]) {
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
+  };
+}
+
+/** Nightly index: CollectionPage listing public daily stand-up reports. */
+export function nightlyCollectionSchema(dates: string[]) {
+  const url = `${SITE_URL}/nightly`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${url}#page`,
+    url,
+    name: "Nightly · Daily Stand Up",
+    description:
+      "Public daily stand-up log of shipped project updates, releases, and announcements.",
+    ...(dates[0] ? { dateModified: `${dates[0]}T00:00:00.000Z` } : {}),
+    author: PERSON_REF,
+    publisher: PERSON_REF,
+    isPartOf: { "@id": WEBSITE_ID },
+    inLanguage: "en-US",
+    associatedMedia: {
+      "@type": "MediaObject",
+      contentUrl: `${url}.md`,
+      encodingFormat: "text/markdown",
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: dates.length,
+      itemListElement: dates.slice(0, 30).map((date, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: `Daily Stand Up Report · ${date}`,
+        url: `${SITE_URL}/nightly/report/${date}`,
+      })),
+    },
+  };
+}
+
+/** Nightly report: Article for a single validated public daily stand-up report. */
+export function nightlyReportSchema(report: DailyReport, description: string) {
+  const url = `${SITE_URL}/nightly/report/${report.date}`;
+  const published = `${report.date}T00:00:00.000Z`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    mainEntityOfPage: url,
+    url,
+    headline: `Daily Stand Up Report · ${report.date}`,
+    description,
+    image: `${SITE_URL}/og-image.png`,
+    datePublished: published,
+    dateModified: published,
+    author: { "@id": PERSON_ID, "@type": "Person", name: PROFILE.name, url: PROFILE.url },
+    publisher: PERSON_REF,
+    isPartOf: { "@id": `${SITE_URL}/nightly#page`, url: `${SITE_URL}/nightly` },
+    inLanguage: "en-US",
+    encodingFormat: "text/html",
+    associatedMedia: {
+      "@type": "MediaObject",
+      contentUrl: `${url}.md`,
+      encodingFormat: "text/markdown",
+    },
   };
 }

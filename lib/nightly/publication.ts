@@ -68,8 +68,28 @@ export function isPublicSource(href: string): boolean {
 }
 
 // Defense in depth; source review remains mandatory for prose that rules cannot classify.
-const privateCopy =
-  /\b(?:inbox|open[ -]loops?|e-?mails?|appointments?|meetings?|invoices?|billing|payments?|payouts?|past[ -]due|revenue|credentials?|secrets?|allowlists?|support (?:tickets?|cases?)|account (?:balance|access|status)|token (?:rotation|temp)|scheduled run|team scope)\b|\b1:1\b|\$\s*\d|[\w.+-]+@[\w.-]+\.[a-z]{2,}|https?:\/\/|mailto:|\/home\/|\/Users\//i;
+const privateCopy = new RegExp(
+  [
+    String.raw`\b(?:inbox|open[ -]loops?|e-?mails?|appointments?|meetings?|1:1|invoic(?:e|es|ing)|billing|billed|payments?|payouts?|past[ -]due|revenue|unpaid|overdue|delinquent|refunds?|chargebacks?|reimbursements?|retainers?|receivables?|payables?|payroll|salar(?:y|ies)|bank accounts?|wire transfers?|(?:checking|savings) accounts?|(?:credit|debit) cards?|routing numbers?|collections? agenc(?:y|ies)|settlements?|tax(?:es|able)?|1099|venmo|zelle|paypal|quickbooks|xero|gusto|plaid|usd|mrr|arr|wrr|unit_amount|amount_?cents|credentials?|secrets?|allowlists?|support (?:tickets?|cases?)|account (?:balance|access|status)|token (?:rotation|temp)|scheduled run|team scope|gcal|(?:google|apple|icloud|outlook|my|personal)\s+calendar|calendar\s+(?:events?|invites?|entries|entry|blocks?|slots?|items?|sync|availability|hold|schedule)|i?cal(?:endar)?\s+invites?|calendly|savvycal|webex|facetime|attendees?|rsvp|meeting invites?|job\s+(?:hunt(?:ing)?|search|applications?|interviews?|offers?)|recruiters?|follow[ -]up (?:list|items?|tasks?|calls?|with)|needs follow[ -]up|action items?)\b`,
+    String.raw`(?<!\btech(?:nical)?\s)\bdebts?\b`,
+    String.raw`\bstripe(?:[_-][a-z0-9_]+|(?:id|customer|account|key|secret|webhook|session|price|invoice|payment)\b)?\b`,
+    String.raw`\b(?:(?:sk|pk|rk|cs)_(?:live|test)_[a-z0-9]{8,}|whsec_[a-z0-9]{8,})\b`,
+    String.raw`[$£€¥]\s*\d`,
+    String.raw`\b\d[\d,.]*\s*(?:usd|eur|gbp|cad|aud|dollars?|cents?)\b`,
+    String.raw`\b(?:calendar\.google\.com|cal\.com|zoom\.us|meet\.google\.com|teams\.microsoft\.com|vtext\.com|vzwpix\.com|tmomail\.net|txt\.att\.net)\b`,
+    String.raw`\.ics\b`,
+    String.raw`\.ts\.net\b`,
+    String.raw`(?<![\d.])(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}|127\.0\.0\.1)(?![\d.])`,
+    String.raw`\blocalhost:\d+\b`,
+    String.raw`(?<!\d)(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}(?!\d)`,
+    String.raw`[\w.+-]+@[\w.-]+\.[a-z]{2,}`,
+    String.raw`https?:\/\/`,
+    String.raw`\b(?:mailto|tel):`,
+    String.raw`\/home\/`,
+    String.raw`\/Users\/`,
+  ].join("|"),
+  "i",
+);
 const text = z.string().refine((value) => !privateCopy.test(value), "Private or unreviewed copy");
 const date = z
   .string()

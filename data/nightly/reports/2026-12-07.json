@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-07",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 7, 2026 · 5:00 AM EST → Dec 8, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-07T10:00:00Z → 2026-12-08T10:00:00Z",
+    "tldr": "Maintenance on michaelchurley.com: updated Blacksmith ship workflow actions and repaired the 2026-12-06 Nightly report schema so static prerendering passed."
+  },
+  "shipped": [
+    {
+      "title": "michaelchurley.com · Blacksmith ship workflow and Nightly validation fix",
+      "kind": "shipped",
+      "summary": "Switched the Blacksmith ship workflow to useblacksmith/checkout@v1 and actions/cache@v5, and removed invalid fields from the 2026-12-06 Nightly report so static site generation passed cleanly.",
+      "when": "Dec 7 · 8:59 AM EST",
+      "links": [
+        {
+          "label": "Commit 4d38de7",
+          "href": "https://github.com/HurleyUS/michaelchurley.com/commit/4d38de7"
+        }
+      ]
+    }
+  ],
+  "landed": []
+}

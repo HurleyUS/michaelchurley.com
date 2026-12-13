@@ -1,9 +1,49 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AudienceChart, ProductivityChart } from "@/components/nightly/Charts";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getLatestReport, getMetrics, listReportDates } from "@/lib/nightly/data";
 import { formatDateLabel } from "@/lib/nightly/format";
+import { PROFILE, SITE_URL } from "@/lib/site-profile";
+import { breadcrumbSchema, nightlyCollectionSchema } from "@/lib/structured-data";
 
 export const dynamic = "force-static";
+
+const NIGHTLY_TITLE = "Nightly · Daily Stand Up";
+const NIGHTLY_FULL_TITLE = `${NIGHTLY_TITLE} | ${PROFILE.name}`;
+const NIGHTLY_DESCRIPTION =
+  "Michael Hurley’s public daily stand-up log — shipped releases, merged pull requests, and public project activity.";
+const NIGHTLY_URL = `${SITE_URL}/nightly`;
+
+export const metadata: Metadata = {
+  title: NIGHTLY_TITLE,
+  description: NIGHTLY_DESCRIPTION,
+  alternates: { canonical: NIGHTLY_URL },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: PROFILE.name,
+    url: NIGHTLY_URL,
+    title: NIGHTLY_FULL_TITLE,
+    description: NIGHTLY_DESCRIPTION,
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: NIGHTLY_FULL_TITLE,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@michaelh_rley",
+    creator: "@michaelh_rley",
+    title: NIGHTLY_FULL_TITLE,
+    description: NIGHTLY_DESCRIPTION,
+    images: ["/og-image.png"],
+  },
+};
 
 export default async function NightlyDashboardPage() {
   const [metrics, dates, latest] = await Promise.all([
@@ -15,6 +55,8 @@ export default async function NightlyDashboardPage() {
 
   return (
     <>
+      <JsonLd data={breadcrumbSchema([["Nightly", "/nightly"]])} />
+      <JsonLd data={nightlyCollectionSchema(dates)} />
       <nav className="ny-nav" aria-label="Nightly">
         <Link href="/nightly" className="brand">
           Nightly · Daily Stand Up

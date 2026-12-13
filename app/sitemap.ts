@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getLlmsPosts } from "@/lib/llms";
+import { listReportDates } from "@/lib/nightly/data";
 import { RESUME_UPDATED } from "@/lib/resume";
 import { SITE_URL } from "@/lib/site-profile";
 
@@ -7,12 +8,15 @@ import { SITE_URL } from "@/lib/site-profile";
 const PAGES_UPDATED = "2026-09-27";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getLlmsPosts();
+  const [posts, nightlyDates] = await Promise.all([getLlmsPosts(), listReportDates()]);
   const newestPost = posts.reduce(
     (max, post) => Math.max(max, post.updatedAt ?? post.publishedAt ?? 0),
     0,
   );
   const blogUpdated = newestPost > 0 ? new Date(newestPost) : new Date(PAGES_UPDATED);
+  const nightlyUpdated = nightlyDates[0]
+    ? new Date(`${nightlyDates[0]}T00:00:00Z`)
+    : new Date(PAGES_UPDATED);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -70,5 +74,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  return [...staticRoutes, ...blogRoutes];
+  const nightlyRoutes: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/nightly`,
+      lastModified: nightlyUpdated,
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    ...nightlyDates.map((date) => ({
+      url: `${SITE_URL}/nightly/report/${date}`,
+      lastModified: new Date(`${date}T00:00:00Z`),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
+
+  return [...staticRoutes, ...blogRoutes, ...nightlyRoutes];
 }
