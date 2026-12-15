@@ -24,8 +24,36 @@ import {
 import { blogPostingSchema, breadcrumbSchema } from "@/lib/structured-data";
 
 const GUIDES_DIR = path.join(process.cwd(), "content", "guides");
-const TARGET_SLUG = "getat-me-production-guide";
+const GETAT_SLUG = "getat-me-production-guide";
+const MYHL_SLUG = "my-hustlelaunch-com-production-guide";
 const FEED_CUTOFF_MS = Date.parse("2026-10-04T23:59:59Z");
+
+const GUIDE_SPECS = [
+  {
+    slug: MYHL_SLUG,
+    title: "My.HustleLaunch Guide: Convex Workpool, Stripe & MCP",
+    rssTitle: "My.HustleLaunch Guide: Convex Workpool, Stripe &amp; MCP",
+    publishedAtIso: "2026-12-15T06:00:00.000Z",
+    rssPubDate: "Tue, 15 Dec 2026 06:00:00 GMT",
+    mcpBodyToken: "reserveUsage",
+    mcpPageToken: "Workpool",
+    searchTerms: ["Workpool", "quota", "Stripe reconciliation", "WordPress signing"],
+  },
+  {
+    slug: GETAT_SLUG,
+    title: "GetAt.Me Guide: Next.js 16, Convex & Clerk in Production",
+    rssTitle: "GetAt.Me Guide: Next.js 16, Convex &amp; Clerk in Production",
+    publishedAtIso: "2026-12-06T18:00:00.000Z",
+    rssPubDate: "Sun, 06 Dec 2026 18:00:00 GMT",
+    mcpBodyToken: "requireOwner",
+    mcpPageToken: "Svix",
+    searchTerms: ["Clerk Billing", "Svix webhooks", "Convex egress", "proxy.ts"],
+  },
+] as const;
+
+const CONCLUSION_WORD_RE = /\bconclusion\b/i;
+const PRIVATE_POLICY_DISCLOSURE_RE =
+  /\bNEXT_PUBLIC_DEBUG_|github\.com\/Hustle-Launch\/|(?<![a-z0-9-])preview\.[a-z0-9-]+(?:\.[a-z0-9-]+)+|buy\.stripe\.com/i;
 
 const MONEY_OR_REVENUE_RE = /\$\s*\d|\b(?:USD|MRR|ARR|revenue)\b/i;
 
@@ -59,12 +87,23 @@ function readPngHeader(filePath: string) {
   const buf = fs.readFileSync(filePath);
   const sig = buf.subarray(0, 8);
   const expectedSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const textChunks: string[] = [];
+  let pos = 8;
+  while (pos + 12 <= buf.length) {
+    const length = buf.readUInt32BE(pos);
+    const chunkName = buf.subarray(pos + 4, pos + 8).toString("ascii");
+    if (chunkName === "tEXt" || chunkName === "iTXt" || chunkName === "zTXt") {
+      textChunks.push(chunkName);
+    }
+    pos += 12 + length;
+  }
   return {
     validSignature: sig.equals(expectedSig),
     chunkType: buf.subarray(12, 16).toString("ascii"),
     width: buf.readUInt32BE(16),
     height: buf.readUInt32BE(20),
     bytes: buf.length,
+    textChunks,
   };
 }
 
@@ -395,6 +434,10 @@ describe("policy guard negative fixtures and helper verification", () => {
 
     expect(TASK_CHECKBOX_RE.test("- [ ] Unlabeled checkbox")).toBe(true);
     expect(BOX_DRAWING_RE.test("┌── box ──┐")).toBe(true);
+    expect(CONCLUSION_WORD_RE.test("In conclusion, ship it.")).toBe(true);
+    expect(PRIVATE_POLICY_DISCLOSURE_RE.test("https://buy.stripe.com/test")).toBe(true);
+    expect(PRIVATE_POLICY_DISCLOSURE_RE.test("preview.example.com")).toBe(true);
+    expect(PRIVATE_POLICY_DISCLOSURE_RE.test("NEXT_PUBLIC_DEBUG_FLAG")).toBe(true);
   });
 });
 
@@ -414,7 +457,9 @@ describe("all content/guides/*.md guides meet editorial, policy, SEO, and a11y c
   const guides = loadAllGuideFixtures();
 
   test("guide metadata, tags, slug uniqueness, and cover asset budgets are valid", () => {
-    expect(guides.map((g) => g.file)).toContain(`${TARGET_SLUG}.md`);
+    for (const spec of GUIDE_SPECS) {
+      expect(guides.map((g) => g.file)).toContain(`${spec.slug}.md`);
+    }
 
     const rawSlugs = guides.map((g) => g.post.slug);
     expect(new Set(rawSlugs).size).toBe(rawSlugs.length);
@@ -510,11 +555,28 @@ describe("all content/guides/*.md guides meet editorial, policy, SEO, and a11y c
     }
   });
 
-  test("getat.me guide includes PROFILE.fieldGuideUrl verbatim and avoids legacy broken post", () => {
-    const post = getStaticPostBySlug(TARGET_SLUG);
-    expect(post).not.toBeNull();
-    expect(post!.content).toContain(PROFILE.fieldGuideUrl);
-    expect(post!.content).not.toContain("getat-me-relationship-first-link-in-bio");
+  test("guides include PROFILE.fieldGuideUrl verbatim and satisfy per-guide editorial contracts", () => {
+    const getat = getStaticPostBySlug(GETAT_SLUG);
+    expect(getat).not.toBeNull();
+    expect(getat!.content).toContain(PROFILE.fieldGuideUrl);
+    expect(getat!.content).not.toContain("getat-me-relationship-first-link-in-bio");
+
+    const myhl = getStaticPostBySlug(MYHL_SLUG);
+    expect(myhl).not.toBeNull();
+    expect(myhl!.content).toContain(PROFILE.fieldGuideUrl);
+
+    const myhlCombined = `${myhl!.title}\n${myhl!.excerpt}\n${myhl!.tags.join(" ")}\n${myhl!.content}`;
+    expect(CONCLUSION_WORD_RE.test(myhlCombined)).toBe(false);
+    expect(PRIVATE_POLICY_DISCLOSURE_RE.test(myhlCombined)).toBe(false);
+
+    const myhlProseParagraphs = stripCodeFences(myhl!.content)
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    expect(myhlProseParagraphs.at(-1)?.endsWith("?")).toBe(true);
+
+    const myhlCoverPath = path.join(process.cwd(), "public", myhl!.coverImage!.replace(/^\//, ""));
+    expect(readPngHeader(myhlCoverPath).textChunks).toEqual([]);
   });
 });
 
@@ -523,33 +585,37 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
     const rawGuides = getGuidePosts();
     expect(new Set(rawGuides.map((g) => g.slug)).size).toBe(rawGuides.length);
     expect(getStaticTags()).toContain("guide");
-    expect(getStaticPosts("guide").some((p) => p.slug === TARGET_SLUG)).toBe(true);
-
-    expect(getStaticPostBySlug(TARGET_SLUG)?.slug).toBe(TARGET_SLUG);
+    for (const spec of GUIDE_SPECS) {
+      expect(getStaticPosts("guide").some((p) => p.slug === spec.slug)).toBe(true);
+      expect(getStaticPostBySlug(spec.slug)?.slug).toBe(spec.slug);
+    }
     expect(getStaticPostBySlug("omadesign-0-5-8-export-frame")?.slug).toBe(
       "omadesign-0-5-8-export-frame",
     );
     expect(getStaticPostBySlug("non-existent-slug-xyz")).toBeNull();
   });
 
-  test("generateMetadata covers guide metadata cleanly", async () => {
+  test("generateMetadata covers all guide metadata cleanly", async () => {
     expect(postRevalidate).toBe(3600);
-    expect(generateStaticParams()).toContainEqual({ slug: TARGET_SLUG });
+    const params = generateStaticParams();
 
-    const meta = await generatePostMetadata({ params: Promise.resolve({ slug: TARGET_SLUG }) });
-    const og = meta.openGraph as Record<string, unknown>;
-    const tw = meta.twitter as Record<string, unknown>;
-    expect(meta.title).toBe("GetAt.Me Guide: Next.js 16, Convex & Clerk in Production");
-    expect(String(meta.title)).not.toContain("Michael C. Hurley");
-    expect((meta.description ?? "").length).toBeGreaterThanOrEqual(100);
-    expect(meta.alternates?.canonical).toBe(`/blog/${TARGET_SLUG}`);
-    expect(og.url).toBe(`/blog/${TARGET_SLUG}`);
-    expect(og.siteName).toBe(PROFILE.name);
-    expect(og.type).toBe("article");
-    expect(og.publishedTime).toBe("2026-12-06T18:00:00.000Z");
-    expect(JSON.stringify(og.images)).toContain(`/blog/${TARGET_SLUG}/cover.png`);
-    expect(tw.card).toBe("summary_large_image");
-    expect(JSON.stringify(tw.images)).toContain(`/blog/${TARGET_SLUG}/cover.png`);
+    for (const spec of GUIDE_SPECS) {
+      expect(params).toContainEqual({ slug: spec.slug });
+      const meta = await generatePostMetadata({ params: Promise.resolve({ slug: spec.slug }) });
+      const og = meta.openGraph as Record<string, unknown>;
+      const tw = meta.twitter as Record<string, unknown>;
+      expect(meta.title).toBe(spec.title);
+      expect(String(meta.title)).not.toContain("Michael C. Hurley");
+      expect((meta.description ?? "").length).toBeGreaterThanOrEqual(100);
+      expect(meta.alternates?.canonical).toBe(`/blog/${spec.slug}`);
+      expect(og.url).toBe(`/blog/${spec.slug}`);
+      expect(og.siteName).toBe(PROFILE.name);
+      expect(og.type).toBe("article");
+      expect(og.publishedTime).toBe(spec.publishedAtIso);
+      expect(JSON.stringify(og.images)).toContain(`/blog/${spec.slug}/cover.png`);
+      expect(tw.card).toBe("summary_large_image");
+      expect(JSON.stringify(tw.images)).toContain(`/blog/${spec.slug}/cover.png`);
+    }
   });
 
   test("generateMetadata preserves /og-image.png fallback on coverless posts and handles missing slugs", async () => {
@@ -569,44 +635,46 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
   });
 
   test("BlogPostPage SSR satisfies SEO, TOC parity, keyboard accessibility, and zero-revenue contracts", async () => {
-    const element = await BlogPostPage({ params: Promise.resolve({ slug: TARGET_SLUG }) });
-    const html = renderToStaticMarkup(element);
+    for (const spec of GUIDE_SPECS) {
+      const element = await BlogPostPage({ params: Promise.resolve({ slug: spec.slug }) });
+      const html = renderToStaticMarkup(element);
 
-    // Single H1, no CommentSection, hero image dimensions + high fetchpriority.
-    expect((html.match(/<h1\b/g) ?? []).length).toBe(1);
-    expect(html).not.toContain(">Comments</h2>");
-    expect(html).not.toContain("Write your comment...");
-    expect(html).not.toContain("<form");
-    expect(html).toContain('width="1200"');
-    expect(html).toContain('height="630"');
-    expect(html).toMatch(/fetchpriority="high"/i);
+      // Single H1, no CommentSection, hero image dimensions + high fetchpriority.
+      expect((html.match(/<h1\b/g) ?? []).length).toBe(1);
+      expect(html).not.toContain(">Comments</h2>");
+      expect(html).not.toContain("Write your comment...");
+      expect(html).not.toContain("<form");
+      expect(html).toContain('width="1200"');
+      expect(html).toContain('height="630"');
+      expect(html).toMatch(/fetchpriority="high"/i);
 
-    // Scrollable table wrapper (role="group", NOT role="region") + fixed mobile min-width + <pre> focus ring.
-    expect(html).toContain('role="group"');
-    expect(html).toContain('aria-label="Scrollable table"');
-    expect(html).not.toContain('role="region"');
-    expect(html).toMatch(/<table[^>]*min-w-144[^>]*\[overflow-wrap:normal\]/);
-    expect(html).toMatch(/<pre[^>]*tabindex="0"[^>]*focus-visible:outline-foreground/);
-    expect(html).toMatch(/<h2[^>]*scroll-mt-36/);
+      // Scrollable table wrapper (role="group", NOT role="region") + fixed mobile min-width + <pre> focus ring.
+      expect(html).toContain('role="group"');
+      expect(html).toContain('aria-label="Scrollable table"');
+      expect(html).not.toContain('role="region"');
+      expect(html).toMatch(/<table[^>]*min-w-144[^>]*\[overflow-wrap:normal\]/);
+      expect(html).toMatch(/<pre[^>]*tabindex="0"[^>]*focus-visible:outline-foreground/);
+      expect(html).toMatch(/<h2[^>]*scroll-mt-36/);
 
-    // Rendered TOC href="#..." links all resolve to unique rendered h2/h3 id="..." targets.
-    const renderedIds = [...html.matchAll(/<h[23][^>]*\sid="([^"]+)"/g)].map((m) => m[1] ?? "");
-    expect(renderedIds.length).toBeGreaterThanOrEqual(8);
-    expect(new Set(renderedIds).size).toBe(renderedIds.length);
-    expect(
-      renderedIds.every((id) => id.length > 0 && !id.includes("object") && id !== "main"),
-    ).toBe(true);
+      // Rendered TOC href="#..." links all resolve to unique rendered h2/h3 id="..." targets.
+      const renderedIds = [...html.matchAll(/<h[23][^>]*\sid="([^"]+)"/g)].map((m) => m[1] ?? "");
+      expect(renderedIds.length).toBeGreaterThanOrEqual(8);
+      expect(new Set(renderedIds).size).toBe(renderedIds.length);
+      expect(
+        renderedIds.every((id) => id.length > 0 && !id.includes("object") && id !== "main"),
+      ).toBe(true);
 
-    const tocTargets = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1] ?? "");
-    expect(tocTargets.length).toBeGreaterThanOrEqual(8);
-    const idSet = new Set(renderedIds);
-    expect(tocTargets.every((target) => idSet.has(target))).toBe(true);
+      const tocTargets = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1] ?? "");
+      expect(tocTargets.length).toBeGreaterThanOrEqual(8);
+      const idSet = new Set(renderedIds);
+      expect(tocTargets.every((target) => idSet.has(target))).toBe(true);
 
-    // JSON-LD embedded cleanly and zero money/revenue/secret strings in rendered HTML.
-    expect(html).toContain('"@type":"BlogPosting"');
-    expect(html).toContain('"@type":"BreadcrumbList"');
-    expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(html))).toBe(false);
-    expect(INFRA_OR_SECRET_RE.test(html)).toBe(false);
+      // JSON-LD embedded cleanly and zero money/revenue/secret strings in rendered HTML.
+      expect(html).toContain('"@type":"BlogPosting"');
+      expect(html).toContain('"@type":"BreadcrumbList"');
+      expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(html))).toBe(false);
+      expect(INFRA_OR_SECRET_RE.test(html)).toBe(false);
+    }
   });
 
   test("BlogPage SSR renders non-duplicated title metadata, LCP priority once, and ?tag=guide filtering", async () => {
@@ -614,7 +682,10 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
 
     const element = await BlogPage({ searchParams: Promise.resolve({}) });
     const html = renderToStaticMarkup(element);
-    expect(html).toContain(`/blog/${TARGET_SLUG}`);
+    for (const spec of GUIDE_SPECS) {
+      expect(html).toContain(`/blog/${spec.slug}`);
+    }
+    expect(html.indexOf(`/blog/${MYHL_SLUG}`)).toBeLessThan(html.indexOf(`/blog/${GETAT_SLUG}`));
     expect(html).toContain('alt=""');
     expect(html).toContain('width="1200"');
     expect(html).toContain('height="630"');
@@ -625,37 +696,27 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
     const filtered = renderToStaticMarkup(
       await BlogPage({ searchParams: Promise.resolve({ tag: "guide" }) }),
     );
-    expect(filtered).toContain(`/blog/${TARGET_SLUG}`);
+    for (const spec of GUIDE_SPECS) {
+      expect(filtered).toContain(`/blog/${spec.slug}`);
+    }
+    expect(filtered.indexOf(`/blog/${MYHL_SLUG}`)).toBeLessThan(
+      filtered.indexOf(`/blog/${GETAT_SLUG}`),
+    );
     expect(filtered).not.toContain("/blog/omadesign-0-5-8-export-frame");
   });
 
   test("feeds, sitemap, blog.json, JSON-LD, and .md route expose guides cleanly", async () => {
     const llmsPosts = await getLlmsPosts();
-    expect(llmsPosts.some((p) => p.slug === TARGET_SLUG)).toBe(true);
     const isDescending = llmsPosts.every(
       (post, i) => i === 0 || (llmsPosts[i - 1]!.publishedAt ?? 0) >= (post.publishedAt ?? 0),
     );
     expect(isDescending).toBe(true);
 
-    const post = getStaticPostBySlug(TARGET_SLUG)!;
-    const postingLd = JSON.stringify(blogPostingSchema(post));
-    const crumbLd = JSON.stringify(
-      breadcrumbSchema([
-        ["Blog", "/blog"],
-        [post.title, `/blog/${post.slug}`],
-      ]),
-    );
-    expect(MONEY_OR_REVENUE_RE.test(postingLd)).toBe(false);
-    expect(INFRA_OR_SECRET_RE.test(postingLd)).toBe(false);
-    expect(crumbLd).toContain(`${SITE_URL}/blog/${TARGET_SLUG}`);
-
     // blog.json
     const blogIndex = blogJson(llmsPosts);
-    expect(blogIndex.posts.some((p) => p.slug === TARGET_SLUG)).toBe(true);
     const blogJsonRes = await getBlogJson();
     expect(blogJsonRes.status).toBe(200);
     const blogJsonBody = (await blogJsonRes.json()) as { posts: Array<{ slug: string }> };
-    expect(blogJsonBody.posts.some((p) => p.slug === TARGET_SLUG)).toBe(true);
 
     // RSS 2.0 /feed.xml & JSON Feed 1.1 /feed.json (verify newest 50 window without cross-item regex bleed)
     const rssRes = await getFeedXml();
@@ -663,6 +724,7 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
     expect(rssRes.headers.get("Content-Type")).toContain("application/rss+xml");
     const rss = await rssRes.text();
     expect(rss).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;)/);
+    const rssItems = rss.match(/<item>[\s\S]*?<\/item>/g) ?? [];
 
     const feedJsonRes = await getFeedJson();
     expect(feedJsonRes.status).toBe(200);
@@ -671,57 +733,75 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
     };
 
     const newestFiftySlugs = new Set(llmsPosts.slice(0, 50).map((p) => p.slug));
-    if (newestFiftySlugs.has(TARGET_SLUG)) {
-      const rssItems = rss.match(/<item>[\s\S]*?<\/item>/g) ?? [];
-      const targetRssItem = rssItems.find((item) =>
-        item.includes(`${SITE_URL}/blog/${TARGET_SLUG}`),
-      );
-      expect(targetRssItem).toBeDefined();
-      expect(targetRssItem).toContain(
-        "GetAt.Me Guide: Next.js 16, Convex &amp; Clerk in Production",
-      );
-      expect(targetRssItem).toMatch(/<pubDate>Sun, 06 Dec 2026 18:00:00 GMT<\/pubDate>/);
-      expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(targetRssItem!))).toBe(false);
-      expect(INFRA_OR_SECRET_RE.test(targetRssItem!)).toBe(false);
-
-      const feedItem = feedJsonBody.items.find((item) => item.id.endsWith(`/${TARGET_SLUG}`));
-      expect(feedItem).toBeDefined();
-      expect(feedItem!._markdown).toBe(`${SITE_URL}/blog/${TARGET_SLUG}.md`);
-      expect(
-        MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(JSON.stringify(feedItem))),
-      ).toBe(false);
-      expect(INFRA_OR_SECRET_RE.test(JSON.stringify(feedItem))).toBe(false);
-    }
-
-    // Sitemap & Markdown twin route headers and body
     const map = await sitemap();
-    expect(map.some((entry) => entry.url === `${SITE_URL}/blog/${TARGET_SLUG}`)).toBe(true);
 
-    const mdRes = await getMarkdownRoute(new Request(`${SITE_URL}/md/blog/${TARGET_SLUG}`), {
-      params: Promise.resolve({ path: ["blog", TARGET_SLUG] }),
-    });
-    expect(mdRes.status).toBe(200);
-    expect(mdRes.headers.get("Content-Type")).toContain("text/markdown");
-    expect(mdRes.headers.get("Link")).toContain(
-      `<${SITE_URL}/blog/${TARGET_SLUG}>; rel="canonical"`,
-    );
-    const mdBody = await mdRes.text();
-    expect(mdBody).toContain(`Source: ${SITE_URL}/blog/${TARGET_SLUG}`);
-    expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(mdBody))).toBe(false);
-    expect(INFRA_OR_SECRET_RE.test(mdBody)).toBe(false);
+    for (const spec of GUIDE_SPECS) {
+      expect(llmsPosts.some((p) => p.slug === spec.slug)).toBe(true);
+      const post = getStaticPostBySlug(spec.slug)!;
+      const postingLd = JSON.stringify(blogPostingSchema(post));
+      const crumbLd = JSON.stringify(
+        breadcrumbSchema([
+          ["Blog", "/blog"],
+          [post.title, `/blog/${post.slug}`],
+        ]),
+      );
+      expect(MONEY_OR_REVENUE_RE.test(postingLd)).toBe(false);
+      expect(INFRA_OR_SECRET_RE.test(postingLd)).toBe(false);
+      expect(crumbLd).toContain(`${SITE_URL}/blog/${spec.slug}`);
+
+      expect(blogIndex.posts.some((p) => p.slug === spec.slug)).toBe(true);
+      expect(blogJsonBody.posts.some((p) => p.slug === spec.slug)).toBe(true);
+
+      if (newestFiftySlugs.has(spec.slug)) {
+        const targetRssItem = rssItems.find((item) =>
+          item.includes(`${SITE_URL}/blog/${spec.slug}`),
+        );
+        expect(targetRssItem).toBeDefined();
+        expect(targetRssItem).toContain(spec.rssTitle);
+        expect(targetRssItem).toContain(`<pubDate>${spec.rssPubDate}</pubDate>`);
+        expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(targetRssItem!))).toBe(false);
+        expect(INFRA_OR_SECRET_RE.test(targetRssItem!)).toBe(false);
+
+        const feedItem = feedJsonBody.items.find((item) => item.id.endsWith(`/${spec.slug}`));
+        expect(feedItem).toBeDefined();
+        expect(feedItem!._markdown).toBe(`${SITE_URL}/blog/${spec.slug}.md`);
+        expect(
+          MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(JSON.stringify(feedItem))),
+        ).toBe(false);
+        expect(INFRA_OR_SECRET_RE.test(JSON.stringify(feedItem))).toBe(false);
+      }
+
+      expect(map.some((entry) => entry.url === `${SITE_URL}/blog/${spec.slug}`)).toBe(true);
+
+      const mdRes = await getMarkdownRoute(new Request(`${SITE_URL}/md/blog/${spec.slug}`), {
+        params: Promise.resolve({ path: ["blog", spec.slug] }),
+      });
+      expect(mdRes.status).toBe(200);
+      expect(mdRes.headers.get("Content-Type")).toContain("text/markdown");
+      expect(mdRes.headers.get("Link")).toContain(
+        `<${SITE_URL}/blog/${spec.slug}>; rel="canonical"`,
+      );
+      const mdBody = await mdRes.text();
+      expect(mdBody).toContain(`Source: ${SITE_URL}/blog/${spec.slug}`);
+      expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(mdBody))).toBe(false);
+      expect(INFRA_OR_SECRET_RE.test(mdBody)).toBe(false);
+    }
   });
 
   test("llms.txt, llms-full.txt, and MCP endpoints expose guides cleanly", async () => {
     const llms = llmsTxt();
     expect(llms).toContain(`${SITE_URL}/blog?tag=guide`);
     const guidesSection = llms.match(/## Engineering Guides[\s\S]*?(?=\n## )/)?.[0] ?? "";
-    const newestGuide = getGuidePosts().find((p) => p.published);
-    expect(newestGuide).toBeDefined();
-    expect(guidesSection).toContain(`${SITE_URL}/blog/${newestGuide!.slug}`);
+    const publishedGuides = getGuidePosts()
+      .filter((p) => p.published)
+      .slice(0, 10);
+    expect(publishedGuides.length).toBeGreaterThanOrEqual(GUIDE_SPECS.length);
+    for (const guide of publishedGuides) {
+      expect(guidesSection).toContain(`${SITE_URL}/blog/${guide.slug}`);
+    }
     expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(guidesSection))).toBe(false);
 
     const fullMd = await fullSiteMarkdown();
-    expect(fullMd).toContain(`${SITE_URL}/blog/${TARGET_SLUG}`);
 
     const mcpHeaders = {
       "Content-Type": "application/json",
@@ -750,28 +830,33 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
       name: "list_blog_posts",
       arguments: { tag: "guide" },
     });
-    expect(JSON.stringify(listRes.result)).toContain(TARGET_SLUG);
+    const listResText = JSON.stringify(listRes.result);
 
-    const postRes = await mcpCall("tools/call", {
-      name: "get_blog_post",
-      arguments: { slug: TARGET_SLUG },
-    });
-    const postResText = JSON.stringify(postRes.result);
-    expect(postResText).toContain("requireOwner");
-    expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(postResText))).toBe(false);
+    for (const spec of GUIDE_SPECS) {
+      expect(fullMd).toContain(`${SITE_URL}/blog/${spec.slug}`);
+      expect(listResText).toContain(spec.slug);
 
-    const pageRes = await mcpCall("tools/call", {
-      name: "get_page_markdown",
-      arguments: { path: `/blog/${TARGET_SLUG}` },
-    });
-    expect(JSON.stringify(pageRes.result)).toContain("Svix");
-
-    for (const term of ["Clerk Billing", "Svix webhooks", "Convex egress", "proxy.ts"]) {
-      const searchRes = await mcpCall("tools/call", {
-        name: "search_site",
-        arguments: { query: term },
+      const postRes = await mcpCall("tools/call", {
+        name: "get_blog_post",
+        arguments: { slug: spec.slug },
       });
-      expect(JSON.stringify(searchRes.result)).toContain(TARGET_SLUG);
+      const postResText = JSON.stringify(postRes.result);
+      expect(postResText).toContain(spec.mcpBodyToken);
+      expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(postResText))).toBe(false);
+
+      const pageRes = await mcpCall("tools/call", {
+        name: "get_page_markdown",
+        arguments: { path: `/blog/${spec.slug}` },
+      });
+      expect(JSON.stringify(pageRes.result)).toContain(spec.mcpPageToken);
+
+      for (const term of spec.searchTerms) {
+        const searchRes = await mcpCall("tools/call", {
+          name: "search_site",
+          arguments: { query: term },
+        });
+        expect(JSON.stringify(searchRes.result)).toContain(spec.slug);
+      }
     }
   });
 
