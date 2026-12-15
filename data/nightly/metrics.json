@@ -875,5 +875,17 @@
     "productivity": 0,
     "audience": {},
     "source": "public-project-cards"
+  },
+  {
+    "date": "2026-12-14",
+    "productivity": 3,
+    "audience": {},
+    "source": "public-project-cards",
+    "links": [
+      {
+        "label": "Commit 2f67c36",
+        "href": "https://github.com/HurleyUS/michaelchurley.com/commit/2f67c36"
+      }
+    ]
   }
 ]
