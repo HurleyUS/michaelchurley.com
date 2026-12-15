@@ -40,7 +40,8 @@ secrets.env
 next-env.d.ts
 
 /artifacts/
-/drafts/
+/drafts/*
+!/drafts/nightly-generator-prompt.md
 /.fallow/
 /.swc/
 /launch-week/

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AudienceChart, ProductivityChart } from "@/components/nightly/Charts";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getLatestReport, getMetrics, listReportDates } from "@/lib/nightly/data";
+import { getNightlyDashboardData } from "@/lib/nightly/data";
 import { formatDateLabel } from "@/lib/nightly/format";
 import { PROFILE, SITE_URL } from "@/lib/site-profile";
 import { breadcrumbSchema, nightlyCollectionSchema } from "@/lib/structured-data";
@@ -46,12 +46,8 @@ export const metadata: Metadata = {
 };
 
 export default async function NightlyDashboardPage() {
-  const [metrics, dates, latest] = await Promise.all([
-    getMetrics(),
-    listReportDates(),
-    getLatestReport(),
-  ]);
-  const latestMetric = metrics[metrics.length - 1];
+  const { metrics, dates, latest } = await getNightlyDashboardData();
+  const latestMetric = latest ? metrics.find((metric) => metric.date === latest.date) : undefined;
 
   return (
     <>

@@ -1,5 +1,6 @@
-import { describe, expect, test } from "bun:test";
-import { readdir } from "node:fs/promises";
+import { afterEach, describe, expect, test } from "bun:test";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GET as getMarkdownRoute } from "../../app/md/[[...path]]/route";
@@ -9,10 +10,10 @@ import NightlyDashboardPage, {
   metadata as dashboardMetadata,
 } from "../../app/nightly/page";
 import NightlyReportPage, {
-  dynamic as reportDynamic,
-  dynamicParams as reportDynamicParams,
   generateMetadata as generateReportMetadata,
   generateStaticParams as generateReportStaticParams,
+  dynamic as reportDynamic,
+  dynamicParams as reportDynamicParams,
 } from "../../app/nightly/report/[date]/page";
 import { GET as getRobotsTxt } from "../../app/robots.txt/route";
 import sitemap from "../../app/sitemap";
@@ -20,12 +21,23 @@ import archive from "../../data/nightly/audience-archive.json";
 import { llmsTxt } from "../../lib/llms";
 import { assertAudienceArchive } from "../../lib/nightly/archive";
 import { audienceChartData } from "../../lib/nightly/audience";
-import { getMetrics, getReport, listReportDates } from "../../lib/nightly/data";
+import {
+  getLatestReport,
+  getMetrics,
+  getNightlyDashboardData,
+  getReport,
+  listReportDates,
+} from "../../lib/nightly/data";
 import {
   isPublicSource,
+  isValidCalendarDate,
+  parsePublicMetric,
   parsePublicMetrics,
   parsePublicReport,
+  recoverPublicReport,
+  safeParsePublicMetric,
 } from "../../lib/nightly/publication";
+import { validateNightlyArchive } from "../../lib/nightly/validate";
 import { fullSiteMarkdown, pageMarkdown } from "../../lib/page-markdown";
 import { SITE_URL } from "../../lib/site-profile";
 
@@ -410,5 +422,748 @@ describe("nightly SEO, indexability, metadata, and 404 contracts", () => {
     expect(agentsMd).not.toContain("and `/nightly`");
     expect(indexMd).toContain(`${SITE_URL}/nightly`);
     expect(llmsTxt()).toContain(`${SITE_URL}/nightly`);
+  });
+});
+
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === "object") {
+    Object.freeze(value);
+    for (const child of Object.values(value as Record<string, unknown>)) {
+      deepFreeze(child);
+    }
+  }
+  return value;
+}
+
+describe("nightly fail-soft recovery, Dec 7 failure shape, and archive resilience", () => {
+  const tempDirs: string[] = [];
+  const originalDataRoot = process.env.NIGHTLY_DATA_ROOT;
+
+  async function createTempArchive(options: {
+    reports?: Record<string, unknown>;
+    rawReports?: Record<string, string>;
+    metrics?: unknown;
+    rawMetrics?: string;
+    audienceArchive?: unknown;
+    omitAudienceArchive?: boolean;
+  }): Promise<string> {
+    const root = await mkdtemp(path.join(os.tmpdir(), "nightly-guard-"));
+    tempDirs.push(root);
+    const reportsDir = path.join(root, "reports");
+    await mkdir(reportsDir, { recursive: true });
+
+    for (const [name, payload] of Object.entries(options.reports ?? {})) {
+      await writeFile(path.join(reportsDir, name), JSON.stringify(payload, null, 2));
+    }
+    for (const [name, raw] of Object.entries(options.rawReports ?? {})) {
+      await writeFile(path.join(reportsDir, name), raw);
+    }
+
+    if (options.rawMetrics !== undefined) {
+      await writeFile(path.join(root, "metrics.json"), options.rawMetrics);
+    } else if (options.metrics !== undefined) {
+      await writeFile(path.join(root, "metrics.json"), JSON.stringify(options.metrics, null, 2));
+    } else {
+      await writeFile(path.join(root, "metrics.json"), "[]");
+    }
+
+    if (!options.omitAudienceArchive) {
+      const archivePayload = options.audienceArchive ?? {
+        sourceCommit: archive.sourceCommit,
+        entries: [],
+      };
+      await writeFile(
+        path.join(root, "audience-archive.json"),
+        JSON.stringify(archivePayload, null, 2),
+      );
+    }
+    return root;
+  }
+
+  afterEach(async () => {
+    if (originalDataRoot === undefined) {
+      delete process.env.NIGHTLY_DATA_ROOT;
+    } else {
+      process.env.NIGHTLY_DATA_ROOT = originalDataRoot;
+    }
+    while (tempDirs.length > 0) {
+      const dir = tempDirs.pop();
+      if (dir) await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("normalizes exact Dec 7 failure shape (kind: landed + empty inbox/loops) without mutating input", () => {
+    const dec7Shape = deepFreeze({
+      date: "2026-12-06",
+      label: "5am–5am ET",
+      timezone: "America/New_York",
+      meta: {
+        windowEt: "Dec 6, 2026 · 5:00 AM EST → Dec 7, 2026 · 5:00 AM EST",
+        windowUtc: "2026-12-06T10:00:00Z → 2026-12-07T10:00:00Z",
+        tldr: "Published public engineering guides and cleaned up tests.",
+      },
+      shipped: [structuredClone(publicCard)],
+      landed: [
+        {
+          title: "michaelchurley.com · new engineering guides",
+          kind: "landed",
+          summary: "Published engineering guides and moved tests to bun test.",
+          when: "Dec 6 · 4:31 PM EST",
+          links: [
+            {
+              label: "Public source",
+              href: "https://github.com/HurleyUS/michaelchurley.com/commit/0fac5d1",
+            },
+          ],
+        },
+      ],
+      inbox: [],
+      loops: [],
+    });
+
+    // Strict parser still rejects the Dec 7 failure shape directly.
+    expect(() => parsePublicReport(dec7Shape)).toThrow(
+      "Nightly publication contract rejected data",
+    );
+
+    // Recovery normalizes it cleanly without mutating the frozen input.
+    const recovered = recoverPublicReport(dec7Shape);
+    expect(recovered.ok).toBe(true);
+    if (!recovered.ok) throw new Error("Expected Dec 7 shape to recover");
+    expect(recovered.normalized).toBe(true);
+    expect(recovered.normalizations).toEqual([
+      "stripped_empty_inbox",
+      "stripped_empty_loops",
+      "normalized_card_kind",
+    ]);
+    expect(recovered.normalizedKindCount).toBe(1);
+    expect(recovered.normalizedKindTargets).toEqual(["shipped"]);
+    expect(recovered.report.landed[0]?.kind).toBe("shipped");
+    expect("inbox" in recovered.report).toBe(false);
+    expect("loops" in recovered.report).toBe(false);
+    expect(dec7Shape.landed[0]?.kind).toBe("landed");
+  });
+
+  test("normalizes only curated unambiguous public-work kind aliases and rejects unknown or private-intent kinds", () => {
+    const allowedAliases: [string, "shipped" | "outside" | "audience" | "measured"][] = [
+      ["Shipped", "shipped"],
+      ["OUTSIDE", "outside"],
+      ["Audience", "audience"],
+      ["Measured", "measured"],
+      ["landed", "shipped"],
+      ["ship", "shipped"],
+      ["release", "shipped"],
+      ["releases", "shipped"],
+      ["pr", "shipped"],
+      ["commit", "shipped"],
+    ];
+
+    for (const [rawKind, expectedKind] of allowedAliases) {
+      const candidate = fixture();
+      candidate.shipped[0].kind = rawKind;
+      const result = recoverPublicReport(candidate);
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw new Error(`Expected alias ${rawKind} to recover`);
+      expect(result.normalized).toBe(true);
+      expect(result.report.shipped[0]?.kind).toBe(expectedKind);
+    }
+
+    for (const privateKind of [
+      "inbox",
+      "email",
+      "meeting",
+      "billing",
+      "internal",
+      "private",
+      "personal",
+      "client",
+      "calendar",
+      "ops",
+      "admin",
+      "notes",
+      "loops",
+      "secret",
+      "draft",
+    ]) {
+      const candidate = fixture();
+      candidate.shipped[0].kind = privateKind;
+      const result = recoverPublicReport(candidate);
+      expect(result).toEqual({ ok: false, reason: "privacy_violation" });
+    }
+
+    for (const unknownKind of [
+      "foobar",
+      "update",
+      "milestone",
+      "constructor",
+      "toString",
+      "__proto__",
+    ]) {
+      const candidate = fixture();
+      candidate.shipped[0].kind = unknownKind;
+      const result = recoverPublicReport(candidate);
+      expect(result).toEqual({ ok: false, reason: "contract_violation" });
+    }
+  });
+
+  test("guards malformed shapes, prototype pollution, non-empty excluded sections, and privacy precedence", () => {
+    for (const badRoot of [null, [], "text", 42, true]) {
+      expect(recoverPublicReport(badRoot)).toEqual({ ok: false, reason: "invalid_structure" });
+    }
+    expect(
+      recoverPublicReport({ date: "2026-10-01", meta: null, shipped: [], landed: [] }),
+    ).toEqual({ ok: false, reason: "invalid_structure" });
+    expect(
+      recoverPublicReport({ date: "2026-10-01", meta: {}, shipped: "bad", landed: [] }),
+    ).toEqual({ ok: false, reason: "invalid_structure" });
+    expect(recoverPublicReport({ ...fixture(), shipped: [null] })).toEqual({
+      ok: false,
+      reason: "contract_violation",
+    });
+
+    // Privacy precedence: broken structure with private copy or non-empty inbox never downgrades to invalid_structure.
+    expect(
+      recoverPublicReport({ date: "2026-10-01", meta: null, shipped: "bad", note: "$500 spend" }),
+    ).toEqual({ ok: false, reason: "privacy_violation" });
+    expect(
+      recoverPublicReport({ date: "2026-10-01", meta: null, inbox: [{ title: "item" }] }),
+    ).toEqual({ ok: false, reason: "excluded_section_nonempty" });
+
+    // Non-empty or non-array inbox/loops/notes are rejected; empty notes is never stripped.
+    for (const badExcluded of [
+      { inbox: [{ title: "item" }] },
+      { loops: ["follow up"] },
+      { inbox: null },
+      { loops: {} },
+      { inbox: "none" },
+      { notes: ["item"] },
+      { INBOX: [] },
+    ]) {
+      expect(recoverPublicReport({ ...fixture(), ...badExcluded })).toEqual({
+        ok: false,
+        reason: "excluded_section_nonempty",
+      });
+    }
+    expect(recoverPublicReport({ ...fixture(), notes: [] })).toEqual({
+      ok: false,
+      reason: "contract_violation",
+    });
+    expect(recoverPublicReport({ ...fixture(), meta: { tldr: "Public.", inbox: [] } })).toEqual({
+      ok: false,
+      reason: "excluded_section_nonempty",
+    });
+
+    // Prototype-polluting JSON key is preserved as own property and rejected by strict schema.
+    const protoPayload: unknown = JSON.parse(
+      '{"date":"2026-10-01","meta":{},"shipped":[],"landed":[],"__proto__":{"polluted":true}}',
+    );
+    expect(recoverPublicReport(protoPayload)).toEqual({ ok: false, reason: "contract_violation" });
+    expect((Object.prototype as Record<string, unknown>).polluted).toBeUndefined();
+
+    // Normalization never publishes a report that also contains private copy or bad URLs.
+    const taintedDec7 = {
+      ...fixture(),
+      inbox: [],
+      loops: [],
+      landed: [{ ...publicCard, kind: "landed", summary: "Stripe checkout $42" }],
+    };
+    expect(recoverPublicReport(taintedDec7)).toEqual({ ok: false, reason: "privacy_violation" });
+
+    const badLink = {
+      ...fixture(),
+      shipped: [
+        {
+          ...publicCard,
+          links: [{ label: "Bad", href: "https://mail.google.com/mail/u/0/#inbox/1" }],
+        },
+      ],
+    };
+    expect(recoverPublicReport(badLink)).toEqual({ ok: false, reason: "unreviewed_source" });
+
+    // Recursive object-key privacy scanner catches numeric/non-string financial/private metric fields.
+    const baseMetric = {
+      date: "2026-10-01",
+      productivity: 1,
+      audience: {},
+      source: "public-project-cards",
+    };
+    expect(parsePublicMetric(baseMetric).date).toBe("2026-10-01");
+    for (const privateField of [
+      { mrr: 10000 },
+      { payroll: 5000 },
+      { bankBalance: 12000 },
+      { meetings: 3 },
+      { revenueUsd: 0 },
+      { inboxCount: 1 },
+      { accountBalance: 100 },
+    ]) {
+      expect(safeParsePublicMetric({ ...baseMetric, ...privateField })).toEqual({
+        ok: false,
+        reason: "privacy_violation",
+      });
+    }
+    expect(
+      safeParsePublicMetric({
+        ...baseMetric,
+        links: [{ label: "Bad", href: "https://github.com/example/private/pull/1" }],
+      }),
+    ).toEqual({ ok: false, reason: "unreviewed_source" });
+
+    // Shared object references (DAG, non-cyclic) recover identically to parsePublicReport.
+    const sharedLink = {
+      label: "Source",
+      href: "https://github.com/michaelmonetized/omadesign",
+    };
+    const dagReport = {
+      date: "2026-10-01",
+      meta: { tldr: "Shared link reference." },
+      shipped: [{ ...publicCard, links: [sharedLink] }],
+      landed: [{ ...publicCard, title: "Announcement", links: [sharedLink] }],
+    };
+    const dagRecovered = recoverPublicReport(dagReport);
+    expect(dagRecovered.ok).toBe(true);
+
+    expect(isValidCalendarDate("2026-12-06")).toBe(true);
+    expect(isValidCalendarDate("2026-02-30")).toBe(false);
+    expect(isValidCalendarDate("2026-13-45")).toBe(false);
+  });
+
+  test("fails soft per report across data loaders, Next.js pages, metadata, sitemap, Markdown, and llms-full", async () => {
+    const warnings: string[] = [];
+    const validDec5 = {
+      date: "2026-12-05",
+      label: "5am–5am ET",
+      timezone: "America/New_York",
+      meta: { tldr: "Clean Saturday release." },
+      shipped: [structuredClone(publicCard)],
+      landed: [],
+    };
+    const dec7Malformed = {
+      date: "2026-12-06",
+      label: "5am–5am ET",
+      timezone: "America/New_York",
+      meta: { tldr: "Dec 7 failure shape recovered cleanly." },
+      shipped: [structuredClone(publicCard)],
+      landed: [{ ...publicCard, title: "Landed guide", kind: "landed" }],
+      inbox: [],
+      loops: [],
+    };
+    const unrecoverableKind = {
+      date: "2026-12-07",
+      meta: { tldr: "Unknown kind report." },
+      shipped: [{ ...publicCard, kind: "foobar" }],
+      landed: [],
+    };
+    const dateMismatchWithNormalization = {
+      date: "2026-12-01",
+      meta: { tldr: "Wrong inner date." },
+      shipped: [structuredClone(publicCard)],
+      landed: [],
+      inbox: [],
+    };
+
+    const tmpRoot = await createTempArchive({
+      reports: {
+        "2026-12-05.json": validDec5,
+        "2026-12-06.json": dec7Malformed,
+        "2026-12-07.json": unrecoverableKind,
+        "2026-12-09.json": dateMismatchWithNormalization,
+        "2026-02-30.json": { ...validDec5, date: "2026-02-30" },
+        "2026-13-45.json": { ...validDec5, date: "2026-13-45" },
+      },
+      rawReports: {
+        "2026-12-08.json": '{ "date": "2026-12-08", broken',
+      },
+      metrics: [
+        { date: "2026-12-04", productivity: 2, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-05", productivity: 1, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-05", productivity: 99, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-06", productivity: 1, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-07", productivity: 1, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-08", productivity: "bad", audience: {} },
+      ],
+    });
+
+    const opts = { dataRoot: tmpRoot, onWarning: (msg: string) => warnings.push(msg) };
+    const dates = await listReportDates(opts);
+    expect(dates).toEqual(["2026-12-06", "2026-12-05"]);
+
+    // Date-mismatch report with inbox: [] logs ONLY skipped/date_mismatch, never normalized.
+    expect(warnings.some((w) => w.includes("2026-12-09: date_mismatch"))).toBe(true);
+    expect(warnings.some((w) => w.includes("normalized report 2026-12-09"))).toBe(false);
+
+    // getReport returns normalized Dec 7 shape and null (never throws) for skipped/invalid dates.
+    const dec6 = await getReport("2026-12-06", opts);
+    expect(dec6?.landed[0]?.kind).toBe("shipped");
+    for (const badDate of [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-02-30",
+      "2026-13-45",
+      "2026-12-99",
+    ]) {
+      expect(await getReport(badDate, opts)).toBeNull();
+    }
+
+    // getLatestReport skips newest broken files (12-09, 12-08, 12-07) and returns normalized 12-06.
+    const latest = await getLatestReport(opts);
+    expect(latest?.date).toBe("2026-12-06");
+
+    // getMetrics keeps first valid 12-05 (productivity 1, not duplicate 99) + 12-06, drops orphans/malformed.
+    const metrics = await getMetrics(opts);
+    expect(metrics.map((m) => [m.date, m.productivity])).toEqual([
+      ["2026-12-05", 1],
+      ["2026-12-06", 1],
+    ]);
+
+    // End-to-end Next.js build/route surfaces via NIGHTLY_DATA_ROOT.
+    process.env.NIGHTLY_DATA_ROOT = tmpRoot;
+    const staticParams = await generateReportStaticParams();
+    expect(staticParams.map((p) => p.date)).toEqual(["2026-12-06", "2026-12-05"]);
+
+    const dashboardHtml = renderToStaticMarkup(await NightlyDashboardPage());
+    expect(dashboardHtml).toContain("2026-12-06");
+    expect(dashboardHtml).toContain("2026-12-05");
+    expect(dashboardHtml).not.toContain("2026-12-07");
+    expect(dashboardHtml).not.toContain("2026-12-08");
+    expect(dashboardHtml).not.toContain("2026-13-45");
+
+    const dec6Html = renderToStaticMarkup(
+      await NightlyReportPage({ params: Promise.resolve({ date: "2026-12-06" }) }),
+    );
+    expect(dec6Html).toContain("Daily Stand Up Report · 2026-12-06");
+    expect(dec6Html).toContain("Landed guide");
+
+    for (const skippedDate of ["2026-12-07", "2026-12-08", "2026-13-45"]) {
+      await expect(
+        generateReportMetadata({ params: Promise.resolve({ date: skippedDate }) }),
+      ).rejects.toThrow(/NEXT_(?:NOT_FOUND|HTTP_ERROR_FALLBACK;404)/);
+      expect(await pageMarkdown(["nightly", "report", skippedDate])).toBeNull();
+    }
+
+    const entries = await sitemap();
+    const nightlyUrls = entries.filter((e) => e.url.includes("/nightly")).map((e) => e.url);
+    expect(nightlyUrls).toEqual([
+      `${SITE_URL}/nightly`,
+      `${SITE_URL}/nightly/report/2026-12-06`,
+      `${SITE_URL}/nightly/report/2026-12-05`,
+    ]);
+
+    const nightlyMd = await pageMarkdown(["nightly"]);
+    expect(nightlyMd).toContain("2026-12-06");
+    expect(nightlyMd).not.toContain("2026-12-07");
+    const dec6Md = await pageMarkdown(["nightly", "report", "2026-12-06"]);
+    expect(dec6Md).toContain("Landed guide (shipped)");
+    const fullMd = await fullSiteMarkdown();
+    expect(fullMd).toContain("# Nightly · Daily Stand Up");
+
+    // Corrupt metrics.json falls back cleanly to [] and dashboard renders without crashing.
+    const corruptMetricsRoot = await createTempArchive({
+      reports: { "2026-12-06.json": { ...validDec5, date: "2026-12-06" } },
+      rawMetrics: "{ broken",
+    });
+    process.env.NIGHTLY_DATA_ROOT = corruptMetricsRoot;
+    const dashData = await getNightlyDashboardData({
+      dataRoot: corruptMetricsRoot,
+      onWarning: () => {},
+    });
+    expect(dashData.metrics).toEqual([]);
+    expect(dashData.dates).toEqual(["2026-12-06"]);
+    const fallbackDashHtml = renderToStaticMarkup(await NightlyDashboardPage());
+    expect(fallbackDashHtml).toContain("No data yet.");
+    const fallbackMd = await pageMarkdown(["nightly"]);
+    expect(fallbackMd).toContain("Latest productivity: n/a");
+  });
+
+  test("never leaks private text, raw tokens, or local paths in warnings or validation output", async () => {
+    const tmpRoot = await createTempArchive({
+      reports: {
+        "2026-12-10.json": {
+          ...fixture(),
+          date: "2026-12-10",
+          meta: { tldr: "Clean report." },
+        },
+        "2026-12-11.json": {
+          ...fixture(),
+          date: "2026-12-11",
+          meta: { tldr: "PRIVATE_FIXTURE_VALUE $999 revenue" },
+        },
+        "2026-12-12.json": {
+          ...fixture(),
+          date: "2026-12-12",
+          inbox: ["PRIVATE_FIXTURE_VALUE"],
+          loops: ["PRIVATE_FIXTURE_VALUE"],
+        },
+        "2026-12-13.json": {
+          ...fixture(),
+          date: "2026-12-13",
+          shipped: [{ ...publicCard, kind: "PRIVATE_FIXTURE_VALUE" }],
+        },
+        "2026-12-14.json": {
+          ...fixture(),
+          date: "2026-12-01",
+          meta: { tldr: "Safe summary with clean date mismatch." },
+        },
+      },
+      rawReports: {
+        "2026-12-15.json": '{ "secret": "PRIVATE_FIXTURE_VALUE" broken',
+      },
+      metrics: [
+        { date: "2026-12-10", productivity: 1, audience: {}, source: "public-project-cards" },
+        {
+          date: "2026-12-11",
+          productivity: 1,
+          audience: {},
+          notes: "PRIVATE_FIXTURE_VALUE",
+        },
+      ],
+    });
+
+    const warnings: string[] = [];
+    const validation = await validateNightlyArchive({
+      dataRoot: tmpRoot,
+      onWarning: (msg) => warnings.push(msg),
+    });
+
+    expect(validation.ok).toBe(false);
+    expect(warnings.length).toBeGreaterThanOrEqual(5);
+    const serialized = JSON.stringify({ warnings, validation });
+    expect(serialized).not.toContain("PRIVATE_FIXTURE_VALUE");
+    expect(serialized).not.toContain("$999");
+    expect(serialized).not.toContain("2026-12-01");
+    expect(serialized).not.toContain(tmpRoot);
+
+    // Default console.warn sink deduplicates per (dataRoot, message) while custom onWarning always fires.
+    const dedupRoot = await createTempArchive({
+      reports: {
+        "2026-12-10.json": {
+          ...fixture(),
+          date: "2026-12-10",
+          shipped: [{ ...publicCard, kind: "foobar" }],
+        },
+      },
+    });
+    const capturedConsole: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      capturedConsole.push(args.map(String).join(" "));
+    };
+    try {
+      await getReport("2026-12-10", { dataRoot: dedupRoot });
+      await getReport("2026-12-10", { dataRoot: dedupRoot });
+      expect(capturedConsole).toHaveLength(1);
+    } finally {
+      console.warn = origWarn;
+    }
+    const callbackCalls: string[] = [];
+    await getReport("2026-12-10", { dataRoot: dedupRoot, onWarning: (m) => callbackCalls.push(m) });
+    await getReport("2026-12-10", { dataRoot: dedupRoot, onWarning: (m) => callbackCalls.push(m) });
+    expect(callbackCalls).toHaveLength(2);
+  });
+
+  test("validateNightlyArchive fails soft on structural drift, fails closed on privacy/corrupt/archive errors, and honors --strict", async () => {
+    const cleanDec5 = {
+      date: "2026-12-05",
+      meta: { tldr: "Clean." },
+      shipped: [structuredClone(publicCard)],
+      landed: [],
+    };
+    const dec7Shape = {
+      date: "2026-12-06",
+      meta: { tldr: "Dec 7 shape." },
+      shipped: [structuredClone(publicCard)],
+      landed: [{ ...publicCard, kind: "landed" }],
+      inbox: [],
+      loops: [],
+    };
+
+    // 1. Dec 7 shape + non-private unknown kind + duplicate/orphan/mismatched metrics: fail-soft ok, strict fails.
+    const softRoot = await createTempArchive({
+      reports: {
+        "2026-12-05.json": cleanDec5,
+        "2026-12-06.json": dec7Shape,
+        "2026-12-07.json": {
+          ...cleanDec5,
+          date: "2026-12-07",
+          shipped: [{ ...publicCard, kind: "foobar" }],
+        },
+      },
+      metrics: [
+        { date: "2026-12-04", productivity: 0, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-05", productivity: 5, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-05", productivity: 1, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-06", productivity: 1, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-07", productivity: 1, audience: {}, source: "public-project-cards" },
+      ],
+    });
+    const softRes = await validateNightlyArchive({ dataRoot: softRoot });
+    expect(softRes.ok).toBe(true);
+    expect(softRes.validReports).toBe(2);
+    expect(softRes.normalizedReports).toHaveLength(1);
+    expect(softRes.skippedReports).toEqual([{ date: "2026-12-07", reason: "contract_violation" }]);
+    expect(softRes.duplicateMetricDates).toEqual(["2026-12-05"]);
+    expect(softRes.orphanMetricDates).toEqual(["2026-12-04", "2026-12-07"]);
+    expect(softRes.metricMismatches).toEqual([
+      { date: "2026-12-05", reason: "productivity_mismatch" },
+    ]);
+
+    const strictRes = await validateNightlyArchive({ dataRoot: softRoot, strict: true });
+    expect(strictRes.ok).toBe(false);
+
+    // 2. Active privacy violations & unparseable JSON fail closed in default validateNightlyArchive (while data.ts stays fail-soft).
+    const privacyRoot = await createTempArchive({
+      reports: {
+        "2026-12-05.json": cleanDec5,
+        "2026-12-06.json": { ...cleanDec5, date: "2026-12-06", inbox: [{ title: "private" }] },
+      },
+      metrics: [
+        { date: "2026-12-05", productivity: 1, audience: {}, source: "public-project-cards" },
+        { date: "2026-12-06", productivity: 1, audience: {}, mrr: 10000 },
+      ],
+    });
+    const privacyVal = await validateNightlyArchive({ dataRoot: privacyRoot });
+    expect(privacyVal.ok).toBe(false);
+    expect(privacyVal.privacyViolations).toEqual([
+      { scope: "report", date: "2026-12-06", reason: "excluded_section_nonempty" },
+      { scope: "metric", index: 1, reason: "privacy_violation" },
+    ]);
+    expect(await listReportDates({ dataRoot: privacyRoot, onWarning: () => {} })).toEqual([
+      "2026-12-05",
+    ]);
+
+    const corruptJsonRoot = await createTempArchive({
+      reports: { "2026-12-05.json": cleanDec5 },
+      rawReports: { "2026-12-06.json": "{ invalid" },
+      metrics: [
+        { date: "2026-12-05", productivity: 1, audience: {}, source: "public-project-cards" },
+      ],
+    });
+    const corruptJsonVal = await validateNightlyArchive({ dataRoot: corruptJsonRoot });
+    expect(corruptJsonVal.ok).toBe(false);
+    expect(corruptJsonVal.errors).toContain("invalid_report_json");
+
+    // 3. Archive-wide hard failures: stray file, stray YYYY-MM-DD.json directory, corrupt metrics, missing archive, zero valid reports.
+    const strayDirRoot = await createTempArchive({
+      reports: { "2026-12-05.json": cleanDec5 },
+      metrics: [
+        { date: "2026-12-05", productivity: 1, audience: {}, source: "public-project-cards" },
+      ],
+    });
+    await mkdir(path.join(strayDirRoot, "reports", "2026-12-06.json"));
+    const strayDirVal = await validateNightlyArchive({ dataRoot: strayDirRoot });
+    expect(strayDirVal.ok).toBe(false);
+    expect(strayDirVal.errors).toContain("stray_report_entries");
+
+    const strayFileRoot = await createTempArchive({
+      reports: { "2026-12-05.json": cleanDec5 },
+      rawReports: { "notes.txt": "stray" },
+      metrics: [
+        { date: "2026-12-05", productivity: 1, audience: {}, source: "public-project-cards" },
+      ],
+    });
+    const strayFileVal = await validateNightlyArchive({ dataRoot: strayFileRoot });
+    expect(strayFileVal.ok).toBe(false);
+    expect(strayFileVal.errors).toContain("stray_report_entries");
+
+    // Impossible calendar-date filenames fail closed in validateNightlyArchive (prevents hiding unredacted payloads).
+    const invalidCalendarRoot = await createTempArchive({
+      reports: {
+        "2026-12-05.json": cleanDec5,
+        "2026-02-30.json": { ...cleanDec5, date: "2026-02-30", inbox: [{ title: "private" }] },
+      },
+      metrics: [
+        { date: "2026-12-05", productivity: 1, audience: {}, source: "public-project-cards" },
+      ],
+    });
+    const invalidCalendarVal = await validateNightlyArchive({ dataRoot: invalidCalendarRoot });
+    expect(invalidCalendarVal.ok).toBe(false);
+    expect(invalidCalendarVal.errors).toContain("stray_report_entries");
+    expect(await listReportDates({ dataRoot: invalidCalendarRoot, onWarning: () => {} })).toEqual([
+      "2026-12-05",
+    ]);
+
+    const zeroValidRoot = await createTempArchive({
+      reports: {
+        "2026-12-05.json": { ...cleanDec5, shipped: [{ ...publicCard, kind: "foobar" }] },
+      },
+      metrics: [],
+    });
+    const zeroValidVal = await validateNightlyArchive({ dataRoot: zeroValidRoot });
+    expect(zeroValidVal.ok).toBe(false);
+    expect(zeroValidVal.errors).toContain("no_valid_reports");
+
+    const missingArchiveRoot = await createTempArchive({
+      reports: { "2026-12-05.json": cleanDec5 },
+      metrics: [
+        { date: "2026-12-05", productivity: 1, audience: {}, source: "public-project-cards" },
+      ],
+      omitAudienceArchive: true,
+    });
+    const missingArchiveVal = await validateNightlyArchive({ dataRoot: missingArchiveRoot });
+    expect(missingArchiveVal.ok).toBe(false);
+    expect(missingArchiveVal.errors).toContain("audience_archive_invalid");
+
+    const badMetricsRoot = await createTempArchive({
+      reports: { "2026-12-05.json": cleanDec5 },
+      rawMetrics: '{"not":"an-array"}',
+    });
+    const badMetricsVal = await validateNightlyArchive({ dataRoot: badMetricsRoot });
+    expect(badMetricsVal.ok).toBe(false);
+    expect(badMetricsVal.errors).toContain("metrics_unreadable");
+  });
+
+  test("cloned real 42-entry archive survives Dec 7 drift + duplicate archived metric, and rejects historical tampering", async () => {
+    const clonedRoot = await mkdtemp(path.join(os.tmpdir(), "nightly-real-clone-"));
+    tempDirs.push(clonedRoot);
+    await cp(path.join(process.cwd(), "data", "nightly"), clonedRoot, { recursive: true });
+
+    const cleanStrict = await validateNightlyArchive({ dataRoot: clonedRoot, strict: true });
+    expect(cleanStrict.ok).toBe(true);
+    expect(cleanStrict.validReports).toBeGreaterThanOrEqual(103);
+
+    // Add a new Dec 7 shape report + matching metric + duplicate archived date at end of metrics.json.
+    await writeFile(
+      path.join(clonedRoot, "reports", "2026-12-25.json"),
+      JSON.stringify(
+        {
+          date: "2026-12-25",
+          label: "5am–5am ET",
+          timezone: "America/New_York",
+          meta: { tldr: "Synthetic Dec 7 drift test on cloned archive." },
+          shipped: [structuredClone(publicCard)],
+          landed: [{ ...publicCard, title: "Announcement", kind: "landed" }],
+          inbox: [],
+          loops: [],
+        },
+        null,
+        2,
+      ),
+    );
+    const clonedMetrics = JSON.parse(
+      await readFile(path.join(clonedRoot, "metrics.json"), "utf8"),
+    ) as Record<string, unknown>[];
+    clonedMetrics.push(
+      { date: "2026-12-25", productivity: 1, audience: {}, source: "public-project-cards" },
+      { date: "2026-09-18", productivity: 0, audience: {}, source: "public-project-cards" },
+    );
+    await writeFile(path.join(clonedRoot, "metrics.json"), JSON.stringify(clonedMetrics, null, 2));
+
+    // Keep-first-valid preserves the archived 2026-09-18 snapshot so default fail-soft passes; --strict fails.
+    const withDrift = await validateNightlyArchive({ dataRoot: clonedRoot });
+    expect(withDrift.ok).toBe(true);
+    expect(withDrift.normalizedReports.map((r) => r.date)).toEqual(["2026-12-25"]);
+    expect(withDrift.duplicateMetricDates).toEqual(["2026-09-18"]);
+    const withDriftStrict = await validateNightlyArchive({ dataRoot: clonedRoot, strict: true });
+    expect(withDriftStrict.ok).toBe(false);
+
+    // Tampering with an archived historical snapshot fails hard even in default mode.
+    const tampered = clonedMetrics.map((entry) =>
+      entry.date === "2026-09-18" ? { ...entry, audience: {} } : entry,
+    );
+    await writeFile(path.join(clonedRoot, "metrics.json"), JSON.stringify(tampered, null, 2));
+    const tamperedRes = await validateNightlyArchive({ dataRoot: clonedRoot });
+    expect(tamperedRes.ok).toBe(false);
+    expect(tamperedRes.errors).toContain("audience_archive_mismatch");
   });
 });

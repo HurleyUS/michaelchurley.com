@@ -775,9 +775,11 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
     }
   });
 
-  test("drafts directory is gitignored and never exposed on any public surface", async () => {
+  test("drafts directory is gitignored except the allowlisted generator prompt and never exposed on any public surface", async () => {
     const gitignore = fs.readFileSync(path.join(process.cwd(), ".gitignore"), "utf8");
-    expect(gitignore).toMatch(/^\/drafts\/$/m);
+    expect(gitignore).toMatch(/^\/drafts\/\*$/m);
+    const draftNegations = gitignore.split(/\r?\n/).filter((line) => line.startsWith("!/drafts/"));
+    expect(draftNegations).toEqual(["!/drafts/nightly-generator-prompt.md"]);
 
     expect(await pageMarkdown(["drafts"])).toBeNull();
     const draftMdRes = await getMarkdownRoute(new Request(`${SITE_URL}/md/drafts`), {

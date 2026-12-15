@@ -1,6 +1,48 @@
 import { z } from "zod";
 import type { DailyMetric, DailyReport } from "./types";
 
+export type CardKind = "shipped" | "outside" | "audience" | "measured";
+
+export type ReportNormalizationCode =
+  | "stripped_empty_inbox"
+  | "stripped_empty_loops"
+  | "normalized_card_kind";
+
+export type ReportRejectionReason =
+  | "unreadable_file"
+  | "invalid_json"
+  | "invalid_structure"
+  | "date_mismatch"
+  | "excluded_section_nonempty"
+  | "privacy_violation"
+  | "unreviewed_source"
+  | "contract_violation";
+
+export type MetricRejectionReason =
+  | "invalid_structure"
+  | "excluded_section_nonempty"
+  | "privacy_violation"
+  | "unreviewed_source"
+  | "contract_violation";
+
+export type RecoverReportResult =
+  | {
+      ok: true;
+      report: DailyReport;
+      normalized: boolean;
+      normalizations: ReportNormalizationCode[];
+      normalizedKindCount: number;
+      normalizedKindTargets: CardKind[];
+    }
+  | {
+      ok: false;
+      reason: Exclude<ReportRejectionReason, "unreadable_file" | "invalid_json" | "date_mismatch">;
+    };
+
+export type ParseMetricResult =
+  | { ok: true; metric: DailyMetric }
+  | { ok: false; reason: MetricRejectionReason };
+
 // Add sources only after checking anonymous public access and reviewing their content.
 const publicRepositories = new Set([
   "hurleyus/getat.me",
@@ -25,6 +67,12 @@ const publicRepositories = new Set([
   "michaelmonetized/yab",
   "omacom/omacut",
 ]);
+
+export function isValidCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
 
 export function isPublicSource(href: string): boolean {
   try {
@@ -90,14 +138,46 @@ const privateCopy = new RegExp(
   ].join("|"),
   "i",
 );
+
+const privateKeyExtra =
+  /\b(?:bank\s+balance|net\s+worth|cash\s+balance|private\s+evidence|personal\s+notes?|client\s+work)\b/i;
+
+const PRIVATE_INTENT_KINDS = new Set([
+  "private",
+  "internal",
+  "client",
+  "personal",
+  "financial",
+  "finance",
+  "money",
+  "confidential",
+  "calendar",
+  "ops",
+  "admin",
+  "notes",
+  "inbox",
+  "loops",
+  "loop",
+  "secret",
+  "draft",
+]);
+
+// Prototype-safe allowlist of canonical kinds (case-folded) and strictly minimal public-work synonyms.
+const KIND_NORMALIZATION_MAP = new Map<string, CardKind>([
+  ["shipped", "shipped"],
+  ["outside", "outside"],
+  ["audience", "audience"],
+  ["measured", "measured"],
+  ["landed", "shipped"],
+  ["ship", "shipped"],
+  ["release", "shipped"],
+  ["releases", "shipped"],
+  ["pr", "shipped"],
+  ["commit", "shipped"],
+]);
+
 const text = z.string().refine((value) => !privateCopy.test(value), "Private or unreviewed copy");
-const date = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => {
-    const parsed = new Date(`${value}T00:00:00Z`);
-    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-  });
+const date = z.string().refine(isValidCalendarDate);
 const count = z.number().finite().nonnegative();
 const archivedFrom = z.literal("6ad43ac3a54a5bfc4ec805a041648315d1979907").optional();
 const link = z.strictObject({ label: text, href: z.string().refine(isPublicSource) });
@@ -160,6 +240,139 @@ const metric = z
       Boolean(value.archivedFrom),
   );
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeKeyForPrivacyCheck(key: string): string {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .trim();
+}
+
+function cloneJsonSafe(value: unknown, seen = new WeakSet<object>()): unknown {
+  if (value === null || typeof value !== "object") return value;
+  if (seen.has(value)) return undefined;
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) {
+      return value.map((item) => cloneJsonSafe(item, seen));
+    }
+    const cloned: Record<string, unknown> = {};
+    for (const key of Object.keys(value)) {
+      Object.defineProperty(cloned, key, {
+        value: cloneJsonSafe((value as Record<string, unknown>)[key], seen),
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    }
+    return cloned;
+  } finally {
+    seen.delete(value);
+  }
+}
+
+type PrivacyFinding = "excluded_section_nonempty" | "privacy_violation" | "unreviewed_source";
+
+const PRIVACY_PRIORITY: Record<PrivacyFinding, number> = {
+  excluded_section_nonempty: 3,
+  privacy_violation: 2,
+  unreviewed_source: 1,
+};
+
+function mergeFinding(
+  current: PrivacyFinding | null,
+  next: PrivacyFinding | null,
+): PrivacyFinding | null {
+  if (!next) return current;
+  if (!current) return next;
+  return PRIVACY_PRIORITY[next] > PRIVACY_PRIORITY[current] ? next : current;
+}
+
+function scanPrivacyViolation(
+  value: unknown,
+  options: { allowEmptyTopLevelExcluded?: ReadonlySet<string> } = {},
+): PrivacyFinding | null {
+  let finding: PrivacyFinding | null = null;
+  const seen = new WeakSet<object>();
+
+  function visit(node: unknown, depth: number, parentKey: string | null) {
+    if (node === null || node === undefined) return;
+    if (typeof node === "string") {
+      if (parentKey === "href") {
+        if (!isPublicSource(node)) {
+          finding = mergeFinding(finding, "unreviewed_source");
+        }
+        return;
+      }
+      if (parentKey === "kind") {
+        const lowerKind = node.trim().toLowerCase();
+        if (PRIVATE_INTENT_KINDS.has(lowerKind) || privateCopy.test(node)) {
+          finding = mergeFinding(finding, "privacy_violation");
+        }
+        return;
+      }
+      if (privateCopy.test(node)) {
+        finding = mergeFinding(finding, "privacy_violation");
+      }
+      return;
+    }
+    if (typeof node !== "object") return;
+    if (seen.has(node)) return;
+    seen.add(node);
+    try {
+      if (Array.isArray(node)) {
+        for (const item of node) {
+          visit(item, depth + 1, parentKey);
+        }
+        return;
+      }
+
+      const record = node as Record<string, unknown>;
+      for (const key of Object.keys(record)) {
+        const child = record[key];
+        const lowerKey = key.toLowerCase();
+        if (lowerKey === "inbox" || lowerKey === "loops" || lowerKey === "notes") {
+          const isEmptyArray = Array.isArray(child) && child.length === 0;
+          if (depth === 0 && options.allowEmptyTopLevelExcluded?.has(key) && isEmptyArray) {
+            continue;
+          }
+          if (depth === 0 && lowerKey === "notes" && isEmptyArray) {
+            continue;
+          }
+          finding = mergeFinding(finding, "excluded_section_nonempty");
+          visit(child, depth + 1, key);
+          continue;
+        }
+
+        const normalizedKey = normalizeKeyForPrivacyCheck(key);
+        if (privateCopy.test(normalizedKey) || privateKeyExtra.test(normalizedKey)) {
+          finding = mergeFinding(finding, "privacy_violation");
+        }
+        visit(child, depth + 1, key);
+      }
+    } finally {
+      seen.delete(node);
+    }
+  }
+
+  visit(value, 0, null);
+  return finding;
+}
+
+export function isPrivacyRejectionReason(
+  reason: ReportRejectionReason | MetricRejectionReason,
+): boolean {
+  return (
+    reason === "privacy_violation" ||
+    reason === "excluded_section_nonempty" ||
+    reason === "unreviewed_source"
+  );
+}
+
 function parsePublic<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
   // Never log the rejected value or Zod issues: they may contain private data.
@@ -171,6 +384,105 @@ export function parsePublicReport(value: unknown): DailyReport {
   return parsePublic(report, value);
 }
 
+export function parsePublicMetric(value: unknown): DailyMetric {
+  return parsePublic(metric, value);
+}
+
 export function parsePublicMetrics(value: unknown): DailyMetric[] {
   return parsePublic(z.array(metric), value);
+}
+
+const SAFE_EMPTY_EXCLUDED_TOP_LEVEL_KEYS = new Set(["inbox", "loops"]);
+
+export function recoverPublicReport(value: unknown): RecoverReportResult {
+  const privacyFinding = scanPrivacyViolation(value, {
+    allowEmptyTopLevelExcluded: SAFE_EMPTY_EXCLUDED_TOP_LEVEL_KEYS,
+  });
+  if (privacyFinding) {
+    return { ok: false, reason: privacyFinding };
+  }
+
+  if (!isPlainObject(value)) {
+    return { ok: false, reason: "invalid_structure" };
+  }
+
+  const candidate = cloneJsonSafe(value);
+  if (!isPlainObject(candidate)) {
+    return { ok: false, reason: "invalid_structure" };
+  }
+
+  const normalizations: ReportNormalizationCode[] = [];
+  const normalizedKindTargetSet = new Set<CardKind>();
+  let normalizedKindCount = 0;
+
+  if (
+    Object.hasOwn(candidate, "inbox") &&
+    Array.isArray(candidate.inbox) &&
+    candidate.inbox.length === 0
+  ) {
+    delete candidate.inbox;
+    normalizations.push("stripped_empty_inbox");
+  }
+  if (
+    Object.hasOwn(candidate, "loops") &&
+    Array.isArray(candidate.loops) &&
+    candidate.loops.length === 0
+  ) {
+    delete candidate.loops;
+    normalizations.push("stripped_empty_loops");
+  }
+
+  for (const section of ["shipped", "landed"] as const) {
+    const cards = candidate[section];
+    if (!Array.isArray(cards)) continue;
+    for (const entry of cards) {
+      if (!isPlainObject(entry) || typeof entry.kind !== "string") continue;
+      const mapped = KIND_NORMALIZATION_MAP.get(entry.kind.trim().toLowerCase());
+      if (mapped && mapped !== entry.kind) {
+        entry.kind = mapped;
+        normalizedKindCount += 1;
+        normalizedKindTargetSet.add(mapped);
+      }
+    }
+  }
+  if (normalizedKindCount > 0) {
+    normalizations.push("normalized_card_kind");
+  }
+
+  const parsed = report.safeParse(candidate);
+  if (parsed.success) {
+    return {
+      ok: true,
+      report: parsed.data,
+      normalized: normalizations.length > 0,
+      normalizations,
+      normalizedKindCount,
+      normalizedKindTargets: [...normalizedKindTargetSet],
+    };
+  }
+
+  if (
+    !isPlainObject(candidate.meta) ||
+    !Array.isArray(candidate.shipped) ||
+    !Array.isArray(candidate.landed)
+  ) {
+    return { ok: false, reason: "invalid_structure" };
+  }
+
+  return { ok: false, reason: "contract_violation" };
+}
+
+export function safeParsePublicMetric(value: unknown): ParseMetricResult {
+  const privacyFinding = scanPrivacyViolation(value);
+  if (privacyFinding) {
+    return { ok: false, reason: privacyFinding };
+  }
+  if (!isPlainObject(value)) {
+    return { ok: false, reason: "invalid_structure" };
+  }
+  const parsed = metric.safeParse(value);
+  if (parsed.success) {
+    return { ok: true, metric: parsed.data };
+  }
+  return { ok: false, reason: "contract_violation" };
 }

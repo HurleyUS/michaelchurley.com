@@ -1,6 +1,6 @@
 import { AEO_FAQ, AEO_GROUPS, AEO_INTRO } from "@/lib/aeo";
 import { getLlmsPosts, getSitePost, MACHINE_ENDPOINTS, postDate, type SitePost } from "@/lib/llms";
-import { getLatestReport, getMetrics, getReport, listReportDates } from "@/lib/nightly/data";
+import { getNightlyDashboardData, getReport } from "@/lib/nightly/data";
 import type { ReportCard } from "@/lib/nightly/types";
 import { CATEGORIES, listPieces } from "@/lib/portfolio/pieces";
 import { resumeMarkdown } from "@/lib/resume";
@@ -143,12 +143,8 @@ Email michael@hurleyus.com or call or text ${PROFILE.telephoneDisplay}.
 }
 
 async function nightlyMarkdown() {
-  const [metrics, dates, latest] = await Promise.all([
-    getMetrics(),
-    listReportDates(),
-    getLatestReport(),
-  ]);
-  const last = metrics[metrics.length - 1];
+  const { metrics, dates, latest } = await getNightlyDashboardData();
+  const last = latest ? metrics.find((metric) => metric.date === latest.date) : undefined;
   const archive = dates
     .map((date) => `- [${date}](${SITE_URL}/nightly/report/${date}.md)`)
     .join("\n");

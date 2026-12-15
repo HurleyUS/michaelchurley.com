@@ -52,18 +52,38 @@ card, notes, metadata, test fixture, commit message, or public log. When public
 evidence is missing, omit the item; do not substitute inferred achievements or
 chart totals.
 
-`lib/nightly/publication.ts` rejects unknown fields, excluded sections, common
+`lib/nightly/publication.ts` strictly validates the public contract (`parsePublicReport`
+and `parsePublicMetrics`), rejecting unknown fields, excluded sections, common
 private-content patterns, and links outside reviewed public source paths.
-Failures stop rendering and report only a generic message. These checks are
-necessary but cannot replace human review of meaning or current source access.
-Adding a source requires checking anonymous access and reviewing its content.
+At build and render time, `lib/nightly/data.ts` fails soft per report and per
+metric entry so one malformed file cannot break the whole site build:
+- Harmless legacy drift (empty `inbox: []` / `loops: []` keys or unambiguous
+  public-work `kind` aliases such as `landed` → `shipped`) is normalized on a
+  clone before strict schema validation, with a sanitized warning log.
+- Unrecoverable or tainted reports (private copy, non-empty `inbox`/`loops`/`notes`,
+  unreviewed links, unknown/private `kind` values, invalid JSON, or date
+  mismatches) are skipped per report with a closed-set sanitized warning log
+  (never echoing raw values, paths, or Zod issues), excluded from `/nightly`,
+  `/sitemap.xml`, `/llms-full.txt`, and `generateStaticParams`, and return HTTP 404.
+
+These runtime checks are necessary defense in depth but cannot replace human
+review of meaning or current source access. Adding a source requires checking
+anonymous access and reviewing its content.
 
 ## Local preparation and validation
 
 1. Re-check current main and use an isolated worktree to preserve concurrent work.
 2. Review all changed report fields against their public sources.
-3. Run `bun run validate:nightly`, `bun test __tests__/lib/nightly-publication.test.tsx`,
-   `bun tsc`, and `bun lint --fix`. The local lint gate includes archive validation.
+3. Run `bun run validate:nightly -- --strict`, `bun test __tests__/lib/nightly-publication.test.tsx`,
+   `bun tsc`, and `bun lint --fix`. Default `bun run validate:nightly` fails soft
+   on normalized or non-privacy per-report schema drift (exiting `0` with
+   warnings) while failing closed (exiting `1`) on active privacy/source
+   violations, unparseable JSON, stray entries, or archived-snapshot tampering.
+   Use `--strict` when authoring or publishing a new daily report to fail on any
+   normalization, skip, duplicate date, orphan metric, or activity mismatch.
+   Note: `scripts/lint.mts` parses tracked `*.json` files before running
+   `validate:nightly`, so syntactically invalid JSON still fails `bun lint` even
+   though `next build` skips corrupt reports per file.
 4. Check dashboard, every dated HTML and Markdown report, and combined site export.
    Feeds currently contain blog posts only; re-check any new consumer.
 5. Commit a sanitized category summary and publish without waiting for approval.
