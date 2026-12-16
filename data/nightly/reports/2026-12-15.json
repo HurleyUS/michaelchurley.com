@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-15",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 15, 2026 · 5:00 AM EST → Dec 16, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-15T10:00:00Z → 2026-12-16T10:00:00Z",
+    "tldr": "A quiet day on the public repos: no merged pull requests, releases or commits landed in the window."
+  },
+  "shipped": [],
+  "landed": []
+}
