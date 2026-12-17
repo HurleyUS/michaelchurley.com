@@ -26,9 +26,22 @@ import { blogPostingSchema, breadcrumbSchema } from "@/lib/structured-data";
 const GUIDES_DIR = path.join(process.cwd(), "content", "guides");
 const GETAT_SLUG = "getat-me-production-guide";
 const MYHL_SLUG = "my-hustlelaunch-com-production-guide";
+const MCOS_SLUG = "mission-control-os-production-guide";
 const FEED_CUTOFF_MS = Date.parse("2026-10-04T23:59:59Z");
 
 const GUIDE_SPECS = [
+  {
+    slug: MCOS_SLUG,
+    title: "Mission Control OS Guide: TanStack, Convex & Rust Agent",
+    rssTitle: "Mission Control OS Guide: TanStack, Convex &amp; Rust Agent",
+    publishedAtIso: "2026-12-17T06:00:00.000Z",
+    rssPubDate: "Thu, 17 Dec 2026 06:00:00 GMT",
+    mcpBodyToken: "useAuthForConvex",
+    mcpPageToken: "TanStack",
+    searchTerms: ["TanStack Start", "Clerk org sessions", "Rust crawl agents", "cron storm"],
+    requireClosingQuestion: true,
+    forbiddenSubstrings: ["mission-control-os-pending-auth-agency-timeout"],
+  },
   {
     slug: MYHL_SLUG,
     title: "My.HustleLaunch Guide: Convex Workpool, Stripe & MCP",
@@ -38,6 +51,8 @@ const GUIDE_SPECS = [
     mcpBodyToken: "reserveUsage",
     mcpPageToken: "Workpool",
     searchTerms: ["Workpool", "quota", "Stripe reconciliation", "WordPress signing"],
+    requireClosingQuestion: true,
+    forbiddenSubstrings: [],
   },
   {
     slug: GETAT_SLUG,
@@ -48,12 +63,15 @@ const GUIDE_SPECS = [
     mcpBodyToken: "requireOwner",
     mcpPageToken: "Svix",
     searchTerms: ["Clerk Billing", "Svix webhooks", "Convex egress", "proxy.ts"],
+    requireClosingQuestion: false,
+    forbiddenSubstrings: ["getat-me-relationship-first-link-in-bio"],
   },
 ] as const;
 
 const CONCLUSION_WORD_RE = /\bconclusion\b/i;
 const PRIVATE_POLICY_DISCLOSURE_RE =
-  /\bNEXT_PUBLIC_DEBUG_|github\.com\/Hustle-Launch\/|(?<![a-z0-9-])preview\.[a-z0-9-]+(?:\.[a-z0-9-]+)+|buy\.stripe\.com/i;
+  /\bNEXT_PUBLIC_DEBUG_|\bHustle-Launch\/|(?<![a-z0-9-])preview\.[a-z0-9-]+(?:\.[a-z0-9-]+)+|buy\.stripe\.com/i;
+const ALLOWED_PNG_CHUNKS = new Set(["IHDR", "PLTE", "tRNS", "IDAT", "IEND"]);
 
 const MONEY_OR_REVENUE_RE = /\$\s*\d|\b(?:USD|MRR|ARR|revenue)\b/i;
 
@@ -87,12 +105,19 @@ function readPngHeader(filePath: string) {
   const buf = fs.readFileSync(filePath);
   const sig = buf.subarray(0, 8);
   const expectedSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const chunks: string[] = [];
   const textChunks: string[] = [];
   let pos = 8;
   while (pos + 12 <= buf.length) {
     const length = buf.readUInt32BE(pos);
     const chunkName = buf.subarray(pos + 4, pos + 8).toString("ascii");
-    if (chunkName === "tEXt" || chunkName === "iTXt" || chunkName === "zTXt") {
+    chunks.push(chunkName);
+    if (
+      chunkName === "tEXt" ||
+      chunkName === "iTXt" ||
+      chunkName === "zTXt" ||
+      chunkName === "eXIf"
+    ) {
       textChunks.push(chunkName);
     }
     pos += 12 + length;
@@ -103,6 +128,7 @@ function readPngHeader(filePath: string) {
     width: buf.readUInt32BE(16),
     height: buf.readUInt32BE(20),
     bytes: buf.length,
+    chunks,
     textChunks,
   };
 }
@@ -438,6 +464,8 @@ describe("policy guard negative fixtures and helper verification", () => {
     expect(PRIVATE_POLICY_DISCLOSURE_RE.test("https://buy.stripe.com/test")).toBe(true);
     expect(PRIVATE_POLICY_DISCLOSURE_RE.test("preview.example.com")).toBe(true);
     expect(PRIVATE_POLICY_DISCLOSURE_RE.test("NEXT_PUBLIC_DEBUG_FLAG")).toBe(true);
+    expect(PRIVATE_POLICY_DISCLOSURE_RE.test("Hustle-Launch/private-repo")).toBe(true);
+    expect(PRIVATE_POLICY_DISCLOSURE_RE.test("github.com/hustle-launch/private-repo")).toBe(true);
   });
 });
 
@@ -490,6 +518,8 @@ describe("all content/guides/*.md guides meet editorial, policy, SEO, and a11y c
         expect(png.width).toBe(1200);
         expect(png.height).toBe(630);
         expect(png.bytes).toBeLessThanOrEqual(100 * 1024);
+        expect(png.textChunks).toEqual([]);
+        expect(png.chunks.every((chunk) => ALLOWED_PNG_CHUNKS.has(chunk))).toBe(true);
       }
     }
   });
@@ -499,6 +529,9 @@ describe("all content/guides/*.md guides meet editorial, policy, SEO, and a11y c
       const combined = `${post.title}\n${post.excerpt}\n${post.tags.join(" ")}\n${post.content}`;
       expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(combined))).toBe(false);
       expect(INFRA_OR_SECRET_RE.test(combined)).toBe(false);
+      expect(CONCLUSION_WORD_RE.test(combined)).toBe(false);
+      expect(PRIVATE_POLICY_DISCLOSURE_RE.test(combined)).toBe(false);
+      expect(post.content).toContain(PROFILE.fieldGuideUrl);
 
       const proseOnly = stripCodeFences(post.content);
       expect(RAW_HTML_OR_UNSAFE_URI_RE.test(proseOnly)).toBe(false);
@@ -555,28 +588,30 @@ describe("all content/guides/*.md guides meet editorial, policy, SEO, and a11y c
     }
   });
 
-  test("guides include PROFILE.fieldGuideUrl verbatim and satisfy per-guide editorial contracts", () => {
-    const getat = getStaticPostBySlug(GETAT_SLUG);
-    expect(getat).not.toBeNull();
-    expect(getat!.content).toContain(PROFILE.fieldGuideUrl);
-    expect(getat!.content).not.toContain("getat-me-relationship-first-link-in-bio");
+  test("guides satisfy parameterized per-guide editorial and ordering contracts", () => {
+    for (let i = 1; i < GUIDE_SPECS.length; i++) {
+      expect(Date.parse(GUIDE_SPECS[i - 1]!.publishedAtIso)).toBeGreaterThan(
+        Date.parse(GUIDE_SPECS[i]!.publishedAtIso),
+      );
+    }
 
-    const myhl = getStaticPostBySlug(MYHL_SLUG);
-    expect(myhl).not.toBeNull();
-    expect(myhl!.content).toContain(PROFILE.fieldGuideUrl);
+    for (const spec of GUIDE_SPECS) {
+      const guide = getStaticPostBySlug(spec.slug);
+      expect(guide).not.toBeNull();
+      expect(guide!.content).toContain(PROFILE.fieldGuideUrl);
 
-    const myhlCombined = `${myhl!.title}\n${myhl!.excerpt}\n${myhl!.tags.join(" ")}\n${myhl!.content}`;
-    expect(CONCLUSION_WORD_RE.test(myhlCombined)).toBe(false);
-    expect(PRIVATE_POLICY_DISCLOSURE_RE.test(myhlCombined)).toBe(false);
+      for (const forbidden of spec.forbiddenSubstrings) {
+        expect(guide!.content).not.toContain(forbidden);
+      }
 
-    const myhlProseParagraphs = stripCodeFences(myhl!.content)
-      .split(/\n{2,}/)
-      .map((p) => p.trim())
-      .filter(Boolean);
-    expect(myhlProseParagraphs.at(-1)?.endsWith("?")).toBe(true);
-
-    const myhlCoverPath = path.join(process.cwd(), "public", myhl!.coverImage!.replace(/^\//, ""));
-    expect(readPngHeader(myhlCoverPath).textChunks).toEqual([]);
+      if (spec.requireClosingQuestion) {
+        const proseParagraphs = stripCodeFences(guide!.content)
+          .split(/\n{2,}/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+        expect(proseParagraphs.at(-1)?.endsWith("?")).toBe(true);
+      }
+    }
   });
 });
 
@@ -683,9 +718,13 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
     const element = await BlogPage({ searchParams: Promise.resolve({}) });
     const html = renderToStaticMarkup(element);
     for (const spec of GUIDE_SPECS) {
-      expect(html).toContain(`/blog/${spec.slug}`);
+      expect(html).toContain(`href="/blog/${spec.slug}"`);
     }
-    expect(html.indexOf(`/blog/${MYHL_SLUG}`)).toBeLessThan(html.indexOf(`/blog/${GETAT_SLUG}`));
+    for (let i = 1; i < GUIDE_SPECS.length; i++) {
+      expect(html.indexOf(`href="/blog/${GUIDE_SPECS[i - 1]!.slug}"`)).toBeLessThan(
+        html.indexOf(`href="/blog/${GUIDE_SPECS[i]!.slug}"`),
+      );
+    }
     expect(html).toContain('alt=""');
     expect(html).toContain('width="1200"');
     expect(html).toContain('height="630"');
@@ -697,11 +736,13 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
       await BlogPage({ searchParams: Promise.resolve({ tag: "guide" }) }),
     );
     for (const spec of GUIDE_SPECS) {
-      expect(filtered).toContain(`/blog/${spec.slug}`);
+      expect(filtered).toContain(`href="/blog/${spec.slug}"`);
     }
-    expect(filtered.indexOf(`/blog/${MYHL_SLUG}`)).toBeLessThan(
-      filtered.indexOf(`/blog/${GETAT_SLUG}`),
-    );
+    for (let i = 1; i < GUIDE_SPECS.length; i++) {
+      expect(filtered.indexOf(`href="/blog/${GUIDE_SPECS[i - 1]!.slug}"`)).toBeLessThan(
+        filtered.indexOf(`href="/blog/${GUIDE_SPECS[i]!.slug}"`),
+      );
+    }
     expect(filtered).not.toContain("/blog/omadesign-0-5-8-export-frame");
   });
 
