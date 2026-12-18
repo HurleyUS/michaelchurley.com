@@ -27,9 +27,22 @@ const GUIDES_DIR = path.join(process.cwd(), "content", "guides");
 const GETAT_SLUG = "getat-me-production-guide";
 const MYHL_SLUG = "my-hustlelaunch-com-production-guide";
 const MCOS_SLUG = "mission-control-os-production-guide";
+const HUSTLEMAIL_SLUG = "hustlemail-production-guide";
 const FEED_CUTOFF_MS = Date.parse("2026-10-04T23:59:59Z");
 
 const GUIDE_SPECS = [
+  {
+    slug: HUSTLEMAIL_SLUG,
+    title: "Hustlemail Guide: Multi-Domain Email on Next.js & Convex",
+    rssTitle: "Hustlemail Guide: Multi-Domain Email on Next.js &amp; Convex",
+    publishedAtIso: "2026-12-18T06:00:00.000Z",
+    rssPubDate: "Fri, 18 Dec 2026 06:00:00 GMT",
+    mcpBodyToken: "encryptDkimPrivateKey",
+    mcpPageToken: "Resend",
+    searchTerms: ["per-domain DKIM", "Svix inbound", "draft autosave", "outbound retries"],
+    requireClosingQuestion: true,
+    forbiddenSubstrings: ["hustlemail-com-eight-dollar-lander-missing-signup"],
+  },
   {
     slug: MCOS_SLUG,
     title: "Mission Control OS Guide: TanStack, Convex & Rust Agent",
