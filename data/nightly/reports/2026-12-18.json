@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-18",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 18, 2026 · 5:00 AM EST → Dec 19, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-18T10:00:00Z → 2026-12-19T10:00:00Z",
+    "tldr": "Eight public commits across six projects: getat.me Pro previews and utility OG cards, Mission Control OS use-case and compare pages, Hustlemail compare and use-case pages, the Hustlemail engineering guide on michaelchurley.com, Naarchy Plugin API 2, and an offline local CI script for omnux-gpu."
+  },
+  "shipped": [
+    {
+      "title": "michaelchurley.com · Hustlemail production engineering guide",
+      "kind": "shipped",
+      "summary": "Published the Hustlemail production engineering guide covering multi-domain mail architecture on Next.js and Convex, with a cover image and guide tests.",
+      "when": "Dec 18 · 5:23 AM EST",
+      "links": [
+        {
+          "label": "Commit def5458",
+          "href": "https://github.com/HurleyUS/michaelchurley.com/commit/def5458"
+        }
+      ]
+    },
+    {
+      "title": "getat.me · Interactive Pro previews and utility OG cards",
+      "kind": "shipped",
+      "summary": "Added interactive Pro booking and analytics previews plus static open graph cards for the advertising, contact, privacy and terms pages.",
+      "when": "Dec 18 · 12:30 PM EST",
+      "links": [
+        {
+          "label": "Commit 33dcc62",
+          "href": "https://github.com/HurleyUS/getat.me/commit/33dcc62"
+        }
+      ]
+    },
+    {
+      "title": "Mission Control OS · SSR use-case pages and Stack Consolidation Builder",
+      "kind": "shipped",
+      "summary": "Added three server-rendered use-case pages, a Stack Consolidation Builder, llms.txt and 14 open graph PNG cards.",
+      "when": "Dec 18 · 2:33 PM EST",
+      "links": [
+        {
+          "label": "Commit 2a542aa",
+          "href": "https://github.com/Hustle-Launch/mission-control-os/commit/2a542aa"
+        }
+      ]
+    },
+    {
+      "title": "omnux-gpu · Offline local CI",
+      "kind": "shipped",
+      "summary": "Added a .gitignore and a fail-closed offline local CI script.",
+      "when": "Dec 18 · 6:32 PM EST",
+      "links": [
+        {
+          "label": "Commit 6afd23e",
+          "href": "https://github.com/michaelmonetized/omnux-gpu/commit/6afd23e"
+        }
+      ]
+    },
+    {
+      "title": "getat.me · Remaining Pro gate previews and dashboard unlock summary",
+      "kind": "shipped",
+      "summary": "Added the remaining Pro gate previews, a dashboard unlock summary, a PostHog preview funnel tile, and noindex metadata for utility pages.",
+      "when": "Dec 18 · 8:31 PM EST",
+      "links": [
+        {
+          "label": "Commit 128c36e",
+          "href": "https://github.com/HurleyUS/getat.me/commit/128c36e"
+        }
+      ]
+    },
+    {
+      "title": "Hustlemail · Per-slug OG cards, compare and use-case pages",
+      "kind": "shipped",
+      "summary": "Added per-slug open graph and Twitter cards, four more compare and use-case pages, a DNS pre-flight checklist, and llms.txt.",
+      "when": "Dec 18 · 11:43 PM EST",
+      "links": [
+        {
+          "label": "Commit 31631f3",
+          "href": "https://github.com/Hustle-Launch/hustlemail/commit/31631f3"
+        }
+      ]
+    },
+    {
+      "title": "Mission Control OS · SSR compare pages, Client Portal and Crawl Preview",
+      "kind": "shipped",
+      "summary": "Added three server-rendered compare pages, a Client Portal and Crawl Preview, and 20 open graph PNG cards.",
+      "when": "Dec 19 · 12:39 AM EST",
+      "links": [
+        {
+          "label": "Commit 61ed5c6",
+          "href": "https://github.com/Hustle-Launch/mission-control-os/commit/61ed5c6"
+        }
+      ]
+    },
+    {
+      "title": "Naarchy · Plugin API 2 click actions and plugin status UI",
+      "kind": "shipped",
+      "summary": "Added Plugin API 2 click actions with API 1 compatibility, a Preferences Plugins section with live status and toggles, and hardened the local CI scan script.",
+      "when": "Dec 19 · 4:43 AM EST",
+      "links": [
+        {
+          "label": "Commit a349325",
+          "href": "https://github.com/michaelmonetized/naarchy/commit/a349325"
+        }
+      ]
+    }
+  ],
+  "landed": []
+}
