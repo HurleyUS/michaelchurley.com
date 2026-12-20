@@ -911,5 +911,17 @@
         "href": "https://github.com/HurleyUS/michaelchurley.com/commit/def5458"
       }
     ]
+  },
+  {
+    "date": "2026-12-19",
+    "productivity": 19,
+    "audience": {},
+    "source": "public-project-cards",
+    "links": [
+      {
+        "label": "Commit db86b52",
+        "href": "https://github.com/HurleyUS/getat.me/commit/db86b52"
+      }
+    ]
   }
 ]

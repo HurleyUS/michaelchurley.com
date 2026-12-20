@@ -1,0 +1,241 @@
+{
+  "date": "2026-12-19",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 19, 2026 · 5:00 AM EST → Dec 20, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-19T10:00:00Z → 2026-12-20T10:00:00Z",
+    "tldr": "Nineteen public commits across eleven projects: getat.me SEO pages, theme previews and a creator tool-consolidation calculator; Hustlemail docs and a DNS migration playbook; Mission Control OS docs, security and workflow previews; Naarchy plugin sandboxing; and local CI hardening on Editbay, Slopops, Flea Omadesign, Omadesign, Omatainer, nfglyph and Qi."
+  },
+  "shipped": [
+    {
+      "title": "getat.me · llms.txt, compare pages and Pro cadence toggle",
+      "kind": "shipped",
+      "summary": "Added llms.txt and headers, five SEO compare and template pages, and a Pro cadence toggle.",
+      "when": "Dec 19 · 5:30 AM EST",
+      "links": [
+        {
+          "label": "Commit db86b52",
+          "href": "https://github.com/HurleyUS/getat.me/commit/db86b52"
+        }
+      ]
+    },
+    {
+      "title": "Editbay · FFmpeg conversion hardening",
+      "kind": "shipped",
+      "summary": "Hardened FFmpeg sws_scale conversion paths and ported local CI scan hardening.",
+      "when": "Dec 19 · 5:41 AM EST",
+      "links": [
+        {
+          "label": "Commit fe0eb0b",
+          "href": "https://github.com/michaelmonetized/editbay/commit/fe0eb0b"
+        }
+      ]
+    },
+    {
+      "title": "Slopops · Fail-closed local CI",
+      "kind": "shipped",
+      "summary": "Hardened the local CI script so scans fail closed.",
+      "when": "Dec 19 · 7:51 AM EST",
+      "links": [
+        {
+          "label": "Commit 15aa50b",
+          "href": "https://github.com/michaelmonetized/slopops/commit/15aa50b"
+        }
+      ]
+    },
+    {
+      "title": "Flea Omadesign · Local CI and build hardening",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script, hardened the build script, and expanded offline CI regressions.",
+      "when": "Dec 19 · 9:25 AM EST",
+      "links": [
+        {
+          "label": "Commit cbfd58b",
+          "href": "https://github.com/michaelmonetized/flea-omadesign/commit/cbfd58b"
+        }
+      ]
+    },
+    {
+      "title": "Hustlemail · Public mail.config.ts docs and playground",
+      "kind": "shipped",
+      "summary": "Added a public mail.config.ts docs reference, an interactive Zod playground, open graph and Twitter cards, and an 18-URL sitemap.",
+      "when": "Dec 19 · 9:31 AM EST",
+      "links": [
+        {
+          "label": "Commit 1eb1edb",
+          "href": "https://github.com/Hustle-Launch/hustlemail/commit/1eb1edb"
+        }
+      ]
+    },
+    {
+      "title": "Mission Control OS · Docs, security and workflow previews",
+      "kind": "shipped",
+      "summary": "Added public docs and security pages, CRM and social previews, 22 open graph cards, and a sitemap.",
+      "when": "Dec 19 · 10:43 AM EST",
+      "links": [
+        {
+          "label": "Commit ba7bfbe",
+          "href": "https://github.com/Hustle-Launch/mission-control-os/commit/ba7bfbe"
+        }
+      ]
+    },
+    {
+      "title": "Omadesign · aarch64 release verification",
+      "kind": "shipped",
+      "summary": "Verified the aarch64 glibc 2.35 Zig release and hardened the local CI scan.",
+      "when": "Dec 19 · 7:24 PM EST",
+      "links": [
+        {
+          "label": "Commit 809e90c",
+          "href": "https://github.com/HurleyUS/omadesign/commit/809e90c"
+        }
+      ]
+    },
+    {
+      "title": "getat.me · Theme previewer and creator use-case pages",
+      "kind": "shipped",
+      "summary": "Added an interactive theme previewer, a migration checklist, two creator use-case pages, and features-page JSON-LD.",
+      "when": "Dec 19 · 7:34 PM EST",
+      "links": [
+        {
+          "label": "Commit 86bdbc6",
+          "href": "https://github.com/HurleyUS/getat.me/commit/86bdbc6"
+        }
+      ]
+    },
+    {
+      "title": "Omatainer · Local CI and release-script hardening",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script to fail-closed parity, hardened release scripts, and expanded headless engine and IPC safety tests.",
+      "when": "Dec 19 · 8:55 PM EST",
+      "links": [
+        {
+          "label": "Commit 1dc9a0e",
+          "href": "https://github.com/michaelmonetized/omatainer/commit/1dc9a0e"
+        }
+      ]
+    },
+    {
+      "title": "Mission Control OS · Workflow previews and launch checklist",
+      "kind": "shipped",
+      "summary": "Completed the six workflow previews and added a launch checklist.",
+      "when": "Dec 19 · 9:30 PM EST",
+      "links": [
+        {
+          "label": "Commit 2591cb6",
+          "href": "https://github.com/Hustle-Launch/mission-control-os/commit/2591cb6"
+        }
+      ]
+    },
+    {
+      "title": "Hustlemail · DNS migration playbook",
+      "kind": "shipped",
+      "summary": "Added a public DNS migration playbook, a client-side DKIM formatter, open graph and Twitter cards, and a 19-URL sitemap.",
+      "when": "Dec 20 · 12:33 AM EST",
+      "links": [
+        {
+          "label": "Commit 82fe790",
+          "href": "https://github.com/Hustle-Launch/hustlemail/commit/82fe790"
+        }
+      ]
+    },
+    {
+      "title": "Qi · Local CI parity and core hardening",
+      "kind": "shipped",
+      "summary": "Brought the local CI script to fail-closed parity and hardened daily-driver core persistence.",
+      "when": "Dec 20 · 12:41 AM EST",
+      "links": [
+        {
+          "label": "Commit 210c613",
+          "href": "https://github.com/michaelmonetized/yab/commit/210c613"
+        }
+      ]
+    },
+    {
+      "title": "Naarchy · Opt-in plugin sandboxing and API 2 actions",
+      "kind": "shipped",
+      "summary": "Added fail-closed opt-in bubblewrap plugin sandboxing and t3-live Plugin API 2 actions.",
+      "when": "Dec 20 · 1:41 AM EST",
+      "links": [
+        {
+          "label": "Commit f0b671b",
+          "href": "https://github.com/michaelmonetized/naarchy/commit/f0b671b"
+        }
+      ]
+    },
+    {
+      "title": "getat.me · Creator tool-consolidation calculator",
+      "kind": "shipped",
+      "summary": "Added a creator tool-consolidation calculator, a Node-safe abortable fetch wrapper, and two creator SEO pages.",
+      "when": "Dec 20 · 2:31 AM EST",
+      "links": [
+        {
+          "label": "Commit d3c9e51",
+          "href": "https://github.com/HurleyUS/getat.me/commit/d3c9e51"
+        }
+      ]
+    },
+    {
+      "title": "getat.me · Node-safe production build config",
+      "kind": "shipped",
+      "summary": "Switched remote Next.js builds to a Node-safe TypeScript build config.",
+      "when": "Dec 20 · 2:35 AM EST",
+      "links": [
+        {
+          "label": "Commit 99ff80d",
+          "href": "https://github.com/HurleyUS/getat.me/commit/99ff80d"
+        }
+      ]
+    },
+    {
+      "title": "nfglyph · Local CI self-test",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script and added a self-test.",
+      "when": "Dec 20 · 3:41 AM EST",
+      "links": [
+        {
+          "label": "Commit de5982c",
+          "href": "https://github.com/michaelmonetized/nfglyph/commit/de5982c"
+        }
+      ]
+    },
+    {
+      "title": "Editbay · Local CI self-test",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script and added a self-test.",
+      "when": "Dec 20 · 3:41 AM EST",
+      "links": [
+        {
+          "label": "Commit 87beaa7",
+          "href": "https://github.com/michaelmonetized/editbay/commit/87beaa7"
+        }
+      ]
+    },
+    {
+      "title": "Naarchy · Local CI offline self-test",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script and added an offline self-test.",
+      "when": "Dec 20 · 4:42 AM EST",
+      "links": [
+        {
+          "label": "Commit b482503",
+          "href": "https://github.com/michaelmonetized/naarchy/commit/b482503"
+        }
+      ]
+    },
+    {
+      "title": "Slopops · Local CI parity and tests",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script and added a local CI test suite.",
+      "when": "Dec 20 · 4:42 AM EST",
+      "links": [
+        {
+          "label": "Commit e7b1dfb",
+          "href": "https://github.com/michaelmonetized/slopops/commit/e7b1dfb"
+        }
+      ]
+    }
+  ],
+  "landed": []
+}
