@@ -923,5 +923,17 @@
         "href": "https://github.com/HurleyUS/getat.me/commit/db86b52"
       }
     ]
+  },
+  {
+    "date": "2026-12-20",
+    "productivity": 4,
+    "audience": {},
+    "source": "public-project-cards",
+    "links": [
+      {
+        "label": "Commit 2f86f4a",
+        "href": "https://github.com/michaelmonetized/naarchy/commit/2f86f4a"
+      }
+    ]
   }
 ]

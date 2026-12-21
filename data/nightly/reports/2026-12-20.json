@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-20",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 20, 2026 · 5:00 AM EST → Dec 21, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-20T10:00:00Z → 2026-12-21T10:00:00Z",
+    "tldr": "Four public commits across four projects: a Naarchy Plugin API 2 home-widget slot and multi-activity drawer, a Mission Control OS docs CLI builder and two compare pages, Qi privileged WebUI hardening with an offline test suite, and a Hustlemail spam-and-routing docs playbook."
+  },
+  "shipped": [
+    {
+      "title": "Naarchy · Plugin API 2 home-widget slot and multi-activity drawer",
+      "kind": "shipped",
+      "summary": "Added a Plugin API 2 home-widget slot and a +N multi-activity drawer view, with a new plugins view and expanded plugin docs.",
+      "when": "Dec 20 · 5:37 AM EST",
+      "links": [
+        {
+          "label": "Commit 2f86f4a",
+          "href": "https://github.com/michaelmonetized/naarchy/commit/2f86f4a"
+        }
+      ]
+    },
+    {
+      "title": "Mission Control OS · Docs CLI builder and compare pages",
+      "kind": "shipped",
+      "summary": "Added an agent CLI builder on the docs page, two buyer compare pages, 24 open graph images, and a synced sitemap.",
+      "when": "Dec 20 · 6:29 AM EST",
+      "links": [
+        {
+          "label": "Commit 820b22e",
+          "href": "https://github.com/Hustle-Launch/mission-control-os/commit/820b22e"
+        }
+      ]
+    },
+    {
+      "title": "Qi · Privileged WebUI hardening and offline tests",
+      "kind": "shipped",
+      "summary": "Hardened privileged WebUI surfaces with shared DOM and sanitizing helpers, and wired the offline Bun test suite into the local CI script.",
+      "when": "Dec 20 · 6:39 AM EST",
+      "links": [
+        {
+          "label": "Commit c4d2e4e",
+          "href": "https://github.com/michaelmonetized/yab/commit/c4d2e4e"
+        }
+      ]
+    },
+    {
+      "title": "Hustlemail · Spam and routing playbook",
+      "kind": "shipped",
+      "summary": "Added a public spam-and-routing docs playbook, a client-side routing simulator, open graph and Twitter cards, and a 20-URL sitemap.",
+      "when": "Dec 20 · 8:31 AM EST",
+      "links": [
+        {
+          "label": "Commit 7f6acc3",
+          "href": "https://github.com/Hustle-Launch/hustlemail/commit/7f6acc3"
+        }
+      ]
+    }
+  ],
+  "landed": []
+}
