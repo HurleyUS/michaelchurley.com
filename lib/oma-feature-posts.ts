@@ -37,7 +37,7 @@ function tags(raw: string) {
 function seriesNote(entry: CatalogEntry) {
   const prev = entry.prev ? `[Previous](/blog/${entry.prev})` : "Start of the thread";
   const next = entry.next ? `[Next](/blog/${entry.next})` : "End of the thread";
-  return `\n\n## The thread\n\nPart ${entry.n} of 144 in the Omadesign 0.5.8 feature thread.\n\n${prev} · ${next}\n`;
+  return `*Part ${entry.n} of 144 in the Omadesign 0.5.8 feature series · ${prev} · ${next}*\n\n`;
 }
 
 /**
@@ -72,7 +72,7 @@ export function getOmaFeaturePosts(): StaticPost[] {
       title: field(front, "title") || known.title,
       slug,
       excerpt: field(front, "excerpt") || known.tweet.slice(0, 220),
-      content: `${body.trim()}\n${seriesNote(known)}`,
+      content: `${seriesNote(known)}${body.trim()}`,
       coverImage: field(front, "coverImage") || known.cover,
       video: field(front, "video") || known.video,
       tags: tags(front),

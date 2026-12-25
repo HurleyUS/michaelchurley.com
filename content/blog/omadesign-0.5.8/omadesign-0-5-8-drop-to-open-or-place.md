@@ -8,58 +8,36 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-drop-to-open-or-place/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-drop-to-open-or-place/og.png
 ---
 
-## The habit
+## Who
 
-The file manager is already open. You drag a PSD onto Photoshop and it opens. You drag a PNG onto an open Illustrator document and it places. You drag an `.ai` onto the start screen and you get a document, not a picture frame inside yesterday’s poster. The gesture is the same. The file type decides the verb. You learn the rule once, and then you stop answering a dialog that asks "open or place?" every time.
+I keep a file manager open beside Omadesign all day, and I never want a nagging "open or place?" modal every time I drag an asset across the window—or a silent clipboard that makes me guess whether my copy actually landed.
 
-Clipboard is the twin habit. Ctrl+C, Ctrl+X, Ctrl+V. Inside one application, a paste of objects should land where those objects were, including on another artboard, so a logo you copied from the master still sits on the grid. A paste of a style should change fills and strokes, not move the path. Illustrator’s eyedropper and Affinity’s paste-style do that job. You want a status line that says the copy happened, because a silent clipboard is how you paste last week’s selection and wreck the frame.
+## What
 
-## The constraint
+Omadesign 0.5.8 routes every file drop deterministically by file type across both the canvas and the Welcome screen, and confirms every clipboard action right in the status bar:
 
-Omadesign has two legal landings for a file, and they already have commands. Open starts a tab at the file’s original dimensions and leaves the source untouched. Place loads artwork into the document you have open, and one undo removes it. A drop cannot invent a third mode. It has to pick open or place from the kind of file, on two surfaces: the canvas, and the welcome screen. Welcome is a local file browser. Dropping work there has to do the same thing a drop on the canvas does, or the welcome screen is a picture of the app that does not accept work.
+- **Drop rules (no popup dialog):**
+  - **Layered documents open** in a new tab at original dimensions (source untouched on disk; save as `.oma`): `PSD`, `PSB`, `PDF`, PDF-compatible `AI`, `OpenRaster`, `SVG`, GIMP `.xcf`, and supported `Affinity` files. If you actually want a layered file placed *inside* your current document, use **File → Place…** (`Ctrl+Shift+P`).
+  - **`.oma` opens** as its own document tab rather than mystery-embedding inside the active tab.
+  - **Ordinary single images place** (`PNG`, `JPEG`, and similar rasters) straight into your current document, with single-step `Ctrl+Z` undo.
+  - **Lottie imports** via the Motion import path (same as **File → Lottie**; preview with `Space` in Motion).
+- **Internal vs. external clipboard (`Ctrl+C`, `Ctrl+X`, `Ctrl+V`):**
+  - **Internal copy/paste:** Objects copied inside Omadesign paste at their **original positions**, including across artboards (`Ctrl+Z` undoes the paste in one step), with the status bar confirming copy, cut, and paste. (`Alt`-drag clones in-document without touching the clipboard.)
+  - **External paste (`Ctrl+V`):** Screenshots and browser images become pixel layers, plain text becomes an editable text layer, and SVG source or SVG files become vector artwork—all landing at the **center of the visible canvas** (accounting for pan and zoom). `Command+V` works through Omarchy's universal paste binding, and `Shift+Insert` from the `Alt+V` clipboard-history picker uses the same path. While editing inside a text object, paste inserts directly into that text instead of spawning a new layer.
+- **Style chords vs. Photo develop chords:**
+  - `Ctrl+Alt+C` (**Copy style**) and `Ctrl+Alt+V` (**Paste style**) transfer fills, strokes, and styling onto selected shapes without moving their geometry.
+  - Keep `Alt` vs. `Shift` straight: on the canvas, `Ctrl+Alt+C` / `Ctrl+Alt+V` copies/pastes style; in **Photo**, `Ctrl+Shift+C` / `Ctrl+Shift+V` copies/pastes develop adjustments.
 
-`.oma` is the native document. Dropping one opens it. It does not place a document inside a document as a mystery embed. Ordinary images are pixels. They place. Layered documents are documents. They open. Lottie is its own import. The Motion side of the app already has File → Lottie. A drop should import, not pretend a Lottie JSON is a still PNG.
+## Where
 
-Copy and paste have to be visible. The status bar is the confirmation. Objects copied inside Omadesign paste at their original positions, including onto another artboard. The status bar says so. External clipboard data is a different paste, Ctrl+V as well: screenshots, browser images, copied image files, plain text, SVG source or SVG files. That content lands in the center of the visible canvas, because it has no original position in this document. The status bar is how you tell the two pastes apart without guessing.
+Drops work identically on both the open **canvas** and the **Welcome** screen. Clipboard confirmations appear in the window's **status bar**, and external pastes respect your current viewport center across zoom and pan.
 
-Style is not geometry. Copy style and paste style need their own chords so Ctrl+C keeps meaning "the objects."
+## When
 
-## What landed
+Drag a PSD or `.oma` onto Welcome or the canvas when you want it in its own tab; drag a PNG onto an open poster when you want it placed (`V` to position, `Ctrl+Z` to undo); drag a Lottie JSON when bringing motion into the timeline. Copy a styled rectangle with `Ctrl+Alt+C` and apply its fill/stroke onto another path with `Ctrl+Alt+V`, or copy objects across artboards with `Ctrl+C` / `Ctrl+V` while watching the status bar confirm exact-position placement.
 
-Drop a layered document on the canvas or the welcome screen and it opens. PSD, PSB, PDF, PDF-compatible AI, OpenRaster, SVG, GIMP `.xcf`, and a supported Affinity file take the open path: own tab, original dimensions, source preserved, save as `.oma` when you want the master. Ordinary images place. PNG, JPEG, and the other single images follow the place rules. You still get one undo for that placement, Ctrl+Z, once it has landed.
+## Why
 
-A `.oma` opens. Dropping your own document does not nest it as a placed group inside the current tab. You get the document.
+Once you know the simple four-way rule—layered docs open, `.oma` opens, plain images place, Lottie imports—drag-and-drop becomes instant without prompt fatigue. Pairing that with visible status-bar clipboard confirmations and separate `Alt` chords for style keeps geometry, styles, and external screenshots from colliding.
 
-Lottie imports. The drop does not treat a Lottie file as a flat image and it does not pretend it is a PSD. It imports. File → Lottie remains the menu path when you would rather pick the file than drag it.
-
-The status bar confirms copy, cut, and paste. Ctrl+C copies. Ctrl+X cuts. Ctrl+V pastes. Objects that were copied in Omadesign paste at their original positions. Paste onto another artboard and they keep those positions. The status bar tells you that happened. You are not left to measure the gap with the rulers.
-
-Copy style is Ctrl+Alt+C. Paste style is Ctrl+Alt+V. Those chords are style only. Ctrl+C and Ctrl+V remain the objects. In Photo, Ctrl+Shift+C and Ctrl+Shift+V are copy adjustments and paste adjustments, which is a different pair. On the canvas, Alt in the chord is the style. Shift in the chord, in Photo, is the development. Do not swap them.
-
-External paste uses Ctrl+V as well. A screenshot or a browser image becomes a pixel layer. Plain text becomes an editable text layer. SVG source or an SVG file becomes vector artwork. All of that appears at the center of the visible canvas, pan and zoom included, so "center" means the center of what you are looking at. Command+V works through Omarchy’s universal paste binding. Shift+Insert from the Alt+V clipboard-history picker uses the same paste path. If you are editing text, paste inserts into that text. It does not spawn a new layer in the middle of a word.
-
-Alt-drag clones a selection you already have. The status bar and the clipboard are for the things that left the document. Alt-drag never left.
-
-## In the hand
-
-Open the file manager beside the window.
-
-Drag a PSD onto the canvas. A new tab opens at that PSD’s size. The previous document is still a tab. The PSD on disk is unchanged. Drag the same kind of file onto the welcome screen and it opens the same way.
-
-Drag a PNG onto the open poster. It places. Move it with V. Ctrl+Z removes the placement in one step if the drop was an accident.
-
-Drag a `.oma` onto the welcome screen. It opens. Your Work would have opened it on click. The drop is the same result.
-
-Drag a Lottie file. It imports. Play from the Motion side with Space once the clip is in the document and you have something to run.
-
-Select a rectangle with a fill you want to reuse. Press Ctrl+Alt+C. Select another shape. Press Ctrl+Alt+V. The fill and the rest of the style land on the second shape. The path stays where it was. Watch the status bar. Then select both shapes, Ctrl+C, switch artboards, Ctrl+V. They paste at their original positions. The status bar says so. Ctrl+Z undoes that paste in one step.
-
-Copy a screenshot. Ctrl+V on the canvas. A pixel layer appears at the center of the view. Copy a sentence from the browser. Ctrl+V. An editable text layer appears at that same center. Click into an existing text object first if you meant to insert the words there. The paste goes into the text.
-
-## The edge
-
-The drop does not ask you to pick open or place. A layered document opens. An ordinary image places. A `.oma` opens. Lottie imports. Drag a PSD onto a poster when you wanted it inside the poster, and you will get a new tab. That is the rule. Use Ctrl+Shift+P, File → Place…, when the layered file belongs inside the document you already have.
-
-Copy style will not move geometry. Ctrl+Alt+V paints the style onto the selection you already have. The objects stay on Ctrl+C and Ctrl+V.
-
-Drop the layered file to open it. Drop the PNG to place it. Press Ctrl+Alt+C, then Ctrl+Alt+V, when the only thing you meant to carry was the style.
+Do you rely more on dragging files straight from your file manager onto the canvas, or pasting screenshots and SVGs straight off your clipboard?

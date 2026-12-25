@@ -4,8 +4,8 @@ import { listReportDates } from "@/lib/nightly/data";
 import { RESUME_UPDATED } from "@/lib/resume";
 import { SITE_URL } from "@/lib/site-profile";
 
-/** Last content revision of the static pages (book, portfolio, vizible, omadesign, aeo). */
-const PAGES_UPDATED = "2026-09-27";
+/** Last content revision of the static pages (book, portfolio, vizible, omadesign, aeo, wrapped). */
+const PAGES_UPDATED = "2026-12-25";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, nightlyDates] = await Promise.all([getLlmsPosts(), listReportDates()]);
@@ -19,6 +19,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     : new Date(PAGES_UPDATED);
 
   const staticRoutes: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/wrapped/2026`,
+      lastModified: new Date(PAGES_UPDATED),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
     {
       url: `${SITE_URL}/portfolio/naarchy`,
       lastModified: new Date("2026-10-05"),

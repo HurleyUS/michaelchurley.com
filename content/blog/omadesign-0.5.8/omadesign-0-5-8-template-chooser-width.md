@@ -8,69 +8,40 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-template-chooser-width/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-template-chooser-width/og.png
 ---
 
-## The habit
+## Who
 
-You have lost clicks to a panel that resizes under the pointer. Illustrator's template and stock browsers, Photoshop's new-document presets, Affinity's template grids, a hundred web galleries: the panel opens narrow, the pointer enters, a scrollbar appears, the cards reflow, and the thing you meant to click is now one row down. You hit the neighbor. You undo a document you did not mean to create. You stop trusting the first click.
+I fixed the template chooser width in 0.5.8 for every designer who has ever lost a click to a gallery sheet that animates or resizes the split second a scrollbar appears or the cursor crosses its edge. On a 52-card starter grid, a width jump is a mis-click machine that trains you to pause before clicking — and waiting out UI chrome is a bug I will not ship.
 
-The other version is a chooser that animates open. Width eases from a sliver to the full sheet. Halfway through, hover states fire on cards that have not finished moving. On a 52-up grid that is not a flourish. It is a mis-click machine. Designers who live in the start screen learn to wait for the animation to finish. That wait is the bug.
+## What
 
-A stable sheet is the habit you actually want. Open. The columns are where they will be. Move the pointer in. Nothing reflows. Then you can search, filter, and double-click without aiming twice.
+In Omadesign 0.5.8, the template chooser opens immediately at its **final stable width** and holds that exact width as the pointer enters and moves across the grid — verified with welcome screenshots and a multi-frame pointer-entry regression check covering both **Vector** and **Layout**:
 
-## The constraint
+- **Zero network reflow:** All **52 editable vector templates** (13 artwork families, 52 distinct compositions) and all **Layout starters** ship locally inside the binary using local fonts. Nothing phones home for thumbnails or forces a late layout pass after open.
+- **Two entry points, one stable sheet:**
+  - **+ Vector** on Welcome (or **File → Template library** inside an active document) opens the 52 starters with live search, **9 category filters** (events, food, culture, community, editorial, branding, education, wellness, products), and built-in or custom width/height/DPI controls.
+  - **+ Layout** on Welcome (or **File → Template library → Layout starters**) opens frame starters: **Fieldwork responsive prototype**, **mobile screen**, **landing hero**, **dashboard**, and **card stack**.
+  - (**+ Raster** opens a size chooser, not the 52-card gallery.)
+- **Proportional compositions, stable outer frame:** Portrait, square, and wide sizes swap to distinct adapted compositions (very small custom sizes omit unreadable secondary copy) while the chooser's outer width stays locked in place. Hover highlights cards without changing columns.
+- **Full local set, zero timer gates:** All 52 starters are unlocked immediately offline; the weekly drop plan is strictly a reading list and remix prompt, never a release gate.
+- **Non-destructive tab creation:** Clicking **Use this template** or double-clicking a card opens a fresh **unsaved** document in Design (editable with `R`, `P`, `T`, saved via `Ctrl+S`) or Layout (`F`, `R`, `T`), while leaving existing document tabs and the visible title-bar thumbnails completely undisturbed (and never discarding dirty work without the tab's Save / Discard / Cancel prompt).
 
-The 52 vector templates ship inside the binary. They are editable paper, artwork, and copy. They use local fonts. They do not fetch a preview from a server when the pointer enters a card. **+ Layout** has its own starters, also local. The chooser can open at the width it needs on the first frame because it already knows the content. There is no second layout pass waiting on a network response that would force the sheet to grow.
-
-One window, welcome and documents together. Existing work stays in its tab when a template opens. The chooser is not allowed to shove that window's layout around while you browse, or the open-document thumbnails the title bar is trying to hold still will jump too. 0.5.8 already keeps the title bar visible for that reason. A chooser that changes width on pointer entry would spend that stability on the first hover.
-
-The gallery lays out visible rows, with previews that adapt to the size you pick. Portrait, square, and wide compositions are different artwork, not one design stretched. Search and the nine category filters change which cards you see. They should change the list inside a stable frame. The frame's width is not a function of which card is under the pointer.
-
-The regression that guards this is pointer entry over a run of frames, in both Vector and Layout. The behavior you feel is simpler than the test: the width on open is the width that stays.
-
-## What landed
-
-0.5.8 opens the template chooser at its final width. The width stays there as the pointer moves in. No layout jump while you browse the 52 starters. The release notes call it the stable final width. The chooser was reviewed with the welcome screenshots, and the pointer-entry check covers Vector and Layout.
-
-What the chooser contains once it is open, at that width:
-
-- **+ Vector** on the welcome screen, or **File → Template library** while you are already drawing. Both reach the 52.
-- **+ Layout** opens the frame starters: Fieldwork responsive prototype, mobile screen, landing hero, dashboard, and card stack. Those also live under **File → Template library → Layout starters**.
-- Search by name or by the idea you have in your head.
-- Filter the nine categories. The bank covers events, food, culture, community, editorial, branding, education, wellness, and products. Thirteen artwork families, 52 distinct compositions.
-- A built-in document size, or a custom width, height, and DPI. There are built-in sizes enough to cover the usual poster, screen, and page jobs. Previews adapt to the proportions you choose.
-- **Use this template**, or a double-click on the card.
-
-The document that opens is unsaved. You can edit the paper, the artwork, and the copy. The tab you were in keeps the work that was already there. Very tiny sizes omit secondary copy that would be unreadable. Nothing in that flow asks the panel to grow because the pointer crossed the boundary.
-
-Raster's welcome action is a size chooser, not the 52. The width fix is the template chooser. Vector and Layout are the two that the pointer-entry check watches.
-
-All 52 are available immediately. The weekly drop plan is a reading list and a remix prompt per design. It does not withhold cards, and it does not publish anything on a timer. The grid you see at the stable width is the full local set, narrowed only by the search box and the category filter you set.
-
-## In the hand
+## Where
 
 ```sh
 omadesign
 ```
 
-Click **+ Vector**. The sheet opens at the width it is going to keep. Move the pointer in from outside the chooser, across the first row of cards, slowly. The columns stay. The card under the pointer is the card that was there when the sheet appeared. Hover can still show a name or a highlight. Hover is not allowed to change the width.
+Open it from the Welcome screen (**+ Vector** / **+ Layout**) or anytime mid-session from **File → Template library** inside the single studio window.
 
-Type in the search box. Filter a category. The list inside the sheet changes. The sheet does not leap to a new width because a category has fewer cards, and it does not leap because the pointer is now over a tall portrait card. Pick a size, or type a width, a height, and a DPI. Previews adapt. The chooser's own width stays.
+## When
 
-Double-click the card, or click it and press **Use this template**. An unsaved document opens in Design. `R`, `P`, and `T` work on that artwork. The template's type is live type. The shapes are shapes. Save with `Ctrl+S` when you want an `.oma`. The tab that held your previous document is still there.
+1. Launch `omadesign` and click **+ Vector** (or **+ Layout**).
+2. Move your pointer slowly from outside the sheet across the first row of cards — confirm the columns stay locked and zero reflow occurs.
+3. Filter by category, type into Search, and change document proportions or custom width/height/DPI; the card previews adapt cleanly inside the same fixed outer width.
+4. Double-click a card (or click **Use this template**) to spawn an unsaved tab alongside any open job without disturbing your existing work.
 
-Do the same with **+ Layout**. The sheet opens at its final width. Pointer entry leaves that width alone. Choose Fieldwork, a mobile screen, a landing hero, a dashboard, or a card stack. You get frames you can edit with `F`, `R`, and `T` in the Layout persona. **File → Template library → Layout starters** is the same set once you are inside a document.
+## Why
 
-Open the library from **File → Template library** while a real job is already on the canvas. Browse. The existing tab does not get replaced by the act of moving the pointer. Creating the template keeps that work and starts a fresh unsaved document beside it.
+A local desktop studio already knows every starter card before frame one renders, so there is zero excuse for a shifting chooser width. Keeping the outer frame steady — while still letting search, categories, and page proportions update previews inside it — protects the first click and keeps the 0.5.8 title bar calm.
 
-If you are checking this against 0.5.8 specifically, do the pointer move before you click a card. The bug was the jump. The fix is that there is nothing to wait out.
-
-## The edge
-
-A stable width does not freeze the grid. Search, category, and page size still change which previews you see and how those previews are cropped to the proportions you asked for. The edge is the chooser's frame. It does not reflow because the pointer entered.
-
-The chooser also does not phone home for the 52. No network means no late-arriving thumbnail that would force a second layout. If a font the design wants is missing on the machine, the template still uses what is installed locally. It does not widen the panel to explain that.
-
-Very small custom sizes drop secondary copy. That is a content rule, decided when the document is built, not a resize of the chooser under your hand.
-
-Existing work stays in its tab. The chooser will not discard an unsaved document to make room for a starter. If that document needs a decision, the tab's own Save / Discard / Cancel dialog is the one that asks. The template sheet does not ask by jumping.
-
-Click **+ Vector**. The width you see is the width you keep while the pointer moves in.
+What small UI glitch annoys you faster in a creative app — a panel resizing under your cursor, or a modal stealing focus?

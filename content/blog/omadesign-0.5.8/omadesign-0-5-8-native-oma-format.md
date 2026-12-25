@@ -8,46 +8,44 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-native-oma-format/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-native-oma-format/og.png
 ---
 
-## The habit
+## Who
 
-The file you trust in Illustrator is an `.ai`. In Photoshop it is a `.psd` or a `.psb`. In Affinity it is `.afdesign`, `.afphoto`, or `.afpub`. Each one is a package that application understands completely and every other application understands halfway. You save because the save is the document. You export because the export is what you hand to someone else. When a feature is new, an older build of the same app sometimes opens the file and quietly drops the thing it does not know.
+I build local-first design tools on Linux out of Western NC, and I want my working file to be one thing I can copy with `cp`, track with `git`, and open tomorrow with live type, named layers, and intact pixels. If you came from Illustrator's `.ai`, Photoshop's `.psd` or `.psb`, or Affinity's `.afdesign`, `.afphoto`, and `.afpub`, you know the pain of opaque packages, stray thumbnail caches, lock files, and older builds quietly stripping features they do not recognize.
 
-You also keep sidecars without meaning to. A thumbnail cache. A lock file. A recovered swap. The real document is the one the app will open tomorrow with the type still live, the layers still named, and the pixels still pixels. On a desk that moves files with `cp` and `git`, that document has to be one file you can name.
+## What
 
-## The constraint
+A `.oma` file is Omadesign's single working document: inspectable JSON, PNG-packed rasters, and a motion clip packed together. One file holds the entire layer tree—groups, vectors, layout frames, comments, text, pixels, masks, effects, pages, and import conversion notes—with zero sibling `.png` files or external motion clips to lose.
 
-Omadesign is one binary. The working document is one `.oma`. Undo is one step on the artwork, and the file has to round-trip that artwork: groups, vectors, text, pixels, masks, effects, pages, layout frames, comments, and the notes from an import. There is no service you have to reach before the file opens. Cloud metadata can live in the file. Cloud itself stays opt-in, and the document on disk is still the document.
+Omadesign 0.5.8 reads `.oma` formats 1 through 6, with explicit version boundaries so older builds fail closed instead of silently stripping work:
 
-Rasters are packed as PNG inside the `.oma`. A pixel layer should survive a save without a sibling `.png` you have to remember. Motion lives in the same file as a clip, so a poster and the move you put on it do not become two formats you can lose separately. The structure around them is JSON. You can inspect it. Headless `--inspect` writes JSON for canvas size, pages, layer metadata, and import notes. The file is allowed to be readable. It is not a favor the app does when it feels like it.
+- **Version 5** carries layout frames, auto-layout (`Stack children`), child constraints, and opt-in cloud metadata saved after a push. Builds older than 0.5.0 cannot open version 5 files. Documents carrying the 0.5.4 gradient format require 0.5.4 or later and will not read cleanly in 0.5.3.
+- **Format 6** triggers only when a document uses object masks or inside/outside strokes, forcing older format-5 readers to refuse the file rather than drop those features silently. Documents without those features stay format 5 compatible.
 
-Older builds have to fail closed when the file uses a structure they would damage. A silent open that throws away frames, or throws away an object mask, is worse than a refusal. The version field is that refusal.
+What stays outside `.oma` by design:
 
-## What landed
+- Camera RAW sensor data and Photo develop settings live in `.omaphoto` sidecars next to the original photo; using Place in Design stores the placed 8-bit pixel layer inside `.oma`, not the raw mosaic.
+- Brand kits live beside the document as `.omacolors`, `.omatype`, and `.omabrand/`. Saving artwork into another folder copies the project fonts used by the text into that folder's `.omabrand/fonts/`, and recovery snapshots carry those faces too so text still shapes properly after recovery.
 
-A `.oma` is JSON, plus rasters packed as PNG, plus a motion clip. That is the whole working document. Version 5 adds frames, auto-layout, constraints, and opt-in cloud metadata. Older apps cannot open version 5 files. This build reads formats 1 through 6. A 0.5.0 file already wrote version 5. The project wrapper stayed version 5 when later canvas features arrived. Documents saved with the gradient data from 0.5.4 need 0.5.4 or later. An older 0.5.3 build cannot read those gradients. The rest of the open path still accepts the older files this build claims, which is 1 through 6.
+## Where
 
-Format 6 is the narrower bump, and the manual is the place it is spelled out. Documents that use object masks, or inside and outside strokes, save as `.oma` format 6. That bump exists so an older version cannot open the file and silently remove those features. Documents that do not use them keep format 5 compatibility. You do not get a version bump for sport. You get one when a quiet strip would destroy work.
+Save and reopen happen directly on local disk with no account or remote service required. Even when opt-in cloud metadata lives inside the file, the local `.oma` remains the document of record.
 
-Save imported work as `.oma` when you want Omadesign's editable document and the conversion notes in one place. File → Open reads the foreign file into a tab. The source file stays where it was. Save, or Save As with Ctrl+Shift+S, writes the `.oma`. The notes come along. View → Document conversion notes shows them later, and they are still in the file after you quit. The PSD, the PDF, the `.xcf`, the Affinity file: those remain the originals. The `.oma` is the master you edit from here.
+- **Desktop:** Open a foreign PSD, PDF, SVG, `.xcf`, or Affinity file with `Ctrl+O` (`File → Open`). It opens in its own tab at original dimensions as unsaved work while leaving the source file untouched. Press `Ctrl+Shift+S` (`Save As`) to write the editable `.oma` master alongside the original—including conversion notes you can revisit anytime under `View → Document conversion notes`. Press `Ctrl+S` to save subsequent edits; use `Ctrl+E` for PNG export or the dedicated PDF, SVG, PSD, and OpenRaster writers for delivery.
+- **Welcome screen:** `Your Work` scans your home directory for `.oma` files sorted by modification time while skipping hidden directories, Trash, and symlinks.
+- **CLI:** Run headless `--inspect` to dump JSON for canvas size, pages, layer metadata, and import notes. Convert foreign files into native `.oma` with the exact same reader the desktop uses:
 
-What the native file can hold is the layer tree you were already editing. Groups, vectors, layout frames, comments, text, pixels, masks, effects, pages, and the conversion notes. Layout frames are the version 5 addition the short claim names: auto-layout, constraints, and the cloud link when you have opted in and saved after a push. A `.oma` is not a camera raw, and it is not a photo development. Photo settings live in `.omaphoto` beside the original. A Design document does not contain the raw sensor data or those development settings. Place in Design is an 8-bit pixel layer. The `.oma` stores that placed result, not the mosaic.
+```sh
+omadesign --convert artwork.afphoto --output artwork.oma
+```
 
-Brand libraries are neighbors, not members of the `.oma`. `.omacolors`, `.omatype`, and `.omabrand/` sit beside the file. Saving artwork into another folder copies the project fonts that the text uses into that folder's `.omabrand/fonts/`. The document stays one file. The kit stays a folder you can share on purpose. Recovery snapshots follow the same split. They carry the faces their text uses so a recovered `.oma` can still shape the line.
+Same-file conversion is refused so a CLI convert never overwrites your source file.
 
-Headless conversion writes `.oma` as a destination like any other supported output. `omadesign --convert artwork.afphoto --output artwork.oma` uses the same reader the desktop uses. Same-file conversion is refused, so a convert does not overwrite the path you handed it as the source.
+## When
 
-## In the hand
+Save to `.oma` the moment you import a foreign file and want to keep both the editable layer tree and its conversion notes across sessions. Stay on format 5 automatically for standard vectors, frames, and layouts, and expect the automatic jump to format 6 as soon as you add object masks or inside/outside strokes. Re-save with `Ctrl+S` as your master throughout editing, and export separately only when you are ready to hand off deliverables.
 
-Open a PSD, a PDF, or an SVG with Ctrl+O. It comes up in its own tab at the original dimensions, as unsaved work. Read the conversion notes if the status of the import matters. Press Ctrl+Shift+S. Name a `.oma`. The foreign file is still in its original folder, untouched. The new file is the one Omadesign will reopen with the layer tree and the notes.
+## Why
 
-Reopen that `.oma` tomorrow. Ctrl+O, or click it in Your Work on the welcome screen. Welcome discovers `.oma` files under your home directory, skips hidden directories, Trash, and symlinks, and sorts by modification time. The document opens local. No account.
+One native binary needs one honest working format. I refuse to scatter rasters across sidecar folders, hide document structure behind a proprietary binary wall, or let an older version open a file just to delete an object mask behind my back. Packing JSON, PNG rasters, and motion into one readable `.oma`—and bumping the version number only when a silent strip would destroy artwork—keeps the source files safe, the losses visible, and the local disk in charge.
 
-If the piece uses frames, turn on Stack children for auto-layout, or pin a child with constraints, and save. That file is version 5 territory. An older app that only understands formats 1 through 4 will not open it. If the piece uses an object mask or an inside or outside stroke, the save is format 6. Keep this build, or any build that reads format 6, for that file. Handing it to a build that stops at format 5 is a refusal, and the refusal is the point. The mask stays in the file you can still open here.
-
-Ctrl+S writes the same `.oma` again. One file. The rasters stay packed. The motion clip stays in the document. Export is a separate command, Ctrl+E for the PNG path, and the other writers when you need a PDF, an SVG, a PSD, or an OpenRaster archive. The export is delivery. The `.oma` is the edit.
-
-## The edge
-
-Older applications cannot open a version 5 `.oma`. Format 6 goes further for object masks and inside or outside strokes: the file will not pretend an older reader can keep those features by dropping them on the floor. This build reads 1 through 6. A build that does not know the version should stop.
-
-Saving the `.oma` does not rewrite the file you imported. The source stays the source. The notes stay in the `.oma` so the losses stay visible. Press Ctrl+Shift+S and write the `.oma` next to the original, not on top of it.
+When a design app opens a newer file format, would you rather it fail closed on the spot or open with unsupported features quietly stripped out?

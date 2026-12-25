@@ -9,9 +9,29 @@ featured: true
 published: true
 ---
 
+## Who
+
+I wrote this guide for engineers operating multi-tenant agency SaaS platforms on TanStack Start, Convex, Clerk Organizations, and local Rust daemons who need concrete tenancy, auth, and background-job guardrails.
+
+## What
+
+This guide breaks down the production architecture I built for [Mission Control OS](https://mc.hustlelaunch.com) (125 commits, 46 ADRs, and 9 unit test suites): Clerk Organization vs client-portal isolation, pending-session OAuth fixes, SHA-256-authenticated Rust crawl agents (`mc-agent`), Convex cron-storm elimination, pure Web Crypto Stripe webhooks, and Nitro Build Output API promotion on Vercel.
+
+## Where
+
+Mission Control OS runs at [mc.hustlelaunch.com](https://mc.hustlelaunch.com) across a Bun workspace monorepo deployed on Vercel and Convex — separate from my standalone Go terminal portfolio TUI and my separate human-agent comms plane.
+
+## When
+
+I built Mission Control OS across 2026 and compiled this architectural breakdown on December 17, 2026 directly from production incidents, ADRs, and main-branch tests.
+
+## Why
+
+Multi-tenant agency tools run into sharp operational walls: client contacts colliding with agency Clerk seats, per-minute crons triggering Convex call storms, and monorepo TanStack Start builds missing root `.vercel/output`. I recorded the exact production fixes here.
+
 ## Overview and architecture map
 
-This engineering guide documents the production architecture behind [Mission Control OS](https://mc.hustlelaunch.com), a multi-tenant operating system for local SEO and digital marketing agencies built on TanStack Start, TanStack Router, Vite 8, Nitro, React 19, Tailwind CSS v4, Convex (32 tables), Clerk Organizations, a Rust local crawl daemon and TUI (`mc-agent` and `mc-tui`), an Electron plus Effect desktop shell, and a Trigger.dev-compatible automation handoff worker (125 commits, 46 architecture decision records, and 9 unit test suites on its main branch). To disambiguate across sibling tools in the same portfolio, Mission Control OS (`mc.hustlelaunch.com`) is the TanStack Start, Convex, and Rust agency platform—separate from Michael's standalone Go terminal portfolio TUI and separate human-agent comms plane.
+This engineering guide documents the production architecture I built behind [Mission Control OS](https://mc.hustlelaunch.com), a multi-tenant operating system for local SEO and digital marketing agencies built on TanStack Start, TanStack Router, Vite 8, Nitro, React 19, Tailwind CSS v4, Convex (32 tables), Clerk Organizations, a Rust local crawl daemon and TUI (`mc-agent` and `mc-tui`), an Electron plus Effect desktop shell, and a Trigger.dev-compatible automation handoff worker (125 commits, 46 architecture decision records, and 9 unit test suites on its main branch). To disambiguate across sibling tools in the same portfolio, Mission Control OS (`mc.hustlelaunch.com`) is the TanStack Start, Convex, and Rust agency platform—separate from my standalone Go terminal portfolio TUI and separate human-agent comms plane.
 
 Requests and background work cross six explicit boundaries: TanStack Start request middleware stamps security headers, short-circuits public uptime and alias paths, and conditionally registers Clerk sessions; Convex auth helpers isolate Clerk Organization agency workspaces from grant-based external client portals; a local Rust daemon executes rendered and Core Web Vitals crawls against a fail-closed, SHA-256-authenticated Convex HTTP queue; low-frequency crons and inline-first handoffs prevent scheduler storms; pure Web Crypto Stripe webhook handlers reconcile seat entitlements without pulling a Node SDK into V8 isolates; and a Vercel Build Output API promotion step keeps the Bun monorepo deployable on Blacksmith runners.
 
@@ -35,7 +55,7 @@ Requests and background work cross six explicit boundaries: TanStack Start reque
 6. [Chapter 6: Monorepo TanStack Start deploys with Nitro and Blacksmith](#chapter-6-monorepo-tanstack-start-deploys-with-nitro-and-blacksmith)
 7. [Chapter 7: Shared protocol contracts, test suites, and multi-surface scope](#chapter-7-shared-protocol-contracts-test-suites-and-multi-surface-scope)
 8. [Production readiness checklist](#production-readiness-checklist)
-9. [Next steps](#next-steps)
+9. [Reference links](#reference-links)
 
 ## Chapter 1: Multi-tenant agency and client portal isolation
 
@@ -154,7 +174,7 @@ When a staff user queues a crawl (`apps/web/convex/crawl.ts:queueRun`), the Rust
 - **Dual-side graph caps and artifact cleanup:** `apps/agent/src/crawl.rs` truncates site structure graphs to at most 200 shallow nodes (dropping orphan edges first) and 500 internal edges, while `apps/web/convex/jobs.ts:completeInternal` enforces those exact caps server-side by throwing if `structure.nodes` exceeds 200 or `structure.edges` exceeds 500—preventing oversized crawls from exceeding Convex document limits or spiking reactive dashboard egress. Once results stream out, `cleanup_artifacts()` deletes local run artifacts from the user's application data directory.
 - **Effect-supervised desktop lifecycle:** `apps/desktop/effect-program.mjs` models daemon bootstrap (`pair -> install -> retryHealth -> heartbeat`), status polling, restarts, and token unpairing as composable Effect programs with bounded health retries (2 retries, 400ms delay).
 
-> **Going deeper on technical SEO and crawl diagnostics:** If you want a structured inspection methodology for pre-JavaScript vs rendered HTML, `robots.txt` directives, canonical tags, structured data, and Core Web Vitals signals like the ones `mc-agent` audits above, Michael's separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) covers technical SEO, AEO, and GEO verification end to end.
+> **Technical SEO and crawl diagnostics notes:** For a structured inspection methodology covering pre-JavaScript vs rendered HTML, `robots.txt` directives, canonical tags, structured data, and Core Web Vitals signals like the ones `mc-agent` audits above, I keep the full checklist in my [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide).
 
 ## Chapter 4: Stopping Convex cron call storms and durable handoffs
 
@@ -296,12 +316,10 @@ Run these twelve verification checks before shipping a multi-tenant TanStack Sta
 11. Validate outbound URLs against alternate IPv4/IPv6 private ranges, block control characters and sandbox domains in `From` headers, and neutralize spreadsheet formula prefixes on CSV exports.
 12. Promote `apps/web/.vercel/output` to root `.vercel/output` with `NITRO_PRESET=vercel`, disable unintentional auto-deploys on `main`, verify HTTP 501 gating on dev memory stubs, and gate releases on unit tests.
 
-## Next steps
+## Reference links
 
-Building a multi-tenant TanStack Start, Convex, Clerk Organizations, or local-agent platform and want a sharp architectural review of your tenancy boundaries, auth flows, or queue cost profile? [Book a 30-minute architecture review call](https://www.michaelchurley.com/book).
-
-- **Explore the live product:** Inspect the agency operating system and onboarding spine at [Mission Control OS](https://mc.hustlelaunch.com).
-- **Audit technical SEO and AEO end to end:** Explore Michael's separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) for rendered HTML verification, crawl hygiene, structured data, and answer-engine discovery.
-- **Inspect agent-ready site architecture:** See how this site serves `/llms.txt`, `.md` twins, and MCP tools in [How this site is built for AI search and agents](https://www.michaelchurley.com/aeo).
+- **Live deployment:** The agency operating system and onboarding spine run at [Mission Control OS](https://mc.hustlelaunch.com).
+- **Technical SEO and AEO reference:** My separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) covers rendered HTML verification, crawl hygiene, structured data, and answer-engine discovery.
+- **Agent-ready site architecture:** Notes on how this site serves `/llms.txt`, `.md` twins, and MCP tools live at [How this site is built for AI search and agents](https://www.michaelchurley.com/aeo).
 
 Which boundary has been hardest to keep predictable in your own multi-tenant stack—Clerk organization session tasks, local-to-cloud worker auth, or preventing background crons from turning into billing spikes?

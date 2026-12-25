@@ -8,39 +8,13 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-shift-constrain-alt-clone/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-shift-constrain-alt-clone/og.png
 ---
 
-## The habit
+## Who
 
-Shift is the straight line. In Illustrator you hold it while you drag a point, a handle, a rectangle, or a selection, and the move collapses to horizontal, vertical, or 45 degrees. You hold it while you drag a brush in Photoshop and the stroke stops wandering. You do not pick a "constrain mode" from a menu. The key is down, the angle is locked, the key comes up, the angle is free. That is thirty years of the same finger.
+I wired `Shift` and `Alt` for designers and illustrators who have thirty years of muscle memory in Illustrator and Photoshop and refuse to open a menu just to draw a straight line or pull a quick duplicate. If you have ever been annoyed by a brush tool that snaps your mid-stroke Shift lock all the way back to the first dab instead of hinging where your hand actually is, this behavior fixes that directly.
 
-Alt is the copy. Alt-drag in Illustrator duplicates the selection and leaves the original where it was. Add Shift and the copy travels on a straight axis. You use it for a second card, a second icon, a repeated rule. The duplicate lands as a real object. One undo removes the copy, or the whole set of copies if you dragged several objects together. You do not get a dialog that asks how many copies, unless you asked for a step-and-repeat on purpose. The ordinary copy is the drag.
+## What
 
-The brush case is the one people get wrong in tools that reset the constraint to the start of the stroke. You draw a loose mark, then you want the tail of it to go straight. Shift should lock from the point where you pressed Shift, not swing the whole stroke back to the first sample. The last free point is the hinge. Everything after that hinge is horizontal, vertical, or 45 degrees. Let go of Shift and the hinge is forgotten. Press Shift again later in the same stroke and a new hinge is taken at the new last point.
-
-## The constraint
-
-Omadesign has one pointer and one history. A constrain tool that was its own mode would fight Pen, Pencil, Brush, Move, and the artboard tool, each of which already has a key. Shift is already the modifier the Shortcut HUD is built to show. Hold Shift and the bottom strip swaps to the commands and gestures that match. The strip keeps its height, so the canvas does not jump while you are mid-drag. That only works if Shift means the same thing in each of those tools: 45-degree lock, taken from the gesture you are in.
-
-Alt-drag has to be a clone in the document. The copy is new geometry, and it does not stay linked to the original. `Ctrl+C` / `Ctrl+V` still paste from the clipboard, and objects copied inside Omadesign paste at their original positions. Alt-drag follows the pointer. Several objects in the selection duplicate together, and that duplication is one undo step. Moving a selection, or moving an artboard with its contents, also returns together on undo. The board and the things on it come back as one step.
-
-There is no dialog. The modifiers are the interface. Linux sends those keys as real events, including a release that arrives before the next frame. The gesture keeps the chord until you let go.
-
-## What landed
-
-Hold Shift to constrain pen points and handles, pencil and brush strokes, and object or artboard movement to horizontal, vertical, or 45 degrees. Rectangle, ellipse, polygon, star, and line honor the same Shift while you drag them out. Corner radius, sides, and inner radius stay in Transform after the shape exists. Shift on the way out of the tool is the proportion or the angle. The parameters after that are numbers.
-
-Alt-drag clones the object under the drag. Add Shift and the copy is constrained. Artboards do this too: `Shift+O` is the artboard tool in Design, Alt-drag clones a board, handles scale it, the top handle rotates it. Object → Wrap selection in artboard is the other way to get a board around existing art. The clone path is the drag.
-
-During a brush stroke, a pencil stroke, a smudge, or a clone stamp, pressing Shift anchors the constraint at the last free point. The stroke does not re-aim at the first dab. The anchor is the last sample before Shift took over. From there, the pointer is pulled onto the 45-degree fan. Release Shift and that anchor is cleared. The rest of the stroke is free again. Press Shift later and a new anchor is taken. The HUD shows Shift while this is happening. It does not take the key away from the stroke.
-
-Pen uses the same angle on a click. Shift constrains the next point or the handle to 45 degrees. A twitch under 3 pixels stays a corner. Alt-drag on a handle breaks symmetry. Node uses Shift on a handle drag for that same fan. Shift-click on a point adds it to the node selection. Delete removes selected points. The angle lock does not convert the path.
-
-Ctrl during the drag still reverses snapping. Shift and Ctrl compose. Constrain the angle and, with Ctrl held, skip the magnet. Release Ctrl and snapping returns to whatever `Ctrl+Shift+;` last set. Release Shift and the angle is free. The two holds do not reset each other.
-
-## In the hand
-
-Select the mark. Hold Alt and drag. A copy follows the pointer. The original stays. Add Shift before you let go if the copy should sit on the same baseline or the same center line. Release the mouse, then the keys. `Ctrl+Z` removes that copy. If several objects were selected, one undo removes the whole duplicated set.
-
-Draw a rectangle with `R`. Hold Shift while you drag if you want the square. Release Shift if the frame should be free. The shape remains editable. Corner dots still round it. You did not convert it to a path by constraining it.
+Two modifiers drive axis constraints and instant duplication across Omadesign with zero modal dialogs:
 
 ```
 Shift     constrain to horizontal, vertical, or 45°
@@ -48,16 +22,28 @@ Alt-drag  clone
 Shift+Alt constrained copy
 ```
 
-Take the brush in Pixel with `B`, on a pixel layer. Paint a loose edge. Mid-stroke, press Shift. The line from that moment runs straight, hinged at the last free dab. Release Shift, scrub a little, press Shift again. The new straight segment hinges at the new point. The earlier curve stays where you drew it. The same hinge works for Pencil `N`, Smudge `M`, and Clone `J`.
+Exact behavior across tools:
 
-Pen: `P`. Hold Shift on the next click. The point lands on the 45-degree line from the previous point. Hold Shift while you drag a handle. The handle locks to the fan. Alt-drag the handle if one side should break. The cubic is drawn as you go.
+- **Universal `Shift` constraint:** Locks pen points and handles, pencil and brush strokes, and object or artboard moves to horizontal, vertical, or 45 degrees. Shape tools (`R`, `O`, `Y`, `S`, `L`) honor `Shift` for equal proportions or angles while keeping parameters editable in Transform (corner dots still round rectangles afterward).
+- **Brush/paint mid-stroke hinge:** During a Brush (`B`), Pencil (`N`), Smudge (`M`), or Clone (`J`) stroke, pressing `Shift` anchors the 45-degree fan at the **last free point** before `Shift` went down — never snapping back to the first dab of the stroke. Releasing `Shift` drops the hinge so the stroke turns free again, and pressing `Shift` later takes a fresh hinge at the new last point.
+- **Pen & Node precision:** In Pen (`P`), `Shift` locks the next point or handle to 45 degrees, a drag under `3` pixels stays a corner, and `Alt-drag` on a handle breaks symmetry. In Node, `Shift` locks handle drags to the 45-degree fan, `Shift-click` adds points to the node selection, and `Delete` removes selected points without converting the path.
+- **Unlinked `Alt-drag` clone:** `Alt-drag` clones selected objects or artboards (in Design, `Shift+O` is the artboard tool; handles scale, top handle rotates, `Alt-drag` clones, and **Object → Wrap selection in artboard** wraps existing art). Add `Shift` to slide the copy along a clean baseline or center axis. Copies are independent geometry (not linked symbols), multi-object clones undo in one `Ctrl+Z` step, and moving an artboard with its contents returns together on Undo. (`Ctrl+C` / `Ctrl+V` remain clipboard copy/paste at original positions.)
+- **Composable with `Ctrl` snap inversion:** Hold `Shift` and `Ctrl` together to stay on the 45-degree fan while temporarily inverting snapping; releasing `Ctrl` restores whatever `Ctrl+Shift+;` set without dropping your `Shift` lock.
+- **Live HUD feedback:** Holding `Shift` or `Alt` swaps the bottom Shortcut HUD strip to matching modifier gestures without resizing the canvas (hover **+ more** on narrow windows) and never steals keyboard focus from the drag.
 
-Move an artboard with its contents. Shift keeps the board on axis. Undo puts the board and the contents back together. Alt-drag the board if you needed a second board, not a move.
+## Where
 
-Watch the bottom strip. Hold Shift and the row changes. Let go and the letter keys return. The canvas does not resize to make room for the hint. If the window is small, hover + more for the overflow. The hints do not take focus from the drag.
+These modifiers work across **Design** and **Pixel** inside the same Linux window, reading real key-press and key-release events directly from the desktop without interrupting active drags.
 
-## The edge
+## When
 
-Shift on a brush, pencil, smudge, or clone refuses to hinge at the start of the stroke. The anchor is the last free point at the moment Shift goes down. Release Shift and that anchor is dropped. The tool will not keep a stale hinge for the next wiggle.
+1. Select a mark or card, hold `Alt`, drag to clone, add `Shift` before releasing the mouse button to keep it on the same baseline, and hit `Ctrl+Z` if you want the whole duplicated selection gone in one step.
+2. Paint a loose edge in Pixel with `B`, press `Shift` mid-stroke to pull a crisp straight tail from the last free dab, release `Shift` to go freehand again, and press `Shift` again whenever another straight segment is needed.
+3. Click through a `P` path holding `Shift` for clean 45-degree legs and `Alt-drag` any handle that needs broken symmetry.
+4. Drag an artboard with `Shift` to stay on axis, or `Alt-drag` it when you need a second board fast.
 
-Alt-drag refuses to link the copy to the original. You get new objects, stacked with the selection you dragged, one undo for the set. It also refuses to open a count dialog. If you wanted one copy on a straight line, the keys are Alt and Shift, in the hand, for the length of the drag.
+## Why
+
+Modifiers should stay in your hand, never behind a step-and-repeat dialog or a sticky "constrain mode." Hinging brush `Shift` at the last free sample and keeping `Alt-drag` clones independent and single-step undoable makes everyday layout and painting feel predictable from the first drag.
+
+Do you use `Alt-drag` plus `Shift` more for building repeated card grids, or for iterating logo variations side by side?

@@ -8,65 +8,36 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-welcome-logo-0-5-8/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-welcome-logo-0-5-8/og.png
 ---
 
-## The habit
+## Who
 
-You judge a studio in the first second, before a tool key matters. Illustrator's start screen is a gray field and a product mark you have seen for years. Photoshop's home is tiles and a cloud identity. Affinity opens closer to the document, with the app chrome already in the color you set in preferences. On the web, every tool you use has trained the same reflex: if the logo sits in a white box on a dark page, the asset is wrong. Someone exported a flattened PNG and called it done.
+I fixed the Welcome screen logo and chrome surface in 0.5.8 for Omarchy and Linux desktop users who judge an app in the very first second it opens. Nothing screams sloppy packaging faster than a logo sitting inside an opaque white rectangle on a dark ground, or a splash screen wearing a hardcoded charcoal skin that clashes with the `colors.toml` theme you just loaded in your terminal.
 
-You also know the splash that ignores the desktop. A fixed purple, a fixed charcoal, a wordmark in a color that clashes with the terminal you were just in. Omarchy users live in a theme file. Catppuccin, or whatever colors.toml you switched to this morning. The welcome mark has to sit in that room. A sticker on top of the room is a bug you see every launch.
+## What
 
-The other habit is scale. A shy logo in the corner reads as a placeholder. A logo that blows out the header reads as a poster nobody asked for. The mark should be obvious, and the creation buttons should still be the thing you click.
+Omadesign 0.5.8 ships four tightly coupled Welcome visual fixes (verified against native welcome screenshots, alongside transparent branding on the public site):
 
-## The constraint
+- **Corrected transparent SVG mark, 25% larger:** The supplied transparent logo, wordmark, and project-folder SVGs stay preserved as crisp vector assets (never flattened into an opaque bitmap box), rendered **25% larger** on a dark welcome ground so the open areas of the SVG show the dark background cleanly.
+- **Theme-driven panel fade:** Browser panels and creation buttons fade from your active Omarchy theme's **lighter color** into the dark welcome chrome — turning the header, browsers, and actions into one unified surface with zero hardcoded light/dark toggle fighting your desktop theme. (Stock Catppuccin remains only the final fallback when Omarchy theme files are absent.)
+- **Consistent desktop typography and icons:** UI labels and body text follow `omarchy font current` → fontconfig (or a one-shot `OMADESIGN_FONT` `.ttf` override), while the SVG wordmark geometry stays untouched by UI font overrides and icons stay **Phosphor Light**.
+- **Same local-first front door:** The larger mark sits cleanly above the existing local browser layout — **Your Work → recent** (local `.oma` files under your home folder), **Recovered** (recovery snapshots), **Projects → recent** (folders containing `.omabrand`), up to three-column masonry thumbnails, and center creation controls (**+ Vector**, Vector file icon, **+ Raster**, **+ Layout**, Layout file icon, **+ Photo**, Photo folder/image icons, **+ Project**). **About** under the **omadesign** title-bar wordmark shows the same refined transparent logo alongside the branded and semantic `0.5.8` version text.
 
-One binary, and the welcome screen is inside it. There is no separate start-screen skin you download. The document model does not matter yet, because you have not made an `.oma`. What matters is that chrome follows the desktop on purpose. The app reads Omarchy theme colors. UI type comes from `omarchy font current`, then fontconfig. Icons are Phosphor Light. The welcome screen uses that palette and that font. It has no light/dark switch of its own.
-
-That constraint decides the logo. If the mark is an opaque rectangle, it punches a hole in whatever colors.toml you loaded. The asset has to be the transparent logo and wordmark SVGs the project already supplied, preserved, not redrawn as a baked bitmap. Dark surroundings give the transparent shapes a ground. The panels and the creation buttons cannot be a second unrelated gray. They take the lighter theme color and fade into that dark chrome, so the screen is one surface.
-
-Undo, camera files, and plugins are irrelevant on this screen. The constraint that still binds is local-first. **Your Work** and **Projects** read directories under your home folder. The logo is the header of a file browser, not the header of an account wall. **Sign up for cloud** can sit in the column. The mark does not wait on it.
-
-## What landed
-
-0.5.8 is the release that fixed this screen. The release notes name it directly. The supplied transparent logo and wordmark SVGs stay intact, and so does the project-folder SVG. The welcome logo is 25% larger than it was. It sits on a dark background. Browser panels and creation buttons fade from the lighter theme color into that dark chrome.
-
-What you see when the window opens:
-
-- The mark is the corrected transparent logo, larger, with the dark welcome ground showing through the open parts of the SVG.
-- The file browsers and the creation controls are not a flat slab in a different color family. Their gradient runs from the lighter theme color into the dark chrome around the logo.
-- The type on that screen is the desktop font, same rule as the rest of the app.
-- The icons stay Phosphor Light. The logo change did not swap the icon set.
-
-The welcome screen is still the local browser described in the manual. **Your Work → recent** finds `.oma` files under your home directory. **Recovered** lists recovery snapshots. **Projects → recent** finds directories that contain `.omabrand`. Center actions are **+ Vector**, the Vector file icon, **+ Raster**, **+ Layout**, the Layout file icon, **+ Photo**, the Photo folder and image icons, and **+ Project**. The larger logo sits over that layout. It does not replace it.
-
-About, opened from the wordmark in the title bar, shows the refined logo, the branded version, and the full semantic version. The welcome mark and the About mark come from the same decision: use the supplied artwork, keep it transparent, let the theme supply the room.
-
-Validation for 0.5.8 included native welcome screenshots. The public site got transparent branding in the same release. The in-app welcome is the screen you actually launch. That is the one with the 25% larger logo.
-
-This was a 0.5.8 change. Earlier builds already followed the desktop theme. They did not yet have this corrected transparent welcome mark at the new size, on the dark ground, with the lighter theme color fading through the panels and the creation buttons.
-
-## In the hand
-
-Launch the studio:
+## Where
 
 ```sh
 omadesign
 ```
 
-Look at the header before you click anything. The logo should read as vectors on the dark welcome background, not as a white tile. If your Omarchy theme is a light Catppuccin or a custom colors.toml, the panels still fade from that theme's lighter color into the dark chrome. The mark stays on the dark ground either way. You do not toggle an in-app appearance mode to make this true. There is no such toggle on the welcome screen.
+The logo and fade live directly inside the native binary's Welcome screen and **omadesign → About** dialog — no downloaded splash skin and no account gate (even though **Sign up for cloud** sits optionally in the column).
 
-Click **+ Vector**. The creation surface you enter uses the same fade. Come back. Click a recent `.oma` thumbnail. The document opens. The welcome logo's job is done for this session. The next launch shows it again, at the same size, from the same SVG.
+## When
 
-Change the desktop theme in Omarchy, then launch again. The panels pick up the new lighter color. The logo asset does not get recolored into a different drawing. Transparency is what lets the ground show through. If the mark looked muddy before, it was the asset. 0.5.8 is the correction and the enlargement together.
+1. Launch `omadesign` and inspect the Welcome header before opening a document — confirm clean vector edges over the dark ground with zero white box behind the mark.
+2. Click **+ Vector** to verify the creation surface shares the same lighter-theme-to-dark fade, then open a recent `.oma` thumbnail and check **omadesign → About** for the `0.5.8` version next to the refined mark.
+3. Switch your Omarchy `colors.toml` theme (even to a light Catppuccin variant) and relaunch `omadesign` — the panels pick up the new lighter theme color while the transparent logo stays grounded cleanly on dark chrome.
+4. Test `OMADESIGN_FONT=/path/to/face.ttf omadesign` to confirm UI text switches faces without distorting the supplied SVG wordmark.
 
-Open **omadesign** in the title bar and choose **About** when you want the version next to the refined logo. Welcome itself shows 0.5.8 after this install. The logo is not a version stamp. The version is text. The logo is the mark.
+## Why
 
-If you set `OMADESIGN_FONT` to a `.ttf`, the UI type follows that file. The logo geometry does not follow it. Wordmarks in SVG stay the supplied drawing. Body text and labels pick up the font. That split is the point. A theme font should not redraw the studio's name as outlines you did not ship.
+A local Linux studio should look like it actually lives inside your desktop rather than pasting a sticker on top of it. Preserving the transparent SVGs, enlarging the Welcome mark by 25% without bloating the creation buttons or masonry grid, and blending panels straight from your `colors.toml` palette fixes first-second visual polish without inventing a second theme system.
 
-## The edge
-
-The welcome screen will not grow a private light/dark switch to flatter the logo. The palette is the Omarchy palette. Stock Catppuccin is only the last stop in the theme read order, when the theme files are missing. The logo does not carry its own background color to fake a theme.
-
-The enlargement is the welcome logo. It is not a new document size, a new artboard preset, or a change to how **+ Vector** scales a template. Twenty-five percent is the mark on that screen. The creation buttons stay the buttons. The browsers stay at most three columns of masonry thumbnails. A bigger logo does not mean a bigger file grid.
-
-The SVG is preserved. 0.5.8 does not flatten it into a rectangle with a baked fill. If you are looking at a white box behind the wordmark, you are not looking at this build.
-
-Launch `omadesign` and read the mark against the dark ground before you press `R`.
+When you launch a native Linux tool, what breaks visual trust faster — a non-transparent logo box or chrome that ignores your desktop theme?

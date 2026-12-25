@@ -11,9 +11,29 @@ repo: "HurleyUS/getat.me"
 headSha: "91b1880"
 ---
 
+## Who
+
+I wrote this guide for engineers building multi-tenant SaaS on Next.js 16, Convex, and Clerk who want real production commits instead of toy starter demos.
+
+## What
+
+This walkthrough documents the production architecture I shipped in [HurleyUS/getat.me](https://github.com/HurleyUS/getat.me) (178 commits through `91b1880`): seventeen indexed Convex tables, `requireOwner()` server-side tenancy checks, reserved handle guards, Svix-verified Clerk Billing webhooks, reactive egress bounds, and Next.js 16 `proxy.ts`.
+
+## Where
+
+The public source lives at [HurleyUS/getat.me](https://github.com/HurleyUS/getat.me) and runs live in production at [GetAt.Me](https://getat.me) on Vercel and Convex.
+
+## When
+
+I built GetAt.Me across 2026 and compiled this architectural breakdown on December 6, 2026 straight from production commits, incident fixes, and `convex-test` regression suites.
+
+## Why
+
+Multi-tenant apps fail on the exact same seams: trusting caller-supplied account IDs, dynamic handle routes colliding with static paths, out-of-order billing webhooks, and unbounded reactive subscriptions. I documented every fix here so the patterns are repeatable.
+
 ## Overview and architecture map
 
-This engineering guide distills the real production architecture behind [HurleyUS/getat.me](https://github.com/HurleyUS/getat.me), a public Next.js 16, Convex, and Clerk multi-tenant SaaS application live at [GetAt.Me](https://getat.me) (178 commits through `91b1880`). Rather than showing a toy starter, every pattern below comes straight from production commits, incident fixes, and regression tests in that repository.
+This engineering guide distills the real production architecture I built behind [HurleyUS/getat.me](https://github.com/HurleyUS/getat.me), a public Next.js 16, Convex, and Clerk multi-tenant SaaS application live at [GetAt.Me](https://getat.me) (178 commits through `91b1880`). Rather than showing a toy starter, every pattern below comes straight from production commits, incident fixes, and regression tests in that repository.
 
 At a high level, every request flows through five layers: Next.js 16 `proxy.ts` prepares Clerk session context on public and authenticated routes, App Router routes render handles and owner dashboards, `requireOwner()` verifies caller identity inside every protected Convex handler, seventeen indexed Convex tables store tenant data under a single `userId` key, and Svix-verified HTTP webhooks synchronize Clerk Billing snapshots back into Convex with scheduled expiration timers.
 
@@ -36,7 +56,7 @@ At a high level, every request flows through five layers: Next.js 16 `proxy.ts` 
 6. [Chapter 6: Next.js 16 proxy, sitemaps, and visitor analytics](#chapter-6-nextjs-16-proxy-sitemaps-and-visitor-analytics)
 7. [Chapter 7: Bun production builds and regression testing](#chapter-7-bun-production-builds-and-regression-testing)
 8. [Production readiness checklist](#production-readiness-checklist)
-9. [Next steps](#next-steps)
+9. [Reference links](#reference-links)
 
 ## Chapter 1: Data model for a relationship-first handle
 
@@ -286,7 +306,7 @@ For owner dashboards (`convex/analytics.ts`, `f590cfb`), two design choices keep
 - **Owner exclusion at capture time:** Public profile view and click trackers ignore events when the signed-in viewer is the profile owner, preventing creators from inflating their own dashboards while editing.
 - **Bounded time-window aggregation:** `getAnalytics` requires `requireOwner(ctx, args.userId)` and queries only the requested lookback window via `by_userId_createdAt`, grouping `page_view`, `link_click`, `booking_request`, and `message` counts into sorted daily buckets.
 
-> **Going deeper on crawlability and AI search:** If you are hardening dynamic sitemaps, canonical headers, structured data, and answer-engine discovery beyond Convex and Clerk, Michael's separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) covers technical SEO, AEO, and GEO end to end.
+> **Crawlability and AI search notes:** For hardening dynamic sitemaps, canonical headers, structured data, and answer-engine discovery beyond Convex and Clerk, I documented the full checklist in my [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide).
 
 ## Chapter 7: Bun production builds and regression testing
 
@@ -345,10 +365,10 @@ Run these twelve checks against any Next.js 16, Convex, and Clerk multi-tenant a
 11. Wrap dynamic sitemap queries in a fallback to static routes and confirm `X-Robots-Tag: index, follow` on production responses.
 12. Test `bun install --production --frozen-lockfile` plus `next build` in CI and verify ownership, onboarding, and billing expiry under `bun:test` and `convex-test`.
 
-## Next steps
+## Reference links
 
-Building a multi-tenant Next.js, Convex, and Clerk application and want a focused second set of eyes on your schema, billing webhooks, or egress profile? [Book a 30-minute architecture review call](https://www.michaelchurley.com/book).
+- **Source repository:** All 178 commits, schema definitions, and `convex-test` suites live in [HurleyUS/getat.me on GitHub](https://github.com/HurleyUS/getat.me).
+- **Live deployment:** The multi-tenant profile and relationship surfaces run at [GetAt.Me](https://getat.me).
+- **Technical SEO and AEO reference:** My separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) documents crawl architecture, structured data, and answer-engine visibility.
 
-- **Read the source repository:** Browse all 178 commits, schema definitions, and `convex-test` suites in [HurleyUS/getat.me on GitHub](https://github.com/HurleyUS/getat.me).
-- **Try the live product:** Inspect how the multi-tenant profile and relationship surfaces behave in production at [GetAt.Me](https://getat.me).
-- **Deepen technical SEO and AEO:** Explore Michael's separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) for crawl architecture, structured data, and answer-engine visibility.
+Which part of a multi-tenant Next.js and Convex stack has bitten your team hardest—enforcing server-side ownership in every mutation, keeping Clerk Billing webhooks monotonic, or taming reactive query egress?

@@ -76,7 +76,7 @@ const GUIDE_SPECS = [
     mcpBodyToken: "requireOwner",
     mcpPageToken: "Svix",
     searchTerms: ["Clerk Billing", "Svix webhooks", "Convex egress", "proxy.ts"],
-    requireClosingQuestion: false,
+    requireClosingQuestion: true,
     forbiddenSubstrings: ["getat-me-relationship-first-link-in-bio"],
   },
 ] as const;
@@ -666,12 +666,16 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
     }
   });
 
-  test("generateMetadata preserves /og-image.png fallback on coverless posts and handles missing slugs", async () => {
-    const coverlessMeta = await generatePostMetadata({
+  test("generateMetadata emits dedicated cover on codex post and handles missing slugs", async () => {
+    const codexMeta = await generatePostMetadata({
       params: Promise.resolve({ slug: "codex-29k-token-budget" }),
     });
-    expect(JSON.stringify(coverlessMeta.openGraph?.images)).toContain("/og-image.png");
-    expect(JSON.stringify(coverlessMeta.twitter?.images)).toContain("/og-image.png");
+    expect(JSON.stringify(codexMeta.openGraph?.images)).toContain(
+      "/blog/codex-29k-token-budget/cover.png",
+    );
+    expect(JSON.stringify(codexMeta.twitter?.images)).toContain(
+      "/blog/codex-29k-token-budget/cover.png",
+    );
 
     const missingMeta = await generatePostMetadata({
       params: Promise.resolve({ slug: "does-not-exist-xyz" }),

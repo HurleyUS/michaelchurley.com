@@ -8,68 +8,43 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-layer-masks/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-layer-masks/og.png
 ---
 
-## The habit
+Deleting pixels directly is a one-way trap once you close the file. In Omadesign 0.5.8, layer masks store coverage in a second buffer right on the layer inside your `.oma`—black hides, white reveals, grays give partial transparency, and your original pixels or vector paths stay untouched.
 
-A layer mask is how you hide pixels without deleting them. In Photoshop you click the mask thumbnail, you paint black, the picture disappears in that stroke, you paint white, it comes back. The layer thumbnail is untouched. You can throw the mask away and the photograph is the photograph you started with. Affinity's mask slot works the same. Illustrator uses opacity masks more often, and the mental model is still coverage. Black conceals. White shows. Gray is partial.
+## Who
 
-You start from three places. A full white mask, everything visible, and you paint away what you do not want. A full black mask, everything hidden, and you paint in what you do. Or a mask built from the marching ants, the selection becoming the coverage you can soften with a brush.
+I built layer masks for retouchers, brand designers, and illustrators working on pixel cutouts or soft-edged vector fades who want non-destructive masking on both raster and vector layers without painting accidentally over color pixels.
 
-The inspector has to tell you whether the brush is aimed at the picture or at the mask. One brush, two targets. If you forget which thumbnail is active, you paint a black smear across someone's face and call it a bug. The switch should be a word: Pixels, or Mask.
+## What
 
-## The constraint
+Masks live directly on the layer row inside `.oma` (documents using object masks save as `.oma` format 6 so older builds refuse to silently load and drop them):
 
-The mask is a second buffer on the layer, stored in the `.oma`, not a deleted region of the color. Remove has to put you back to the untouched layer. That requirement decides the data. Paint on the mask changes coverage. Paint on the pixels changes color. Apply, later, is the command that finally bakes coverage into alpha. Until then the original samples stay.
+- **Three mask starting modes**:
+  - **Reveal all**: Full white mask; layer stays visible and you paint black to hide.
+  - **Hide all**: Full black mask; layer disappears and you paint white to reveal.
+  - **From selection**: Converts active marching ants into mask coverage (enabled only when a pixel selection exists; triggering it with no ants reports `"Make a pixel selection first"`). When a mask already exists, menu items update honestly to **Replace from selection**, **Reset to reveal all**, and **Reset to hide all**.
+- **Explicit target switch (`Paint on`)**: The inspector displays `Paint on`: **Pixels** (on raster layers) or **Artwork** (on vector layers) beside **Mask** (enabled once a mask exists). Selecting **Mask** shows **Hide** (sets brush to black) and **Reveal** (sets brush to white) plus `"Original pixels stay untouched"`. Clicking the main **Add layer mask** button creates a reveal-all mask, switches straight into mask painting with black selected, and shows `"Painting mask · black hides · white reveals"`.
+- **Full tool integration**: Brush (`B`) paints coverage including soft grays (50% dab = partial coverage) with standard `[`/`]` size and `Shift+[`/`Shift+]` hardness keys, clipped by any active selection. Eraser hides when targeting the mask; Fill (`K`) fills coverage when **Mask** is active or color when **Pixels** is active.
+- **Vector masks & silhouette transfer**: Vector layers take painted masks while keeping live paths editable with `A` (baking via **Apply to pixels** is offered for pixel layers only—asking a vector layer to bake reports that the mask stays editable). To build a pixel mask from an existing vector shape without manual tracing, `Ctrl`-click a rendered outline in Pixel and run **From selection**, or use **Mask from item…** from the layer/object menu and click the target row in Layers (coordinates stay aligned in document space).
+- **Locks, undo, and SVG export**: Adding, painting, and removing masks each undo in one `Ctrl+Z`. Locked or hidden layers refuse mask paint (`"Unlock this layer to paint"` / `"Show this layer to paint"`). SVG export preserves mask luminance, alpha, placement, and order (masks applied before effects) while `.oma` keeps the editable mask. **Remove mask** restores the untouched layer; **Apply to pixels** is the explicit separate command that bakes coverage into alpha.
 
-Masks work on pixel layers and on vector layers. A vector mask is still editable coverage in the project. The brush, when the target is Mask, paints that coverage. The vector geometry stays the geometry. You do not convert the logo to pixels just because you wanted a soft edge on it. Apply to pixels is a separate, explicit bake, and it is offered for pixel layers. The status line if you ask a vector layer to bake says the mask should stay editable. That boundary belongs to the next note. This one is the mask you can still paint.
+## Where
 
-Documents that use object masks save as `.oma` format 6, so an older build cannot open the file and silently drop the mask. Format 6 refuses that quiet load.
+Add or manage masks from two places: the layer's right-click **Mask** submenu, or the **Pixel** inspector (**Add layer mask** button and the `···` layer mask actions menu).
 
-Undo is one step for adding the mask, painting a stroke, and removing it. There is no sidecar mask file to lose. The layer row holds both buffers. Eye and lock apply to the layer. A locked or hidden layer does not take mask paint. The inspector says "Unlock this layer to paint" or "Show this layer to paint."
+## When
 
-SVG export keeps mask luminance, alpha, placement, and order in agreement with the canvas, masks before effects. The editable mask remains in the `.oma`. The SVG is the delivery.
+Use either selection-driven or freehand mask starts cleanly:
 
-## What landed
-
-Two places add the mask. The layer's context menu has a Mask submenu. In Pixel, the inspector has Add layer mask, and a ··· menu labeled as layer mask actions. The choices:
-
-Reveal all. A white mask. The layer looks unchanged. You paint black to hide.
-
-Hide all. A black mask. The layer disappears. You paint white to bring back the part you want.
-
-From selection. The current pixel selection becomes the mask. This item enables when ants exist. The status line if you fire it with no selection says "Make a pixel selection first." With a mask already present, the words change to Replace from selection, Reset to reveal all, and Reset to hide all. Same actions, honest labels, so you know you are replacing coverage and not adding a second mask.
-
-The inspector line reads Paint on, then Pixels or Artwork, then Mask. Pixels is the label on a raster layer. Artwork is the label on a vector layer. Mask enables once a mask exists. Click Mask and the brush targets coverage. The inspector then offers Hide and Reveal, which set the brush color to black or white and select the brush. The hint under them: paint black to hide, paint white to reveal. A line of small type says "Original pixels stay untouched."
-
-The eraser hides when the target is the mask. Fill, `K`, fills the current paint target. If Mask is selected, the bucket fills coverage. If Pixels is selected, the bucket fills color. Switch first. Then press the key.
-
-Add layer mask, the big button, creates a reveal-all mask and sends you into mask painting. The brush color goes black so the next stroke hides, and the status line says "Painting mask · black hides · white reveals." You can flip to Reveal before you drag if you wanted white.
-
-Grays work. A 50% dab is partial coverage. Hardness and size are the usual bracket keys. A selection still clips the stroke. You can ants-select a region and paint the mask only inside it.
-
-Ctrl-click a rendered outline in Pixel if you want the selection to come from an existing shape, then From selection. Or use Mask from item… on the layer or object menu: choose it on the source, then click the target in the layer list. The selection stays in document coordinates when you switch targets. That is the path from a vector silhouette to a pixel mask without a manual trace.
-
-Masks survive the project save. Reopen the `.oma`. Paint on still offers Mask. The coverage is the coverage you left.
-
-## In the hand
-
-Select the pixel layer. Make the selection you trust, wand or marquee or lasso. Open the layer menu, Mask, From selection. Or use the inspector ··· and the same words. The layer's visibility now follows that shape. Click Mask if you are not already painting it. Press `B`. Tap Reveal or Hide so the color matches the edit. Soften an edge with a low hardness. `Ctrl+Z` undoes the stroke. The color pixels do not change. Only coverage does.
-
-No selection yet, and you want to paint the hide by hand:
-
-```
+```text
 Add layer mask
 ```
 
-That is reveal all, and you are painting black. Drag across the background. The background drops out. Press Reveal, paint back the bit you clipped. Switch the Paint on control to Pixels. Press `B`. Paint color. The mask holds. Switch to Mask again when you need the edge.
+1. **With a selection**: Select your pixel layer, make a marquee, lasso, or wand selection, and pick **Mask → From selection** (from the layer menu or inspector `···`). Confirm **Paint on** is set to **Mask**, press `B`, tap **Reveal** or **Hide**, soften edges at low hardness, and `Ctrl+Z` any stroke without touching color pixels.
+2. **Freehand hide**: Click **Add layer mask** (starts reveal-all with black brush active), paint away the background, tap **Reveal** to bring back clipped edges, then switch **Paint on** back to **Pixels** whenever you want to paint color.
+3. **Vector fade**: Select a vector logo layer, click **Add layer mask**, paint a soft fade while keeping paths live for `A`, lock the layer once approved, and save with `Ctrl+S`.
 
-For a vector logo that needs a fade, select the logo's layer. Add layer mask. Paint the fade. The paths are still paths. Node tool, `A`, still edits them. The mask rides along. SVG export draws the coverage. The `.oma` still has the editable mask.
+## Why
 
-Lock the layer when the cutout is approved. The mask paint stops, same as color paint. Unlock from the layer row when you mean to edit again. The word in the inspector is the gate, not a metaphor.
+Ambiguous mask thumbnails are how designers accidentally paint a black streak across a portrait. Putting a plain-word **Pixels / Artwork vs. Mask** switch right in the inspector, saving object masks in format 6 so nothing silently strips them, and keeping **Remove** and **Apply to pixels** strictly separate makes non-destructive cutouts fast and hard to mess up.
 
-Save. The mask is in the file. It is not a hidden delete. Remove mask, when you want the full layer back, is the next decision. It reveals the untouched layer. Apply to pixels is the decision that finally bakes. Leave both alone while you are still painting.
-
-## The edge
-
-A mask refuses to delete the layer's pixels. Black hides, white reveals, the color buffer stays. The inspector says so while you paint the mask. Remove, later, shows the original layer. You are not digging samples out of an undo stack from last week.
-
-From selection refuses to invent ants. "Make a pixel selection first." Reveal all and Hide all do not need a selection. They are the full-white and full-black starts. Pick the one that matches the paint you are about to do, and keep Paint on set to Mask until you mean to change color.
+Do you start most cutouts by building a selection first and converting it with **From selection**, or by dropping a reveal-all mask and painting black by hand?

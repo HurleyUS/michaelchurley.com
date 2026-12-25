@@ -28,13 +28,13 @@ type ResumeEducation = {
 };
 
 /** Date the resume content was last revised (used for lastmod and dateModified). */
-export const RESUME_UPDATED = "2026-12-06";
+export const RESUME_UPDATED = "2026-12-25";
 
 export const RESUME = {
   location: `${PROFILE.locality}, ${PROFILE.region}`,
   headline: PROFILE.headline,
   summary:
-    "Search and growth operator with 20 years of SEO (2005–present), now focused on AEO and GEO. Founded the local SEO agency studioTWELVE, ran all operations at SEO agency White Fox Studios for nine years, did SEO for his own restaurant, owned marketing and martech as CTO of a real estate SaaS, and now leads SEO at Hustle Launch. Builds the sites being optimized: production Next.js, Convex, and Stripe sites plus the AI agent tooling around them, and writes and teaches technical SEO for answer engines and browsing agents.",
+    "Operator, technical SEO specialist, and builder with 20 years in search (2005–present), now focused on AEO, GEO, and local-first software. Founded studioTWELVE, ran SEO agency operations for nine years, built and promoted his own restaurant in Maggie Valley, led engineering and martech as CTO of a real estate SaaS, and leads SEO and product engineering at Hustle Launch. Ships production Next.js, Convex, and Stripe platforms alongside native Rust Linux desktop suites (Omadesign, Omatainer, Editbay, Naarchy) and AI agent workflows.",
   profiles: [
     {
       network: "LinkedIn",
@@ -84,12 +84,13 @@ export const RESUME = {
         "multi-agent orchestration",
         "token-efficient HTML-to-Markdown ingestion for LLMs",
         "OpenRouter",
-        "Claude Code / Cursor workflows",
+        "T3 Code / autonomous review loops",
       ],
     },
     {
       name: "Engineering",
       keywords: [
+        "Rust",
         "TypeScript",
         "Next.js (App Router, SSR)",
         "TanStack Start",
@@ -98,10 +99,10 @@ export const RESUME = {
         "Vercel",
         "Stripe API",
         "Clerk",
+        "C++ / Qt",
         "Bash",
         "PHP",
         "Swift",
-        "Rust",
       ],
     },
   ] satisfies ResumeSkill[],
@@ -111,14 +112,13 @@ export const RESUME = {
       position: "Director",
       url: "https://www.hustlelaunch.com",
       description:
-        "Performance marketing and web design agency serving businesses in FL, SC, GA, NC, and TN",
+        "Performance marketing and web engineering agency serving businesses across FL, SC, GA, NC, and TN",
       startDate: "2024-02",
       highlights: [
-        "Lead SEO and local search delivery for client accounts: Google Business Profile, directory listings and citations, link building, and editorial placements.",
-        "Wrote a full technical SEO and GEO audit and phased roadmap for hustlelaunch.com covering structured data gaps, rendering, IA and topic clusters, and AI crawler policy, sequenced into a 4–6 week foundation sprint and a 6–10 week architecture and performance phase.",
-        "Built a 50+ directory NAP citation checklist used for client local-SEO audits.",
-        "Built the Assessment Toolbar Chrome extension (2024) that opens the current page in Google's Rich Results Test, the Schema.org validator, PageSpeed Insights, WAVE, SpyFu, and other audit tools in one click.",
-        "Build and maintain client and agency sites on Next.js, Convex, and Vercel, plus My.HustleLaunch.com, an AI marketing SaaS with a Buffer integration.",
+        "Lead technical SEO, local search delivery, Google Business Profile strategy, directory citations, and editorial placements for client accounts.",
+        "Authored the full technical SEO and GEO audit and phased roadmap for hustlelaunch.com covering structured data, SSR rendering, topic clusters, and AI crawler policy.",
+        "Built a 50+ directory NAP citation checklist and the Assessment Toolbar Chrome extension for one-click Rich Results, Schema.org, PageSpeed, and WAVE audits.",
+        "Build and run client and agency systems on Next.js, Convex, Clerk, and Vercel, including My.HustleLaunch.com, Mission Control OS, HustleMail, and getat.me.",
       ],
     },
     {
@@ -130,24 +130,23 @@ export const RESUME = {
       startDate: "2024-08",
       endDate: "2026-02",
       highlights: [
-        "Built and shipped YourZaxbys local store marketing (LSM) and operations software that ZFL franchise owners could license for their stores.",
-        "Contracted to train on site first at the Sylva, NC store (Aug 2024 – Mar 2025), then in Waynesville, NC, learning store workflows firsthand before building the software.",
-        "LSM: store-level pages (menu, catering, events, community, careers) with location-specific metadata, event promotions, and a guest satisfaction survey; local growth playbook covering Google Business Profile, events, and partnerships.",
-        "Ops: live shift dashboard (sales, labor % vs. goal, speed of service, COGS %, SMG guest satisfaction) fed by PAR, Crunchtime, Berry-AI, and SMG CSV ingestion; above-store dashboards for stores, schedules, audits, and reports; hiring, onboarding with encrypted SSNs, checklists, and Steritech tracking.",
-        "Stack and DevOps: Next.js, Convex, Clerk, Recharts, Vercel, CI gates, Sentry, PostHog, Resend. Demos: wwwyourzaxbyscom.vercel.app, waynesvilleyourzaxbyscom.vercel.app",
+        "Built and shipped YourZaxbys local store marketing (LSM) and single-store operations software that franchise owners could license for their locations.",
+        "Trained on site in Sylva, NC (Aug 2024 – Mar 2025) and Waynesville, NC to learn store workflows firsthand before writing production code.",
+        "LSM: store-level pages (menu, catering, events, community, careers) with location metadata, event promotions, guest surveys, and local search playbooks.",
+        "Ops: live shift dashboards (labor vs. goal, speed of service, COGS %, SMG guest satisfaction) fed by PAR, Crunchtime, Berry-AI, and SMG CSV ingestion, plus hiring, onboarding, checklists, and Steritech tracking.",
+        "Stack and DevOps: Next.js, Convex, Clerk, Recharts, Vercel, CI gates, Sentry, PostHog, and Resend.",
       ],
     },
     {
-      name: "HurleyUS / Michael Monetized",
+      name: "HurleyUS / Hemiuno",
       position: "Founder",
       url: "https://www.hurleyus.com",
-      description: "Independent products and open source",
+      description: "Independent products, native Linux desktop apps, and open source",
       highlights: [
-        "Technical SEO in the Age of Agentic AI (Sep 2026): 68-page, 10-chapter field guide on pages that people and browsing agents can understand and use (rendering, structured data and entity facts, crawler access policy, measurement), with a workbook, four sector playbooks, and a Python page-inspector toolkit with tests.",
-        "url-to-md: CLI that converts HTML pages to clean Markdown for LLM ingestion, cutting token usage by about 40% compared with raw HTML.",
-        "shagent / agent-os: Bun and TypeScript agent harness using MCP and OpenRouter, and a shell-native multi-agent orchestrator with a real-time WebSocket dashboard.",
-        "stripe-convex: reusable Stripe + Convex payments package (checkout, cart, coupons, 19 webhook events).",
-        "Ship and run production sites on Next.js, Convex, Clerk, Stripe, PostHog, Sentry, and Vercel, including michaelchurley.com, bestwnc.com (Western NC local business directory), and uncap.us.",
+        "Hemiuno native Rust desktop suite: Omadesign (5 creative personas, 27 releases in 2026), Omatainer (Linux DAW and 8x8 clip launcher), Editbay (fast desktop video editor), and Naarchy (Hyprland dynamic island, 12 releases).",
+        "Technical SEO in the Age of Agentic AI (Sep 2026): 68-page, 10-chapter field guide on pages people and browsing agents can parse, backed by a workbook, four playbooks, and a Python inspector toolkit.",
+        "url-to-md, shagent, and agent-os: Bun and TypeScript tooling for clean HTML-to-Markdown ingestion, MCP harnesses, and multi-agent orchestration.",
+        "Ship and operate production web properties on Next.js, Convex, Clerk, Stripe, PostHog, and Vercel, including michaelchurley.com, bestwnc.com, and uncap.us.",
       ],
     },
     {
@@ -156,21 +155,20 @@ export const RESUME = {
       description: "Real estate SaaS platform",
       startDate: "2023-03",
       endDate: "2024-05",
-      note: "Overlapped White Fox Studios and Hustle Launch",
       highlights: [
-        "Owned product engineering plus all marketing and martech development for a real estate SaaS platform, while the sales side handled outbound sales and partner onboarding.",
-        "Took the product from a WordPress MVP to a React build.",
+        "Owned product engineering, marketing systems, and martech development for a real estate SaaS platform alongside outbound sales and partner onboarding.",
+        "Migrated the product from a WordPress MVP to a production React application.",
       ],
     },
     {
-      name: "White Fox Studios",
+      name: "SEO Agency Operations",
       position: "Director of Operations",
-      description: "SEO agency",
+      description: "Full-service search and growth agency",
       startDate: "2015-02",
       endDate: "2024-02",
       highlights: [
-        "The owner's only direct report; ran all agency operations: SEO strategy and delivery, sales, marketing, client delivery, and growth; built internal software and client systems.",
-        "Built and still maintain the Rotary Swing iOS app.",
+        "Ran end-to-end agency operations for nine years: SEO strategy, client delivery, sales enablement, internal software, and growth systems.",
+        "Built and continue to maintain production iOS and web applications shipped during that period.",
       ],
     },
     {
@@ -180,7 +178,7 @@ export const RESUME = {
       endDate: "2015-02",
       earlier: true,
       highlights: [
-        "Franchise partnership that dissolved; the role included local store marketing (LSM).",
+        "Franchise partnership focused on local store marketing (LSM) and store operations.",
       ],
     },
     {
@@ -191,7 +189,7 @@ export const RESUME = {
       endDate: "2014-05",
       earlier: true,
       highlights: [
-        "Rebranded and relaunched his restaurant, ran operations, marketing, and SEO; grew annual revenue more than 4x.",
+        "Rebranded and relaunched the restaurant, running daily operations, local search, and marketing to multiply repeat demand.",
       ],
     },
     {
@@ -202,7 +200,7 @@ export const RESUME = {
       endDate: "2010",
       earlier: true,
       highlights: [
-        "Web design and local SEO for small businesses in South Florida; grew annual net profit more than 7x.",
+        "Web design and local SEO agency serving small businesses across South Florida with recurring search delivery.",
       ],
     },
     {
@@ -211,7 +209,7 @@ export const RESUME = {
       startDate: "2005",
       endDate: "2007",
       earlier: true,
-      highlights: ["Production management with SEO as part of the role."],
+      highlights: ["Production management alongside hands-on SEO and digital acquisition."],
     },
     {
       name: "Lowcountry Today",
@@ -220,7 +218,7 @@ export const RESUME = {
       endDate: "2009",
       earlier: true,
       highlights: [
-        "COBOL and ColdFusion applications, Windows Server administration, banner ad design.",
+        "COBOL and ColdFusion applications, Windows Server administration, and digital ad production.",
       ],
     },
   ] satisfies ResumeWork[] as ResumeWork[],

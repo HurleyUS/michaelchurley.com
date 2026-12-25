@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
         <p style="white-space: pre-wrap; background: #f5f5f5; padding: 16px; border-radius: 8px;">${message}</p>
         <hr />
         <p style="color: #666; font-size: 12px;">
-          Sent from the contact form at <a href="https://michaelchurley.com">michaelchurley.com</a>
+          Sent from the contact form at <a href="https://www.michaelchurley.com">michaelchurley.com</a>
         </p>
       `,
     });
@@ -64,13 +64,13 @@ export async function POST(request: NextRequest) {
         <p style="white-space: pre-wrap; background: #f5f5f5; padding: 16px; border-radius: 8px;">${message}</p>
         <p>In the meantime, feel free to:</p>
         <ul>
-          <li><a href="https://michaelchurley.com/book">Book a meeting</a> if you'd like to chat directly</li>
-          <li>Call or text me at <a href="tel:+18285931935">+1 (828) 593-1935</a></li>
+          <li><a href="https://www.michaelchurley.com/book">Book a meeting</a> if you'd like to chat directly</li>
+          <li>Call or text me at <a href="tel:+18285931935">828-593-1935</a></li>
         </ul>
         <p>Best regards,<br />Michael C. Hurley</p>
         <hr />
         <p style="color: #666; font-size: 12px;">
-          <a href="https://michaelchurley.com">michaelchurley.com</a>
+          <a href="https://www.michaelchurley.com">michaelchurley.com</a>
         </p>
       `,
     });

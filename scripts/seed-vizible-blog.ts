@@ -48,7 +48,7 @@ Vizible\u2019s CRM is built for the businesses that actually need one \u2014 loc
 
 If you\u2019re a local business owner I work with \u2014 or one I haven\u2019t met yet \u2014 this partnership means I can now offer you a complete marketing solution, not just a website or a one-off consultation.
 
-Vizible\u2019s plans start at $497/month for their Vantage tier (local SEO, listing management, and dashboard access) and go up to $1,497/month for Velocity, which adds SMS/email marketing and an AI-powered phone agent that answers calls 24/7.
+Vizible's published tiers span Vantage (local SEO, listing management, and dashboard access) through Velocity (adding SMS/email marketing and an AI phone agent). See the current tier breakdown on [/vizible](/vizible).
 
 Beyond the big three, Vizible also offers:
 - **Local Search & SEO** with AI-generated business profiles and listing distribution
@@ -58,7 +58,7 @@ Beyond the big three, Vizible also offers:
 - **AI Phone Agent** that never misses a call
 - **Email & SMS Marketing** with 98% open rates on SMS campaigns
 - **Paid Advertising** managed by their team
-- **Website Design** starting at $2,497
+- **Website Design** (details on [/vizible](/vizible))
 
 ## How to Get Started
 

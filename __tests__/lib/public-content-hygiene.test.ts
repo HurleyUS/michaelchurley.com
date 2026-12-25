@@ -24,7 +24,6 @@ const REGENERATED_COVER_SLUGS = [
   "getat-me-relationship-first-link-in-bio",
   "cravees-catering-martech-agency-site",
   "getfarmin-farm-equipment-marketplace-scaffold",
-  "reaferral-agent-referral-platform",
   "yourzaxbys-franchise-management-platform",
   "vanity-phone-metrics-honesty-fleet",
   "hustleconvert-com-eight-dollar-popup-lander-nxdomain",
@@ -121,6 +120,10 @@ function assertPostAssets(
     if (post.coverImage.endsWith(".png")) {
       const dims = readPngDimensions(path.join(PUBLIC_DIR, post.coverImage));
       expect({ width: dims.width, height: dims.height }).toEqual({ width: 1200, height: 630 });
+      expect(
+        dims.bytes,
+        `${post.coverImage} exceeded 100 KB (${dims.bytes} B)`,
+      ).toBeLessThanOrEqual(100 * 1024);
     }
   }
   if (post.video?.startsWith("/")) expect(publicFiles.has(post.video)).toBe(true);
@@ -263,6 +266,7 @@ describe("public content and asset hygiene", () => {
       findOrphansUnder("blog", (rel) => explicitRefs.has(rel) || corpus.includes(rel)),
     ).toEqual([]);
     expect(findOrphansUnder("work", (rel) => pieceSrcs.has(rel))).toEqual([]);
+    expect(findOrphansUnder("wrapped-2026", (rel) => corpus.includes(rel))).toEqual([]);
     for (const src of pieceSrcs) {
       expect(publicFiles.has(src)).toBe(true);
     }
@@ -320,6 +324,7 @@ describe("public content and asset hygiene", () => {
       ["portfolio"],
       ["omadesign"],
       ["aeo"],
+      ["wrapped", "2026"],
       ["blog"],
       ["nightly"],
     ]) {

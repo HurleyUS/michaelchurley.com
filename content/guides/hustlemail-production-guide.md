@@ -9,9 +9,29 @@ featured: true
 published: true
 ---
 
+## Who
+
+I wrote this guide for engineers building multi-domain email or transactional mail platforms on Next.js 16, Convex, Clerk, and Resend who need concrete patterns for key isolation, webhook security, and retry hygiene.
+
+## What
+
+This walkthrough covers the production architecture I built for [Hustlemail](https://mail.hustlelaunch.com) (66 commits and 6 automated test suites): per-domain RSA-2048 DKIM keys encrypted with HKDF-SHA256 and AES-256-GCM, dual-verified custom sending, pure Web Crypto Svix webhook routing, private draft autosave, a 23-hour idempotent retry queue, and auth-scoped attachment streaming.
+
+## Where
+
+Hustlemail runs live at [mail.hustlelaunch.com](https://mail.hustlelaunch.com) as a Turborepo monorepo on Vercel, Convex, Clerk, and Resend — separate from the archived `hustlemail-com` lander and the standalone `codemail` prototype.
+
+## When
+
+I built and hardened this mail platform through 2026 and compiled this architectural audit on December 18, 2026 directly from the main branch and its six Bun test suites.
+
+## Why
+
+Email apps fail quietly and expensively when DKIM private keys sit in readable tables, inbound webhooks leak BCC recipients across shared accounts, or retries duplicate outbound messages. I wrote every enforcement boundary down so none of them live only in commit history.
+
 ## Overview and architecture map
 
-This engineering guide documents the production architecture behind [Hustlemail](https://mail.hustlelaunch.com), a multi-domain email and webmail SaaS built on Next.js 16.1.6, React 19, Tailwind CSS v4, Convex (24 tables), Clerk authentication and feature entitlements, Resend transactional and receiving APIs, a TipTap rich composer, and Turborepo workspace packages (`@hustlemail/config` and `@hustlemail/cli`) backed by 66 commits and 6 automated test suites on its main branch. To disambiguate across sibling email experiments in the same portfolio, Hustlemail (`mail.hustlelaunch.com`) is the live Next.js, Convex, Clerk, and Resend multi-domain email application—distinct from both the earlier archived `hustlemail-com` marketing shell and the standalone `codemail` prototype.
+This engineering guide documents the production architecture I built behind [Hustlemail](https://mail.hustlelaunch.com), a multi-domain email and webmail SaaS built on Next.js 16.1.6, React 19, Tailwind CSS v4, Convex (24 tables), Clerk authentication and feature entitlements, Resend transactional and receiving APIs, a TipTap rich composer, and Turborepo workspace packages (`@hustlemail/config` and `@hustlemail/cli`) backed by 66 commits and 6 automated test suites on its main branch. To disambiguate across sibling email experiments in the same portfolio, Hustlemail (`mail.hustlelaunch.com`) is the live Next.js, Convex, Clerk, and Resend multi-domain email application—distinct from both the earlier archived `hustlemail-com` marketing shell and the standalone `codemail` prototype.
 
 Mail delivery, domain provisioning, and webmail state cross six explicit boundaries: Next.js 16 `proxy.ts` shields authenticated `/mail` and `/dashboard` routes while keeping public acquisition, comparison, and pricing routes outside Clerk handshakes; Convex Node actions generate per-domain RSA-2048 DKIM keys encrypted at rest with HKDF-SHA256 and AES-256-GCM while bounded DNS crons verify propagation with compare-and-swap fencing tokens; server-to-server HMAC tokens gate Resend custom-domain syncing, dual-verified custom sending, and self-only test emails; pure Web Crypto Svix verifiers route inbound mail and outbound delivery webhooks without leaking BCC recipients or touching sibling apps on the same Resend account; dual-layer draft autosave pairs with a 23-hour idempotent outbound retry queue; and auth-scoped Convex File Storage streams attachments with zero public CDN URLs alongside 18 database indexes on `messages` and single-budget cascade cleanup.
 
@@ -34,7 +54,7 @@ Mail delivery, domain provisioning, and webmail state cross six explicit boundar
 6. [Chapter 6: Public SEO routes, unlimited-mailbox estimator, and static OG cards](#chapter-6-public-seo-routes-unlimited-mailbox-estimator-and-static-og-cards)
 7. [Chapter 7: Config-as-code monorepo, verification suites, and honest scope](#chapter-7-config-as-code-monorepo-verification-suites-and-honest-scope)
 8. [Production readiness checklist](#production-readiness-checklist)
-9. [Next steps](#next-steps)
+9. [Reference links](#reference-links)
 
 ## Chapter 1: Per-domain RSA-2048 DKIM keygen, encryption, and rotation
 
@@ -315,7 +335,7 @@ The interactive flat-rate versus per-seat estimator lives in `apps/web/lib/mailb
 
 Social preview cards for `/pricing`, `/compare`, `/use-cases`, and `/demo` render through `apps/web/lib/og-card.tsx` as `force-static` Satori `1200x630` PNGs. The renderer uses zero `fetch()` calls, zero external font URLs, and zero remote image elements—making builds deterministic and offline-safe—and explicitly sets lowercase `cache-control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800` (`OG_IMAGE_CACHE_CONTROL`) so unhashed PNG routes never inherit `@vercel/og`'s 1-year `immutable` header.
 
-> **Going deeper on technical SEO and crawl isolation:** If you are auditing middleware boundaries, pre-JavaScript vs rendered HTML, dynamic sitemaps, JSON-LD structured data, and answer-engine discovery like the public acquisition hubs above, Michael's separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) covers technical SEO, AEO, and GEO verification end to end.
+> **Technical SEO and crawl isolation notes:** For auditing middleware boundaries, pre-JavaScript vs rendered HTML, dynamic sitemaps, JSON-LD structured data, and answer-engine discovery like the public acquisition hubs above, I keep the full checklist in my [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide).
 
 ## Chapter 7: Config-as-code monorepo, verification suites, and honest scope
 
@@ -359,12 +379,10 @@ Run these twelve checks before shipping a multi-domain Next.js, Convex, Clerk, a
 11. Eliminate `ctx.storage.getUrl` everywhere, stream attachments strictly through Clerk-authenticated HTTP actions with sandboxed headers and active-content sniffing, back message views with zero-filter indexes, and purge `domainDkimKeys` first in staged cascade deletes.
 12. Exclude public marketing, `/compare/*`, `/use-cases/*`, `/pricing`, and `/demo` routes from Clerk middleware, validate dynamic slugs with `Map.get`, use pure integer-cent math in estimators, and override immutable cache headers on unhashed static OG PNG routes.
 
-## Next steps
+## Reference links
 
-Building a multi-domain email, transactional delivery, or Next.js plus Convex SaaS product and want a direct architecture review of your DKIM/DNS pipeline, webhook isolation, or outbound retry invariants? [Book a 30-minute architecture review call](https://www.michaelchurley.com/book).
-
-- **Explore the live product:** Inspect the multi-domain webmail workspace, DNS wizard, and estimator at [Hustlemail](https://mail.hustlelaunch.com).
-- **Audit technical SEO and AEO end to end:** Explore Michael's separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) for middleware crawl hygiene, rendered HTML verification, structured data, and answer-engine discovery.
-- **Inspect agent-ready site architecture:** See how this site serves `/llms.txt`, `.md` twins, and MCP tools in [How this site is built for AI search and agents](https://www.michaelchurley.com/aeo).
+- **Live deployment:** The multi-domain webmail workspace, DNS wizard, and estimator run at [Hustlemail](https://mail.hustlelaunch.com).
+- **Technical SEO and AEO reference:** My separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) documents middleware crawl hygiene, rendered HTML verification, structured data, and answer-engine discovery.
+- **Agent-ready site architecture:** Notes on how this site serves `/llms.txt`, `.md` twins, and MCP tools live at [How this site is built for AI search and agents](https://www.michaelchurley.com/aeo).
 
 Which multi-domain email boundary has caused the trickiest production bug in your stack—coordinating DKIM and provider verification gates, keeping BCC and webhook isolation watertight across shared accounts, or preventing duplicate sends when provider timeouts blur idempotency windows?

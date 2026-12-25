@@ -22,13 +22,11 @@ const SITES = [
   { id: "web-jennings", url: "https://www.jenningscustomhomes.com" },
   { id: "web-monarch", url: "https://www.monarchmountainfoundations.com" },
   { id: "web-bestjeepdecals", url: "https://www.bestjeepdecals.com" },
-  { id: "web-barbquewagon", url: "https://www.barbquewagon.com" },
   { id: "web-hustleforms", url: "https://hustleforms.com" },
   { id: "web-uncap", url: "https://uncap.us" },
   { id: "web-delaterrestore", url: "https://www.delaterrestore.com" },
   { id: "web-appestatesales", url: "https://www.appestatesales.com" },
   { id: "web-waynesville-zaxbys", url: "https://waynesville.yourzaxbys.com" },
-  { id: "web-mybathroomconversion", url: "https://www.mybathroomconversion.com" },
   { id: "web-santabox", url: "https://www.santabox.org" },
   { id: "web-thenationalnc", url: "https://www.thenationalnc.com" },
   { id: "web-modern-design-playground", url: "https://mdp-seven.vercel.app" },
@@ -56,7 +54,7 @@ function transcode(input, output) {
       "-an",
       output,
     ],
-    { stdio: "inherit" }
+    { stdio: "inherit" },
   );
   return r.status === 0;
 }
@@ -116,4 +114,7 @@ for (const site of SITES) {
 }
 
 await browser.close();
-console.log("done", readdirSync(DEST).filter((f) => f.startsWith("web-") && f.endsWith(".mp4")).length);
+console.log(
+  "done",
+  readdirSync(DEST).filter((f) => f.startsWith("web-") && f.endsWith(".mp4")).length,
+);

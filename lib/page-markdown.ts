@@ -6,6 +6,7 @@ import { CATEGORIES, listPieces } from "@/lib/portfolio/pieces";
 import { resumeMarkdown } from "@/lib/resume";
 import { PROFILE, SITE_URL } from "@/lib/site-profile";
 import { bigThree, plans, stackFeatures, testimonials, trustStats } from "@/lib/vizible";
+import { WRAPPED_2026 } from "@/lib/wrapped-2026-data";
 
 function source(path: string) {
   return `Source: ${SITE_URL}${path}`;
@@ -21,6 +22,7 @@ function indexMarkdown() {
 
 ## More on this site
 
+- [2026 Wrapped](${SITE_URL}/wrapped/2026) ([Markdown](${SITE_URL}/wrapped/2026.md))
 - [Portfolio](${SITE_URL}/portfolio) ([Markdown](${SITE_URL}/portfolio.md))
 - [Blog](${SITE_URL}/blog) ([Markdown](${SITE_URL}/blog.md))
 - [Nightly](${SITE_URL}/nightly) ([Markdown](${SITE_URL}/nightly.md))
@@ -29,11 +31,11 @@ function indexMarkdown() {
 }
 
 function bookMarkdown() {
-  return `# Book a Meeting
+  return `# Book a Call
 
 ${source("/book")}
 
-Schedule a 30-minute call with ${PROFILE.name} to discuss business opportunities, technology projects, or collaboration ideas.
+Grab 30 minutes with ${PROFILE.name} to talk technical SEO, AEO/GEO, software builds, or local search in Western North Carolina.
 
 - Booking form: ${PROFILE.bookingUrl}
 - Email: [${PROFILE.email}](mailto:${PROFILE.email})
@@ -228,7 +230,7 @@ Append \`.md\` to any page path to get that page's content as Markdown, generate
 - \`/resume.md\` (resume only)
 - \`/blog\` -> \`/blog.md\`, \`/blog/<slug>\` -> \`/blog/<slug>.md\`
 - \`/portfolio\` -> \`/portfolio.md\`
-- \`/book\` -> \`/book.md\`, \`/vizible\` -> \`/vizible.md\`, \`/omadesign\` -> \`/omadesign.md\`
+- \`/book\` -> \`/book.md\`, \`/vizible\` -> \`/vizible.md\`, \`/omadesign\` -> \`/omadesign.md\`, \`/wrapped/2026\` -> \`/wrapped/2026.md\`
 - \`/aeo\` -> \`/aeo.md\`
 - \`/nightly\` -> \`/nightly.md\`, \`/nightly/report/<YYYY-MM-DD>\` -> \`/nightly/report/<YYYY-MM-DD>.md\`
 
@@ -310,6 +312,35 @@ function aeoMarkdown() {
   return `# How this site is built for AI search and agents\n\n${source("/aeo")}\n\n${AEO_INTRO}\n\n${groups}\n\n## FAQ\n\n${faq}\n`;
 }
 
+function wrapped2026Markdown() {
+  const h = WRAPPED_2026.headline;
+  const s = WRAPPED_2026.social;
+  return `# ${WRAPPED_2026.meta.title}
+
+${source("/wrapped/2026")}
+
+Window: ${WRAPPED_2026.meta.windowLabel} (${WRAPPED_2026.meta.timezone})
+
+## Headline Numbers
+
+- Local human commits (4-machine fleet — m1pro16, m1Pro13, hpeliteclient, intelpro, SHA-deduplicated): ${h.humanCommits.toLocaleString("en-US")} (+ ${h.agentCommits.toLocaleString("en-US")} T3 agent checkpoints on m1pro16 = ${h.combinedCommits.toLocaleString("en-US")} combined)
+- GitHub contributions: ${h.githubContributions.toLocaleString("en-US")} (${h.githubCommits.toLocaleString("en-US")} commits, ${h.githubPrs} PRs, ${h.githubIssues} issues, ${h.githubReposCreated} repos created, ${h.githubRestricted.toLocaleString("en-US")} private)
+- Active local repos: ${h.activeRepos} · Active days: ${h.activeDaysLocal} local / ${h.activeDaysGithub} GitHub
+- Longest streak: ${h.longestStreakDays} days (ended ${h.longestStreakEnded}) · Busiest day: ${h.busiestDayLabel} (${h.busiestDayLocal} local commits)
+- Tagged releases: ${h.releasesLabel} · Vercel projects: ${h.vercelProjects} · T3 Code: ${h.t3Projects} projects / ${h.t3Threads} threads
+- Published blog posts: ${h.publishedBlogPosts} (${h.blogPosts2026} dated 2026) · Nightly stand-up reports: ${h.nightlyReports} (${h.nightlyRange})
+
+## Social (${s.handle} on X)
+
+- ${s.postsTotal} posts (${s.original} original, ${s.replies} replies, ${s.quotes} quotes, ${s.reposts} reposts) across ${s.activeDays} active days
+- ${s.impressions.toLocaleString("en-US")} impressions, ${s.likes} likes, ${s.repliesReceived} replies, ${s.bookmarks} bookmarks on non-repost posts
+
+## Coding Personality
+
+**${WRAPPED_2026.personality.archetype}** — ${WRAPPED_2026.personality.description}
+`;
+}
+
 const STATIC_PAGES: Record<string, () => string> = {
   aeo: aeoMarkdown,
   "": indexMarkdown,
@@ -320,6 +351,7 @@ const STATIC_PAGES: Record<string, () => string> = {
   portfolio: portfolioMarkdown,
   omadesign: omadesignMarkdown,
   vizible: vizibleMarkdown,
+  "wrapped/2026": wrapped2026Markdown,
 };
 
 /** Resolve a site path (without ".md") to Markdown, or null when there is no such page. */
@@ -353,6 +385,7 @@ export async function fullSiteMarkdown() {
     portfolioMarkdown(),
     vizibleMarkdown(),
     omadesignMarkdown(),
+    wrapped2026Markdown(),
     aeoMarkdown(),
     await nightlyMarkdown(),
     agentsMarkdown(),

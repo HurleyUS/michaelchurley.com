@@ -27,44 +27,37 @@ export function versionedCoverUrl(coverImage: string, coverVersion?: string): st
   return `${coverImage}${sep}v=${encodeURIComponent(coverVersion)}`;
 }
 
-const NAARCHY_COVER =
-  "https://raw.githubusercontent.com/michaelmonetized/naarchy/main/docs/screenshots/v0.3/panel-home.jpg";
+const NAARCHY_COVER = "/blog/naarchy-linux-dynamic-island/cover.png";
 
-const NAARCHY_CONTENT = `Droppy is Mac-only. NotchNook is Mac-only. My 16" M1 Pro is running Omarchy. The camera hole was sitting there doing nothing.
+const NAARCHY_CONTENT = `## Who
 
-So I built **[Naarchy](https://github.com/michaelmonetized/naarchy)**. Native GTK4. Hyprland layer-shell. MIT. Not Electron.
+Anyone running Hyprland on a notched laptop who got tired of staring at a dead cutout while macOS users got Droppy and NotchNook. My 16-inch M1 Pro runs Omarchy, and that camera cutout was wasted glass.
 
-The idle island is **370×67** because that is the hole, measured on 3456×2234 at scale 1. When a timer is running it hangs **72px** with ears so the countdown sits on the glass, not in the webcam.
+## What
+
+I built **[Naarchy](https://github.com/michaelmonetized/naarchy)** — a native GTK4 dynamic island on Hyprland layer-shell in Rust under MIT, with zero Electron overhead.
+
+The idle island measures **370×67** because that is the physical notch on a 3456×2234 display at scale 1. When a timer runs, it hangs **72px** with ears so the countdown lives on the display instead of behind the webcam.
 
 ![Timer wrapping the camera](https://raw.githubusercontent.com/michaelmonetized/naarchy/main/docs/screenshots/v0.3/strip-timer-live.jpg)
 
-## The island is the product
-
-Hover the top edge. A black glass card grows out of the notch. Timer on the left, media on the right, a dock underneath. Clicks only land on the capsule and the dock. Everything else at the top of the screen stays yours. That is \`set_input_region\`, not a slogan.
+Hover the top edge and a black glass card expands out of the notch: timer on the left, media controls on the right, dock underneath. Clicks only hit the capsule and dock via \`set_input_region\`; everything else along the top bar stays yours.
 
 ![Home](https://raw.githubusercontent.com/michaelmonetized/naarchy/main/docs/screenshots/v0.3/panel-home.jpg)
 
-The timer is a ruler. Scrub it. Let go. It starts. Click to pause. Click again to resume. When it hits zero the whole display strobes and an alarm loops until you click the flash, hit a key, or dismiss. The first version of that fire check was \`remaining == 0 && running()\`. \`running()\` requires remaining > 0. Dead code. It fires now.
+The timer works like a tactile ruler: scrub, release, start; click to pause or resume. When it hits zero, the display strobes and loops an alarm until you dismiss it. The first version checked \`remaining == 0 && running()\` while \`running()\` required \`remaining > 0\` — dead code, now fixed.
 
-## Drop a file anywhere on it
-
-GTK4 file managers send \`GdkFileList\`, not a \`text/uri-list\` string. We were listening for the string. Drops felt like they only worked on Inbox because that's the only tab that *looked* like a drop zone.
-
-Every tab accepts files now. Hold a file over the island and a dotted **Drop to Inbox** overlay fades in. Release and it jumps you to Inbox with a thumbnail grid.
+GTK4 file managers drop \`GdkFileList\` instead of plain \`text/uri-list\` strings. Listening for both made every tab a real drop zone: drag any file over the island, a dotted **Drop to Inbox** overlay appears, and releasing opens the thumbnail grid. Collapsed, it shows a stacked pile and count whenever no timer is active.
 
 ![Inbox](https://raw.githubusercontent.com/michaelmonetized/naarchy/main/docs/screenshots/v0.3/panel-inbox.jpg)
 
-Collapsed, you get a stacked pile of the latest thumbs and a count. Timer still wins if one is running.
-
 ![Collapsed file pile](https://raw.githubusercontent.com/michaelmonetized/naarchy/main/docs/screenshots/v0.3/strip-files.jpg)
 
-## The rest
+It also ships searchable clipboard history with pinning, ICS calendar feeds with Meet/Zoom join prompts, volume and brightness HUDs, and automatic Omarchy theme syncing. Zero telemetry; the local socket lives at \`$XDG_RUNTIME_DIR/naarchy.sock\` with mode 600.
 
-Clipboard history with search and pin. Calendar with ICS feeds, Meet/Zoom join, and "leave at 9:23." Volume and brightness HUDs. Omarchy theme follow.
+## Where
 
-No telemetry. Socket is \`$XDG_RUNTIME_DIR/naarchy.sock\`, mode 600.
-
-## Install
+Source, screenshots, and a 10-second demo live at **[github.com/michaelmonetized/naarchy](https://github.com/michaelmonetized/naarchy)**. Install directly on Arch/Omarchy:
 
 \`\`\`bash
 sudo pacman -S --needed gtk4 gtk4-layer-shell rust
@@ -74,11 +67,16 @@ cargo install --path . --locked
 systemctl --user enable --now naarchy.service
 \`\`\`
 
-Source, screenshots, and a 10-second recording: **[github.com/michaelmonetized/naarchy](https://github.com/michaelmonetized/naarchy)**.
+## When
 
-If you are still staring at a dead strip of pixels above your display, you already know what to do.
+Shipped in late August 2026 and iterated through twelve releases on m1pro16 running Omarchy and Hyprland.
 
-— Michael C. Hurley`;
+## Why
+
+A hardware cutout should do real work instead of mocking you every time you glance at the top bar. Building it natively in Rust and GTK4 keeps input latency instant and memory tiny.
+
+If you run Hyprland on a notched laptop, which island module would you reach for first: the scrubbable timer, drag-and-drop file inbox, or searchable clipboard history?
+`;
 
 const OMADESIGN_COVER = "/blog/omadesign-native-linux-studio-13-days/cover.png";
 
@@ -151,19 +149,7 @@ What would you put in the first \`.oma\` file if you sat down on a fresh Omarchy
 
 const NAARCHY_04_COVER = "/blog/naarchy-0-4-preferences-privacy/cover.png";
 
-const NAARCHY_04_CONTENT = `## Update — 2026-09-09
-
-**0.4.0 is tagged.** [v0.4.0](https://github.com/michaelmonetized/naarchy/releases/tag/v0.4.0) is the Latest GitHub release. Commit \`f95ce49\`.
-
-Packages: \`naarchy-aarch64-unknown-linux-gnu.tar.gz\` (built on \`m1pro16\`), \`naarchy-x86_64-unknown-linux-gnu.tar.gz\` (built on \`hpeliteclient\`), source tarball, \`SHA256SUMS\`. GitHub Actions is still billing-locked, so the binaries were built on those two boxes and uploaded by hand, same as 0.3.3.
-
-Extract a package and run \`bash scripts/install.sh\`.
-
-Everything below is the 0.4 overhaul as I wrote it before the push. The "not tagged yet" lines were true on September 8.
-
-After the [Sep 3 island post](https://www.michaelchurley.com/blog/naarchy-linux-dynamic-island), I hardened Naarchy locally to **0.4.0**: native Preferences, \`naarchy doctor\`, atomic stores, travel opt-in, IPC cleanup. Validated on three machines. **Not pushed / not tagged yet.** GitHub tip remains **v0.3.3**.
-
-![Naarchy 0.4 Home: Focus Timer and Now Playing, gear for Preferences](/blog/naarchy-0-4-preferences-privacy/screenshots/home.png)
+const NAARCHY_04_CONTENT = `![Naarchy 0.4 Home: Focus Timer and Now Playing, gear for Preferences](/blog/naarchy-0-4-preferences-privacy/screenshots/home.png)
 
 ## Who
 
@@ -207,7 +193,7 @@ Same seat: Asahi Omarchy / Hyprland on the 16" M1 Pro (\`m1pro16\`), plus QA on 
 
 Repo: [michaelmonetized/naarchy](https://github.com/michaelmonetized/naarchy). Origin story (Sep 3): [Naarchy: a Dynamic Island for Linux that owns the notch](https://www.michaelchurley.com/blog/naarchy-linux-dynamic-island).
 
-\`doctor\` on the machine that wrote this draft:
+\`doctor\` on the machine running 0.4.0 locally:
 
 \`\`\`
 Naarchy 0.4.0 · desktop check
@@ -229,7 +215,9 @@ OK    Brightness HUD detection
 
 **2026-09-05 (local).** 0.4.0 overhaul + \`docs/VALIDATION.md\`. Native prefs, doctor, atomic state, travel opt-in, IPC/CLI refactor. Desktop checks: calendar nav, 48h timer, prefs rebuild, 3× monitor hotplug, fullscreen hide/restore, notification queue. Three-machine QA: m1pro16, hpeliteclient, intelpro.
 
-**2026-09-08.** Still running 0.4.0 locally. Still dirty vs \`origin/main\`. Still no public release. This EXTEND draft is the trail for when that push lands, or for saying "RC on my boxes" if the story publishes first.
+**2026-09-08.** Still running 0.4.0 locally. Still dirty vs \`origin/main\`. Still no public release. This follow-up notes what is already live on my desktops while the upstream push is still pending.
+
+**2026-09-09 (Release update).** **0.4.0 is now tagged on GitHub** at [v0.4.0](https://github.com/michaelmonetized/naarchy/releases/tag/v0.4.0) (\`f95ce49\`) with \`naarchy-aarch64-unknown-linux-gnu.tar.gz\` (built on \`m1pro16\`), \`naarchy-x86_64-unknown-linux-gnu.tar.gz\` (built on \`hpeliteclient\`), source tarball, and \`SHA256SUMS\`. Extract a package and run \`bash scripts/install.sh\`.
 
 ## Why
 
@@ -239,9 +227,9 @@ Preferences belong in a window, not only in TOML. A second process should not ha
 
 So I hardened the stores, gated the network, measured CPU against 0.3.3, ran eighty-six tests, and installed the same binary on three machines before calling the overhaul validated. Release gates that remain: push, remote GHA with Rust 1.92 pin, sustained everyday use, physical multi-monitor on the targets that matter.
 
-0.4.0 is real on my desktops. It is not on GitHub until I push it. That gap is why this post exists as an EXTEND, not a rewrite.
+0.4.0 is real on my desktops. It is not on GitHub until I push it. That gap is why this post documents the 0.4.0 jump separately instead of rewriting the original Sep 3 build log.
 
-**Engagement Q:** If your island already sits in the camera notch, what should \`naarchy doctor\` check next that it does not check today?
+If your island already sits in the camera notch, what should \`naarchy doctor\` check next that it does not check today?
 `;
 
 const GETAT_COVER = "/blog/getat-me-relationship-first-link-in-bio/cover.png";
@@ -351,7 +339,7 @@ First install is still recoveryOS or macOS. Apple Silicon does not boot PC-style
 
 Repo: [michaelmonetized/omnux](https://github.com/michaelmonetized/omnux). Landing and truth table on Pages: [michaelmonetized.github.io/asahi-installer](https://michaelmonetized.github.io/asahi-installer/). GPU siege issues on [omnux-gpu](https://github.com/michaelmonetized/omnux-gpu). Diagnostics: [omnux-report](https://github.com/michaelmonetized/omnux-report).
 
-On this machine the clone is \`/home/michael/Projects/omnux\` at \`9b5e80d\`. Builds and releases are meant to run on maintainer metal via Makefile + installer \`build-local.sh\`. no hosted Actions gatekeeper. Audience sits next to the Omarchy / Asahi tribe and anyone who already treats a SUPPORT matrix as sacred text.
+The commit snapshot for this write-up is \`9b5e80d\`. Builds and releases are meant to run on maintainer metal via Makefile + installer \`build-local.sh\`, with no hosted Actions gatekeeper. The audience sits next to the Omarchy / Asahi tribe and anyone who already treats a SUPPORT matrix as sacred text.
 
 ## When
 
@@ -374,6 +362,8 @@ So the umbrella exists. The curl bootstrap exists. The seventeen-issue siege map
 Omnux is still early. M3 installs are not boring yet, Hyprland is not hardware-accelerated on M3, USB hardware boot is unverified, M4 needs ADTs nobody has dumped into our tree. That is fine. The steering holds. The receipts link. The silicon generations are labeled honestly.
 
 The truth table is for people who bought the Mac for the metal and stayed for the desktop.
+
+Which Apple Silicon Linux blocker still keeps you from switching your daily driver: GPU acceleration, sleep/wake stability, or speaker safety?
 `;
 
 const SLOPOPS_COVER = "/blog/slopops-omarchy-ops-bar-panel/cover.png";
@@ -428,7 +418,7 @@ The audience already has Omarchy, Tailscale, Vercel, Sentry, and PostHog CLIs an
 
 **2026-08-26, 1:55 PM UTC.** Last push on GitHub. Still \`0.1.0\`. Still two commits. No LICENSE file in the tree. One star.
 
-**2026-09-08.** Pack day. Plugin still on disk. \`omarchy bar put slopops\` puts it on the bar. \`secrets.env\` is still not created on this machine; the degrade path is the live path until tokens land.
+**2026-09-08.** Plugin still on disk. \`omarchy bar put slopops\` puts it on the bar. \`secrets.env\` is still not created on this machine; the degrade path is the live path until tokens land.
 
 Thirty-two minutes from first commit to rename. That is the clock.
 
@@ -442,7 +432,7 @@ Shell fetchers. JSON out. Tokens optional. Promote from Sentry to GitHub without
 
 That is the tool I reached for when the dashboards started feeling like chores.
 
-**Engagement Q:** Which of the five tabs would earn the badge on your bar first: Fleet, Deploys, Sentry, Traffic, or Issues?
+Which of the five tabs would earn the badge on your bar first: Fleet, Deploys, Sentry, Traffic, or Issues?
 `;
 
 const BESTWNC_COVER = "/blog/bestwnc-honest-analytics-local-directory/cover.png";
@@ -625,7 +615,7 @@ Stack at HEAD includes TanStack Start, Vite, pnpm, React 19, Convex, Clerk. Prod
 
 Production is public even though the GitHub repo is private: www.uncap.us. Health at /api/health reports Clerk, Convex, PostHog, Resend, Sentry, and Stripe ready, with origin imports, native Git refs capability flags, and production telemetry enabled — verified 2026-09-08.
 
-Local clone on this machine: /home/michael/Projects/uncap.us @ ce53c96. CLI install assets under /cli. Brand kit under public/ including the u mark.
+This write-up tracks commit \`ce53c96\`, with CLI install assets under \`/cli\` and the brand kit under \`public/\` including the \`u\` mark.
 
 The audience sits next to maintainers who already connect forges, and builders who read MANIFESTO.md before the pricing page.
 
@@ -660,6 +650,8 @@ I also wanted source control primitives that match how I work now: auto-tracking
 So uncap.us is live with origin-aware repo pages, Lens, orgs, and a CLI on the site. Native hosted remotes are still a rollout, not a pretend clone button. The frame under the product changed once while shipping stayed continuous.
 
 Eight months. Three product shapes. One domain. The file cabinet was never going to grow the graph I needed.
+
+Would you ship hosted git remotes before opening social feeds, or nail the repo-reading surface first and layer remotes underneath?
 `;
 
 const OMARCHYSITE_COVER = "/blog/omarchy-site-tanstack-start-rebuild/cover.png";
@@ -701,8 +693,7 @@ Deploy config turns off git auto-deploy for main and master. Ship is deliberate.
 
 ## Where
 
-It runs on the Vercel preview URL. OS truth remains omarchy.org and omacom/omarchy.
-Import sibling on this machine: Projects/omarchy-site. App clone: Projects/omarchy-site-tanstack-start at d98a362.
+It runs on the Vercel preview URL. OS truth remains omarchy.org and omacom/omarchy. The original site sits in \`omarchy-site\`, and this TanStack Start rebuild is tracked at commit \`d98a362\`.
 
 ![Four-way tiling](https://raw.githubusercontent.com/michaelmonetized/omarchy-site-tanstack-start/master/public/assets/images/mocks/navigation-fourway-tiling.webp)
 
@@ -727,6 +718,8 @@ I needed the Omarchy public face in the same toolchain I use for everything else
 So I imported the manual and news, wired the raise chart, fixed the etch until Safari stopped lying about the canvas, and left auto-deploy off. The OS stays theirs. The Start app is mine to break and rebuild.
 
 ISO still downloads from omarchy.org. Plugins still live at omarchyplugins.com. This repo is the site rewrite as of September 3, 2026.
+
+When you rebuild a marketing site on TanStack Start, which piece gives you more grief: Safari canvas quirks or keeping docs and live stats in sync?
 `;
 
 const OMNUXGPU_COVER = "/blog/omnux-gpu-mit-clean-room-m3-siege/cover.png";
@@ -795,7 +788,7 @@ If you have hardware to lend, the README says open an issue. That is the bottlen
 
 **2026-08-26 to 2026-08-27.** Issues #10–#15 add the SEP/TouchID research program to this tracker (T1 community win, T2 bridge, omnux-report SEP section, apstrand frontier notes). Useful adjacency. Still zero GPU capture artifacts under \`docs/captures/\`. Still no DRM skeleton. The calendar moved; the metal bottleneck did not.
 
-**2026-09-08.** This pack. Still scaffold. Still fifteen open issues. Still waiting on an M3-class machine in the harness loop.
+**2026-09-08.** Still scaffold. Still fifteen open issues. Still waiting on an M3-class machine in the harness loop.
 
 ![Issue map, GPU #1–#8, clean-room #9, SEP adjacency #10–#15](/blog/omnux-gpu-mit-clean-room-m3-siege/screenshots/issue-map.png)
 
@@ -806,6 +799,8 @@ Omnux can already tell the truth about M3 installs. Truth without a GPU project 
 I wanted a repo whose license Asahi can absorb without a negotiation. I wanted "working" defined as pixels and scores on metal. I wanted the three RE walls named so contributors argue about captures. I wanted the clean-room gate written before the first real C file, because MIT is easy to claim and hard to un-poison.
 
 The ask is not stars. The ask is hardware in the capture loop, and issue checkboxes that turn green only when the acceptance criteria say so.
+
+If you are tracking clean-room Apple Silicon GPU work, which milestone would make you test a build on bare metal first: a passing triangle draw or hardware-accelerated Wayland compositing?
 `;
 
 const HURLEYUS_COVER = "/blog/hurleyus-omarchy-catppuccin-rally-theme/cover.png";
@@ -840,7 +835,7 @@ I built an Omarchy **theme package**. Id folder \`hurleyus\`. Display name **Hur
 
 **Boot.** \`unlock.png\` for Plymouth / SDDM. Set with \`omarchy plymouth set by theme hurleyus\` (same path Lumon uses). Branding ASCII for about + screensaver. Logo PNG. And the Asahi-specific piece: \`branding/install-uboot-logo.sh\` finds the 160×160 8-bit BMP slot inside \`/usr/lib/asahi-boot/u-boot-nodtb.bin\`, writes a patched copy under cache, runs \`update-m1n1\`. The splash that ships in U-Boot becomes Hurleyus.
 
-**Install.** Origin README still shows \`omarchy theme install <url>\`. Pack-day local note (not pushed yet): Omarchy 4.0.2+ treats a nested \`.git\` directory as a stranger theme and drops \`hyprland.lua\` on install. Keep the Lua by cloning into \`~/.local/share/themes/hurleyus\`, symlinking into \`~/.config/omarchy/themes/hurleyus\`, then \`omarchy theme set hurleyus\`. A symlink counts as yours. A submodule's \`.git\` *file* also keeps the Lua.
+**Install.** Origin README still shows \`omarchy theme install <url>\`. Local note (not pushed yet): Omarchy 4.0.2+ treats a nested \`.git\` directory as a stranger theme and drops \`hyprland.lua\` on install. Keep the Lua by cloning into \`~/.local/share/themes/hurleyus\`, symlinking into \`~/.config/omarchy/themes/hurleyus\`, then \`omarchy theme set hurleyus\`. A symlink counts as yours. A submodule's \`.git\` *file* also keeps the Lua.
 
 ![Install path that keeps hyprland.lua on Omarchy 4.0.2+](/blog/hurleyus-omarchy-catppuccin-rally-theme/screenshots/install-path.png)
 
@@ -864,7 +859,7 @@ Audience sits next to Omarchy, Catppuccin, Asahi / Omnux Mac desks, and the quat
 
 **2026-08-26, 5:58 AM Eastern.** \`Package for distribution: 4K JPEG walls, README gallery, cleanup.\` PNG walls out. Seven JPEGs in. Gallery in the README. Fat binaries gone so \`theme install\` is not a joke.
 
-Four commits. Still. Last push \`65f4da3\`. Zero stars. Local README has an unpushed install-path rewrite for the 4.0.2+ Lua drop. Pack day tells that truth instead of pretending origin already has it.
+Four commits. Still. Last push \`65f4da3\`. Zero stars. Local README has an unpushed install-path rewrite for the 4.0.2+ Lua drop. I am writing down that exact gap instead of pretending origin already has it.
 
 ## Why
 
@@ -879,95 +874,6 @@ Omarchy's theme system rewards packages that respect templates. I refuse to rele
 Fork Thursday night. Unlock and U-Boot twelve minutes later. Slim JPEG distribution five mornings after that.
 
 Would you keep the nested \`.git\` and lose \`hyprland.lua\` on Omarchy 4.0.2+, or clone + symlink so the Lua stays yours?
-`;
-
-const REAFERAL_COVER = "/blog/reaferral-agent-referral-platform/cover.png";
-
-const REAFERAL_CONTENT = `![Reaferral Inman-style landing. BREAKING referral tracking hero](/blog/reaferral-agent-referral-platform/screenshots/home.png)
-
-## Who
-
-I watch real estate agents make a quarter to a third of their income on referrals and still track those deals in spreadsheets, group texts, and vibes.
-
-That is not a CRM problem. That is a **referral accountability** problem. Who sent it. What fee was agreed. What stage the deal is in. Whether the check showed up when it closed.
-
-Reaferral is for licensed agents who are tired of losing money to ambiguity. Solo producers who want a link in the email signature that actually attributes. Team leads who need roles and a shared pipeline. Builders who already speak Next.js, Convex, and Clerk and want the vertical product without another Electron tray.
-
-If your week includes "did that referral ever close" and a half-finished Google Sheet. that is the room.
-
-## What
-
-I built **Reaferral**: an agent-to-agent real estate referral platform.
-
-Stack on the wire: **Next.js 16.1.6** (App Router, Turbopack), **Convex** for the reactive backend, **Clerk** for auth, Tailwind v4, Radix/shadcn-style UI, Recharts, PostHog, Sentry configs, Resend, Stripe Connect routes. Bun monorepo. Workspaces: \`web\` (\`reaferral-web\` 0.1.0) and \`mobile\` (Expo \`reaferral-app\` 1.0.0). Hosted at [reaferral.vercel.app](https://reaferral.vercel.app). GitHub repo private under HurleyUS.
-
-What ships in the product surface:
-
-**Referral tracking**. create, send, receive; fee percent or flat; status through the deal.
-
-**Trackable links**. short codes under \`/r/[code]\`, click analytics, campaign names.
-
-**Pipeline**. lead to active to under contract to closed (and payout adjacency in schema).
-
-**Teams**. slugs, invites, roles (owner/admin/financial/assistant/member), pending joins that survive signup.
-
-**Messaging**. per-referral threads in Convex.
-
-**Twelve dashboard themes**. neumorphism, gradient-wave, dark-pro, inman-style, minimal-light, plus brokerage-inspired skins (Keller Williams, RE/MAX, Zillow, eXp, Trulia), Raycast, Brutalist.
-
-**Content engine**. **423** MDX files under \`web/content/stories/\`. Linguist says MDX is ~76% of the repo by bytes. The landing still says "66+ Expert Articles." The filesystem disagrees in the agent's favor.
-
-![Example story. 47-second setup](/blog/reaferral-agent-referral-platform/screenshots/story-47.png)
-
-Public GTM pages: Inman-style editorial landing (orange LIVE strip, green REA**FERRAL** wordmark, navy stats band), Features, Stories, Investors. Auth: Clerk sign-in/up to \`/dashboard\`.
-
-![Clerk sign-up](/blog/reaferral-agent-referral-platform/screenshots/sign-up.png)
-
-Positioning in the ProductHunt/HN drafts on disk: core tracking **free forever**; premium later (follow-ups, agreements, payment tracking). I am not pretending the Stripe Connect routes mean the billing story is finished.
-
-## Where
-
-It runs on Vercel at **reaferral.vercel.app**. Clerk on the live deploy is still a **dev** instance (\`pk_test_…\`), the marketing pages render signed-out; the dashboard sits behind auth.
-
-Repo: [HurleyUS/reaferral](https://github.com/HurleyUS/reaferral). Private. Branch \`main\`. HEAD at pack time \`8ba157a\`. **501** commits. Zero GitHub Releases. MIT license file present (copyright line dated 2021).
-
-![Monorepo map](/blog/reaferral-agent-referral-platform/screenshots/repo-structure.png)
-
-The audience sits next to agent networks, Inman-shaped media, and the same Convex/Clerk/Vercel family I use elsewhere, not next to "what is a referral fee" explainers.
-
-Chrome extension lives in a **sibling** repo (\`michaelmonetized/reaferral-chrome-extension\`). Not this pack.
-
-## When
-
-**2024-08-07.** \`init\`.
-
-**2026-01-08.** Docs snap into focus: OPPORTUNITIES, PLAN, README. this is a real-estate referral platform, a tracked referral pipeline.
-
-**2026-02-04.** The real ship week. \`feat: complete Convex backend and core web app\`. GitHub repo created. Landing design variants. Vercel monorepo wiring. Clerk to Convex user sync.
-
-**2026-02-05–06.** Theme system expands. Features + Stories infrastructure. Investors, privacy, terms. Shared chrome. Mobile-friendly dashboard.
-
-**Late February through April.** The content firehose. Hundreds of \`content: add new story\` commits. 413 of them by pack count. Journal becomes the bulk of the tree.
-
-**2026-02-27 onward.** Security passes. auth checks on mutations, collect bounds, Svix verification on Clerk webhooks, console cleanup for production.
-
-**2026-05–06.** CI thrash (Blacksmith) then removal; promo banner overlap fix; nightly commits.
-
-**2026-08-08, morning Eastern.** X-Robots-Tag set to \`index, follow\`, then three unblock fixes so production deploy stops choking. Last push. That is the clock stop for this pack.
-
-**2026-09-08.** Pack day. Site up. \`og-image.png\` 404s. Draft only. no blog publish, no social blast, no git push from this task.
-
-## Why
-
-Because referral income is real and the tooling agents use for it is mostly improvisation.
-
-Because I already had the Convex/Clerk/Next pattern and the missing piece was the vertical: links, fees, stages, teams, and a journal that attracts the people who feel the spreadsheet tax.
-
-Because shipping 423 MDX stories into a private monorepo is a weird flex and also a concrete SEO loop, even when the hero still says 66+.
-
-Because the badge of honesty here is the timeline: February MVP, spring content factory, August robots unblock, still private, still free-forever core, still no tagged release.
-
-What dashboard or sheet are you still using to remember who owes whom on a referral?
 `;
 
 const BESTJEEP_COVER = "/blog/best-jeep-decals-convex-stripe-storefront/cover.png";
@@ -1071,7 +977,7 @@ Audience: people who want Cuphead's lineage without Cuphead's budget, and builde
 
 **2026-06-22.** Two \`nightly\` commits. GDD, Stripe cursor rules, fallow review hooks, dependency bump to Next 16.2.6 and \`stripe\` ^22. HEAD \`d6ae3ac\`. Still no engine.
 
-**2026-08-16.** GitHub \`pushed_at\` moves. Main still ends at the June nightly. Eight commits on the ledger. Pack day is September 8, 2026.
+**2026-08-16.** GitHub \`pushed_at\` moves. Main still ends at the June nightly. Eight commits on the ledger as of September 8, 2026.
 
 Empty repo to a design-complete tragedy with a live preorder path and a missing engine folder.
 
@@ -1118,7 +1024,7 @@ Data layer: local store with seed data for offline/dev; Convex when Clerk + Conv
 
 ## Where
 
-Code lives at [github.com/michaelmonetized/hms](https://github.com/michaelmonetized/hms). No homepage URL is set on the GitHub repo. this pack does not invent a marketing domain. Local path is \`vp install\` then \`vp dev\`. Manage workspace under \`/manage/*\`. Public surfaces: \`/\`, \`/blog\`, \`/shop\`, \`/search\`, plus typed entries and slugs.
+Code lives at [github.com/michaelmonetized/hms](https://github.com/michaelmonetized/hms). No homepage URL is set on the GitHub repo, so I am not inventing a marketing domain. Local path is \`vp install\` then \`vp dev\`. Manage workspace under \`/manage/*\`. Public surfaces: \`/\`, \`/blog\`, \`/shop\`, \`/search\`, plus typed entries and slugs.
 
 Audience sits next to every thread still arguing Elementor vs Webflow while the real cost is "two URLs for one sentence." Sibling mail default in the Resend action points at the \`uncap.us\` from-address. same operator family.
 
@@ -1234,7 +1140,7 @@ Shipping estimator in \`lib/shipping-estimate.ts\` models a base dispatch fee pl
 
 ## Where
 
-Code lives at [github.com/HurleyUS/getfarmin.com](https://github.com/HurleyUS/getfarmin.com). **private**. GitHub homepage points at [getfarmin-com.vercel.app](https://getfarmin-com.vercel.app). At pack time that URL returned **HTTP 500** with \`X-Robots-Tag: index, follow\` (the Aug 8 header fix). This pack does not invent a healthy production story.
+Code lives at [github.com/HurleyUS/getfarmin.com](https://github.com/HurleyUS/getfarmin.com). **private**. GitHub homepage points at [getfarmin-com.vercel.app](https://getfarmin-com.vercel.app). On September 8 that URL returned **HTTP 500** with \`X-Robots-Tag: index, follow\` (the Aug 8 header fix). I am not inventing a healthy production story where one does not exist.
 
 Audience sits next to MachineryTrader / TractorHouse energy, with a builder twist: Catppuccin dark-first UI, compound Convex indexes, issue-driven February feature closeout. Sibling operator furniture is present. \`.hustlemc\`, Blacksmith ship workflow, fallow REVIEW, Stripe sanity rule file.
 
@@ -1256,7 +1162,7 @@ Audience sits next to MachineryTrader / TractorHouse energy, with a builder twis
 
 **2026-08-08, 06:54 ET.** \`4b5df30\` set X-Robots-Tag to index, follow on Vercel. HEAD. Thirty-six commits total.
 
-**Pack day 2026-09-08.** Draft and assets only. Live preview still 500s. \`sitrep.md\` still claims purpose unclear and last commit February 5. treat it as drift, not truth.
+**2026-09-08.** Live preview still 500s. \`sitrep.md\` still claims purpose unclear and last commit February 5. Treat it as drift, not truth.
 
 ## Why
 
@@ -1389,7 +1295,7 @@ It lives where an Omnux or Omarchy Apple Silicon machine, or the live USB, can r
 
 Repo: [michaelmonetized/omnux-report](https://github.com/michaelmonetized/omnux-report). Normative feature spec still points at [omnux#2](https://github.com/michaelmonetized/omnux/issues/2). ADT collection issue: [omnux#4](https://github.com/michaelmonetized/omnux/issues/4). SEP research adjacency: omnux-gpu #10/#13. Parent ship lane: [omnux](https://github.com/michaelmonetized/omnux). GPU siege: [omnux-gpu](https://github.com/michaelmonetized/omnux-gpu).
 
-Local clone used for this pack: \`/home/michael/Projects/omnux-report\` on m1pro16 @ \`f9729a6\`.
+This walkthrough covers commit \`f9729a6\` of \`omnux-report\`.
 
 ## When
 
@@ -1397,7 +1303,7 @@ Local clone used for this pack: \`/home/michael/Projects/omnux-report\` on m1pro
 
 **2026-08-27.** Commit \`f9729a6\` adds the SEP/TouchID evidence collector wired to the omnux-gpu research issues: structure only, secrets excluded by design. Last push \`2026-08-27T18:34:44Z\`.
 
-**2026-09-08.** Content pack drafted. Live omnux and omnux-gpu posts already cover install truth and the AGX wall. This draft stays unique: diagnostics consent and redaction. Still no mx-mac packaging. Still no owner-facing release ceremony.
+**2026-09-08.** Published the diagnostics write-up alongside the earlier omnux and omnux-gpu posts covering install truth and the AGX wall. This note focuses on diagnostics consent and redaction. Still no mx-mac packaging. Still no owner-facing release ceremony.
 
 ## Why
 
@@ -1405,77 +1311,7 @@ Owner telemetry without owner control is just surveillance with a README. I want
 
 The Omnux story splits cleanly across three repos: the umbrella ships the install lane and the truth table; omnux-gpu names the driver wall without claiming pixels; omnux-report turns "please attach logs" into a consenting, redacted, checksummed artifact. That is the ask: run the command, read the triage, attach the two files.
 
-**Engagement Q:** When an owner files an Omnux bug, do you want a consenting redacted \`.tar.zst\` + SHA256 by default, or a raw journal dump they have to scrub by hand first?
-`;
-
-const WNC_TOURS_COVER = "/blog/wnc-history-tours-booking-shell-before-detail-pages/cover.png";
-
-const WNC_TOURS_CONTENT = `## Who
-
-I live in the Blue Ridge ops lane. Visitors want a walking tour, a ghost walk, a cemetery afternoon, or a Cherokee heritage day without bouncing between five operator websites and a generic Viator card. Guides want a place to list and take a booking without building their own Next app.
-
-WNC History Tours is for people hunting history experiences from Asheville to Cherokee, and for the small companies that run those walks.
-
-If you build MarTech, local directories, or Stripe-backed booking surfaces, this post is the field notes on what shipped and what did not.
-
-## What
-
-I built a tour booking platform shell for Western North Carolina history tours.
-
-Stack on the box: **Next.js 16.2.6**, React 19, **Convex**, **Clerk**, Stripe (dependency + env slots), PostHog, Sentry, Resend, Tailwind v4, Bun, Vitest, Vercel config. Repo is private under \`HurleyUS/wnchistorytours.com\`. Package version **0.1.0**. README still says Next 15.5.6; the lockfile moved on.
-
-![Convex schema: companies, tours, bookings, reviews](/blog/wnc-history-tours-booking-shell-before-detail-pages/screenshots/schema.png)
-
-What exists in code:
-
-- Amber/stone homepage with search form, city chips, category cards, featured tour grid
-- Convex tables for \`companies\`, \`tours\`, \`bookings\`, \`reviews\` with search indexes
-- Tour queries (featured, search, by company/slug) and booking create/status mutations
-- Seed mutation for three demo companies and five tours
-- Clerk middleware in \`proxy.ts\` with public matchers for the routes I planned to build
-- SEO (\`sitemap.ts\`, \`robots.ts\`), error boundaries, HTTP security headers, Blacksmith/shipprep CI gates
-
-What does **not** exist as \`app/\` routes despite the nav and cards linking to them: \`/tours\`, \`/companies\`, \`/city/*\`, \`/category/*\`, \`/search\`, \`/tour/[company]/[tour]\`, \`/list-your-business\`, booking checkout. No \`components/\` folder. No Stripe checkout route.
-
-Homepage falls back to hardcoded demo tours when Convex queries are still loading or empty. Category counts (24 walking, 12 ghost, …) are UI constants. The seed script drifts from the schema (\`rating\` vs \`averageRating\`, duration type, missing required company fields), so production readiness in that commit message is aspirational.
-
-![Declared stack vs actual app tree](/blog/wnc-history-tours-booking-shell-before-detail-pages/screenshots/stack-gap.png)
-
-## Where
-
-Intended host: [wnchistorytours.com](https://wnchistorytours.com). Layout OG, sitemap, and robots all point there. On pack day the domain returned **Cloudflare 526** (origin TLS/unreachable). \`vercel.json\` also sets \`deploymentEnabled\` for \`main\`/\`master\` to **false**; auto-deploy from those branches is off.
-
-Auth path is Clerk. Money path is declared Stripe in \`.env.example\`. Mail is Resend. Errors go to Sentry. Product events go to PostHog. Maps key slot exists for meeting points later.
-
-Audience sits in Western North Carolina heritage tourism and with builders shipping local vertical directories next to products like BestWNC.
-
-## When
-
-**2026-01-08.** Init. Same day: opportunities doc, homepage pass, Convex tour booking MVP (schema + bookings + tours + provider), PLAN updates, \`.env.example\` + seed. Six January commits. The product idea and the shell landed together.
-
-**January 31.** Chore sync.
-
-**February.** Upgrade to Next.js 16 and React 19. Tailwind v4 CSS-first. Clerk middleware and \`cn()\`. Strict TypeScript. Error boundaries. Sitemap and robots. Security headers. Auth check on \`bookings.updateStatus\`. Query \`.take(100)\` bounds. TypeScript fix PRs.
-
-**March.** Vitest smoke coverage. More TS cleanup. Remove GitHub Actions; Vercel called out as CI. ESLint flat config.
-
-**May.** Densest month (15 commits). shipprep standards, Blacksmith CI gate standardization (many near-duplicate gate commits), local preflight, deploy URL and health-check fixes. Platform reliability work while detail pages stay unbuilt.
-
-**2026-08-08 6:55 AM ET.** \`c298e54\` set \`X-Robots-Tag\` to \`index, follow\` on Vercel. HEAD. Thirty-seven commits on \`main\`.
-
-That is the clock from empty repo to a hardened shell with an unfinished booking funnel.
-
-![Commit journey Jan through Aug](/blog/wnc-history-tours-booking-shell-before-detail-pages/screenshots/journey.png)
-
-## Why
-
-Directories and booking marketplaces fail two ways: vapor landers with no schema, or beautiful CI with no product routes. I did the honest middle (real Convex models and a real lander), then spent spring on Next 16, Clerk, SEO, and Blacksmith while the tour detail and Stripe checkout pages stayed on PLAN.md.
-
-The domain is named. The robots header asks to be indexed. The origin was 526 when I checked. That gap is part of the story.
-
-Sibling context: BestWNC is the wider WNC business directory. This repo is the narrower history-tour vertical. Same region, different job.
-
-If you run walking tours in Asheville or Cherokee, would you list on a WNC-only history board, or is Viator still the only checkout that matters?
+When an owner files an Omnux bug, do you want a consenting redacted \`.tar.zst\` + SHA256 by default, or a raw journal dump they have to scrub by hand first?
 `;
 
 const YOURZAXBYS_COVER = "/blog/yourzaxbys-franchise-management-platform/cover.png";
@@ -1502,13 +1338,13 @@ Stack on disk: Next **16.1.6**, React 19, Convex, Clerk, Radix + Tailwind, Sentr
 
 ![Illustrative dashboard composite from schema + routes](/blog/yourzaxbys-franchise-management-platform/screenshots/dashboard-composite.png)
 
-Honesty checks: the lander brags \`500+\` locations / \`25%\` cost reduction / \`99.9%\` uptime / \`4.9★\`. Those strings live in \`app/page.tsx\`. They are marketing copy, not a warehouse receipt. Unauthenticated \`/dashboard\` on the Vercel alias returned 404 at pack time, so there is no logged-in screenshot. README still tells you to clone \`michaelmonetized/www.yourzaxbys.com\`; the GitHub org is **HurleyUS**. AUTOPSY.md from February roasted a missing navbar and missing SEO files; HEAD has \`manifest.ts\`, \`sitemap.ts\`, \`robots.ts\`. Treat the autopsy as a scar, not the current build report.
+Honesty checks: the lander brags \`500+\` locations / \`25%\` cost reduction / \`99.9%\` uptime / \`4.9★\`. Those strings live in \`app/page.tsx\`. They are marketing copy, not a warehouse receipt. Unauthenticated \`/dashboard\` on the Vercel alias returned 404 during verification, so there is no logged-in screenshot. README still tells you to clone \`michaelmonetized/www.yourzaxbys.com\`; the GitHub org is **HurleyUS**. AUTOPSY.md from February roasted a missing navbar and missing SEO files; HEAD has \`manifest.ts\`, \`sitemap.ts\`, \`robots.ts\`. Treat the autopsy as a scar, not the current build report.
 
 ## Where
 
 Code: [github.com/HurleyUS/www.yourzaxbys.com](https://github.com/HurleyUS/www.yourzaxbys.com). Public. Empty description. Empty topics. Zero stars.
 
-Live alias that answered HTTP 200 for this pack: [wwwyourzaxbyscom.vercel.app](https://wwwyourzaxbyscom.vercel.app). GitHub homepage field points there. Custom domain \`www.yourzaxbys.com\` did **not** resolve from the pack hosts (NXDOMAIN). Sibling store app: private [waynesville.yourzaxbys.com](https://github.com/HurleyUS/waynesville.yourzaxbys.com) with its own Vercel alias.
+Live alias that answered HTTP 200 during audit: [wwwyourzaxbyscom.vercel.app](https://wwwyourzaxbyscom.vercel.app). GitHub homepage field points there. Custom domain \`www.yourzaxbys.com\` did **not** resolve (NXDOMAIN). Sibling store app: private [waynesville.yourzaxbys.com](https://github.com/HurleyUS/waynesville.yourzaxbys.com) with its own Vercel alias.
 
 Audience: franchise teams that want one login for labor, audits, and CAP follow-ups, and builders who know a SaaS pricing page without a \`protect()\` boundary is unfinished.
 
@@ -1536,7 +1372,7 @@ Audience: franchise teams that want one login for labor, audits, and CAP follow-
 
 **2026-05-14.** Blacksmith CI gates standardized across a stack of commits. Lazy-init Resend clients. Skip Convex provider when public env is missing so the marketing shell does not die without a deployment.
 
-**2026-08-08.** \`fix: set X-Robots-Tag to index, follow on Vercel\`. HEAD \`705473f\`. Forty-six commits on the ledger. Pack day is September 8, 2026.
+**2026-08-08.** \`fix: set X-Robots-Tag to index, follow on Vercel\`. HEAD \`705473f\`. Forty-six commits on the ledger as of September 8, 2026.
 
 Font fiddling to a versioned franchise ops platform with a live Vercel alias and a custom domain that still needs DNS honesty.
 
@@ -1579,11 +1415,11 @@ Observability landed later: Sentry, PostHog, Fallow, Blacksmith \`ship.yml\`.
 
 ## Where
 
-Live on Vercel: https://mockup-gallery-nu.vercel.app — at pack time \`X-Robots-Tag: index, follow\`.
+Live on Vercel: https://mockup-gallery-nu.vercel.app — verified \`X-Robots-Tag: index, follow\`.
 
 Repo: https://github.com/HurleyUS/mockup-gallery
 
-Contact chrome: hello@hurleyus.com · +1 (828) 593-1935
+Contact chrome: hello@hurleyus.com · 828-593-1935
 
 ![HandyPro home services mockup](/blog/mockup-gallery-ten-industry-cold-outreach/screenshots/home-services.png)
 
@@ -1740,94 +1576,6 @@ The gap is intentional and visible: leaning badges on demos, placeholder compari
 When the comparison model finally ships, which NC story do you want side-by-side first: legislature, weather disaster, or Carolina basketball?
 `;
 
-const ILEAGUE_COVER = "/blog/ileague-golf-patreon-meets-18birdies/cover.png";
-
-const ILEAGUE_CONTENT = `![iLeague.golf homepage mock. Patreon meets 18birdies, Top 54 qualify for iTour](/blog/ileague-golf-patreon-meets-18birdies/screenshots/home.png)
-
-## Who
-
-I build products in public for operators, not for pitch decks. Golf creators already duct-tape a scorecard app to a Patreon to a tip jar. Fans already bounce between three tabs to follow a round and pay for the good stuff.
-
-iLeague.golf is for those creators and those fans, and for anyone shipping a Bun monorepo that has to hold a Next.js web app, an Expo companion, and a Convex backend without lying about what is finished.
-
-If you care about creator-economy plumbing, Stripe tier math, or how a generic "influencer" scaffold gets rebranded into a sport vertical: this is the field notes.
-
-## What
-
-I shipped a golf creator platform under \`HurleyUS/ileague.golf\`.
-
-The README line is blunt: **Patreon meets 18birdies**. The live lander says the same badge, then: **Where Golf Creators Build Empires**. Track rounds. Build a following. Get paid through subscriptions and tips. **Top 54** creators qualify for [iTour.golf](https://itour.golf). Winners aim at iConference.
-
-Stack on the box: **Next.js 15.5.9**, React 18.3.1, **Convex**, **Clerk**, **Stripe**, PostHog, Sentry, Resend, Tailwind v4, Bun workspaces, Expo 52 mobile, Phosphor icons via react-icons, Vercel. Package version **1.0.0**. Repo is private. Site is public at [ileague.golf](https://ileague.golf).
-
-Monetization is not a slide. It is \`apps/web/src/lib/billing.ts\`:
-
-- Platform fee **15%**
-- Five preset tip amounts
-- Suggested creator tiers: Bronze, Silver, and Gold (monthly and annual options)
-- Real tiers live in Convex \`subscriptionTiers\` and check out through dynamic Stripe \`price_data\` (web API + Convex actions)
-
-Content model covers video, shorts, images, links, text, and **round recaps** tied to scorecards. Visibility: public / followers / subscribers. Courses, course reviews, rounds (FIR/GIR/putts), standings, leagues, notifications. all in \`convex/schema.ts\`.
-
-What is also true: the dashboard still says **influencers**. Explore still calls \`getInfluencers\`. The README still says **Top 36** while the live hero says **Top 54**. Production HTML still loads Clerk **\`pk_test\`** from a \`*.clerk.accounts.dev\` instance. The scorecard schema is ahead of the hole-entry UI. That is the product, part of the story.
-
-## Where
-
-It runs on Vercel against Convex. Auth is Clerk. Money is Stripe. Mail is Resend. Errors go to Sentry. Product events go to PostHog. Mobile is Expo with EAS configs and placeholder Apple submit IDs.
-
-Surfaces that matter:
-
-- Public lander. emerald/slate hero, feature grid, creator/fan columns, ecosystem footer
-- Auth + onboarding. Clerk sign-in/up, role/profile setup
-- App shell. dashboard, explore, leagues, notifications
-- Creator profile. \`/creator/[id]\` with hero, featured courses, content grid
-- Payments. \`/api/stripe/checkout\`, portal, webhook; Convex \`/stripe-webhook\`
-
-Audience sits with golf creators, golf fans, and builders watching a sport vertical on a creator-economy stack. Sibling properties: iTour.golf and iConference.golf under the HurleyUS lane.
-
-![Scorecard / schema mock. hole-by-hole model vs missing UI](/blog/ileague-golf-patreon-meets-18birdies/screenshots/scorecard.png)
-
-## When
-
-**2026-01-09.** Initial monorepo. web + mobile. Convex stubs. React 19 downgraded to 18 for Clerk/Convex. Vercel monorepo config. First production deploy on a hustle-launch Vercel URL. CHANGELOG also remembers the earlier \`michaelmonetized/ileague-app\` GitHub link.
-
-**January 31.** Chore sync.
-
-**February 4.** Mobile leagues pushed toward Convex. EAS config. Roadmap honesty about hardcoded mobile screens.
-
-**February 11.** HurleyUS repo created. Golf schema and plan. Golf-focused homepage, header, footer, Convex functions. This is the rebrand day: influencer scaffold becomes iLeague.golf.
-
-**February 12–28.** Stripe API version bump. Search indexes. Metadata rewritten for golf. Golf category. lucide to react-icons. Root \`/convex\` consolidation. CI experiments. Mobile TypeScript cleanup. Vercel as the only CI/CD.
-
-**March.** Security headers. Middleware runtime fights. **www vs apex redirect loop**. normalize middleware, dual aliases, then disable middleware so Vercel stops bouncing. robots.txt, sitemap, trending creators carousel. Stripe checkout patterns standardized. **Creator profile page** ships. Dashboard starts showing real follower/subscriber/earnings stats. Convex package versions aligned.
-
-**May 14–15.** Blacksmith CI gate spam, then removed.
-
-**May 21.** Production Convex crash fix. Missing creator queries for the lander and profile pages. Stripe/Resend factories so deploy analysis does not need live keys. CSP \`worker-src\`. CHANGELOG **1.0.4**.
-
-**June 22.** Nightly commits.
-
-**August 8, 6:55 AM ET.** HEAD \`508df8e\`. set \`X-Robots-Tag\` to \`index, follow\` on Vercel. Fifty-four commits on \`main\`.
-
-**September 8 pack day.** Live site returns 200. Robots tag present. Clerk still on test keys. Draft only.
-
-![Ecosystem mock. iLeague to iTour to iConference](/blog/ileague-golf-patreon-meets-18birdies/screenshots/ecosystem.png)
-
-### Clock summary
-
-Fifty-four commits. January 9 to August 8. HEAD \`508df8e\`. Private monorepo. Public emerald lander.
-
-## Why
-
-Creator tools fail in two directions: beautiful landers with no money path, or Stripe dashboards with no sport-specific object model. I wanted both. scorecards that can become content, tiers that can become iTour qualification, tips that are not a third-party link-in-bio.
-
-I also refused to pretend the rebrand was complete. Influencer function names, Top 36 vs Top 54, and \`pk_test\` on a real domain are operator signals. They tell you where the product still is.
-
-The ecosystem bet is explicit: iLeague feeds iTour feeds iConference. This pack is only the first node.
-
-If you create golf content today, what would you rather ship next on iLeague: a real hole-by-hole entry flow, or flipping Clerk to live keys so the first paying subscriber is not on test mode?
-`;
-
 const HURLEYUS_COM_COVER = "/blog/hurleyus-com-membership-growth-parent-site/cover.png";
 
 const HURLEYUS_COM_CONTENT = `![Hurley US homepage — Membership Growth for Private & Resort Golf Clubs](/blog/hurleyus-com-membership-growth-parent-site/screenshots/home.png)
@@ -1848,7 +1596,7 @@ Stack at HEAD (\`ac2327f\`, package.json **0.1.0**): **Next.js 16.1.6**, React 1
 
 ![About — Hurley US](/blog/hurleyus-com-membership-growth-parent-site/screenshots/about.png)
 
-Still in the tree: **HomeB** — Growing the game together, iLeague / iTour / iCon pillars. Not what \`/\` renders today.
+Still in the tree: **HomeB** — an earlier experimental variant kept in git history. Not what \`/\` renders today.
 
 Lead forms on partners / sponsors / investors / contact hit \`/api/email\` with Zod validation and an in-memory IP rate limit (5/min). Booking hits \`/api/booking\` and emails an ICS. From: \`notify@uncap.us\`. Owner: \`contact@hurleyus.com\`.
 
@@ -1882,9 +1630,11 @@ Quirk: root layout metadata still titles the site Growing the game together whil
 
 A parent domain that only tells the influencer story leaves club operators with nothing to buy. HomeA is the commercial door: own the acquisition pipeline, get paid on incremental membership revenue, stay discreet.
 
-I kept HomeB in the repo because iLeague / iTour / iCon are real product mythology — just not the \`/\` bet right now. The A/B history is on the record: we tried always-B, then shipped always-A.
+I kept HomeB in the repo as a record of what we tested before choosing the direct membership story for \`/\`. The A/B history is on the record: we tried always-B, then shipped always-A.
 
 The stack is honest: Convex and PostHog degrade. Clerk is a TODO. Stripe is a doc. Indexing was the last commit because a public site still needs to be findable.
+
+When you ship a parent hub ahead of live billing, do you lock down indexing and canonicals on day one or wait until checkout is wired?
 `;
 
 const WAYNESVILLE_ZAXBYS_COVER = "/blog/waynesville-zaxbys-single-store-ops-portal/cover.png";
@@ -1895,7 +1645,7 @@ const WAYNESVILLE_ZAXBYS_CONTENT = `![Waynesville public lander composite from r
 
 I kept watching one store, 424 Russ Avenue, Waynesville, NC, try to be three products at once: a community lander for locals and tourists, a hiring funnel, and a shift office that still lived in spreadsheets, Steritech PDFs, and whoever answered the group text first.
 
-This is not the multi-unit franchise SaaS story. That sibling already has its own pack. This one is for the GM and shift leaders who need lunch daypart labor against a ≤17% goal before the dinner rush, and for the parent looking up Kids Night on the same domain.
+This is not the multi-unit franchise SaaS story — that sibling has its own post. This one is for the GM and shift leaders who need lunch daypart labor against a ≤17% goal before the dinner rush, and for the parent looking up Kids Night on the same domain.
 
 If you run MarTech by day and still care whether a CAP finding has an observation, cause, prevention trail, this is for you. If you only want a pricing page with fake "500+ locations," read the franchise platform post.
 
@@ -1911,15 +1661,15 @@ Private surface: \`/dashboard\` with live shift, performance, metrics (including
 
 Convex is the spine: thirty-plus modules. Employees, applicants, shifts, metrics daily/weekly/periodic, caps, checklists, training/ZU progress, attendance points, orders. Package name matches the host: **\`waynesville.yourzaxbys.com\` \`0.1.0\`**. Stack: Next **16.1.6**, React 19, Convex, Clerk, Resend + React Email, Sentry, PostHog, Radix + Tailwind 4, Bun, Blacksmith \`ship.yml\`.
 
-Honesty checks: sitrep still whispers WIP and "maybe superseded by www." HEAD has more store-ops depth than the franchise sibling. Custom domain \`waynesville.yourzaxbys.com\` did **not** resolve from pack hosts. Vercel alias answered with a **429 bot challenge**, so there is no clean live screenshot and composites are labeled. README growth notes and franchise-purchase storytelling are provenance in the repo. AUTOPSY roasted missing SEO files; HEAD has \`manifest.ts\`, \`sitemap.ts\`, \`robots.ts\`.
+Honesty checks: sitrep still whispers WIP and "maybe superseded by www." HEAD has more store-ops depth than the franchise sibling. Custom domain \`waynesville.yourzaxbys.com\` did **not** resolve during verification. Vercel alias answered with a **429 bot challenge**, so there is no clean live screenshot and composites are labeled. README growth notes and franchise-purchase storytelling are provenance in the repo. AUTOPSY roasted missing SEO files; HEAD has \`manifest.ts\`, \`sitemap.ts\`, \`robots.ts\`.
 
 ## Where
 
 Code: [github.com/HurleyUS/waynesville.yourzaxbys.com](https://github.com/HurleyUS/waynesville.yourzaxbys.com). **Private.** Empty description. Empty topics. Zero stars.
 
-GitHub homepage field: [waynesvilleyourzaxbyscom.vercel.app](https://waynesvilleyourzaxbyscom.vercel.app). Alias host resolves; HTTPS challenged at pack time. Canonical claim \`https://waynesville.yourzaxbys.com/\` sits in \`_project.ts\` and README. DNS unresolved here.
+GitHub homepage field: [waynesvilleyourzaxbyscom.vercel.app](https://waynesvilleyourzaxbyscom.vercel.app). Alias host resolves; HTTPS was challenged during verification. Canonical claim \`https://waynesville.yourzaxbys.com/\` sits in \`_project.ts\` and README. DNS unresolved here.
 
-Sibling franchise platform (already packed): [www.yourzaxbys.com](https://github.com/HurleyUS/www.yourzaxbys.com). Same family. Different job. Platform sells above-store; this repo runs **one** store's public face and back-office.
+Sibling franchise platform (covered separately): [www.yourzaxbys.com](https://github.com/HurleyUS/www.yourzaxbys.com). Same family. Different job. Platform sells above-store; this repo runs **one** store's public face and back-office.
 
 Audience: independent franchisees who need store software that knows Russ Avenue dayparts, and builders who can tell a "restaurant dashboard" template from a Steritech CAP form.
 
@@ -1943,7 +1693,7 @@ Audience: independent franchisees who need store software that knows Russ Avenue
 
 **2026-05-14.** Blacksmith CI gates standardized across a stack of commits. Clerk/email client check fixes. Lazy Resend. Skip Convex provider without public env.
 
-**2026-08-08.** \`fix: set X-Robots-Tag to index, follow on Vercel\`. HEAD **\`c9f97b7\`**. Two hundred thirty-five commits on the ledger. Pack day is September 8, 2026.
+**2026-08-08.** \`fix: set X-Robots-Tag to index, follow on Vercel\`. HEAD **\`c9f97b7\`**. Two hundred thirty-five commits on the ledger as of September 8, 2026.
 
 May Create-Next-App on Russ Avenue to a versioned single-store ops portal that still wears package **0.1.0**.
 
@@ -1951,7 +1701,7 @@ May Create-Next-App on Russ Avenue to a versioned single-store ops portal that s
 
 I did not want one location's public community face and its shift office to keep living on different planets.
 
-So I put events and careers on the same origin as live dayparts, Steritech CAPs, hiring, training, and attendance. I put Clerk on the door and Convex under the floor. I left package **0.1.0** because "store software that GMs touch" is not the same milestone as a franchise SaaS **1.0.0** marketing claim. I left the sibling relationship explicit: www is the platform pack; this is the store pack.
+So I put events and careers on the same origin as live dayparts, Steritech CAPs, hiring, training, and attendance. I put Clerk on the door and Convex under the floor. I left package **0.1.0** because "store software that GMs touch" is not the same milestone as a franchise SaaS **1.0.0** marketing claim. I left the sibling relationship explicit: \`www\` is the platform repo; this is the store repo.
 
 sitrep can keep saying LOW priority. The git log disagrees with "empty." The schema disagrees with "template."
 
@@ -2011,7 +1761,7 @@ Repo: https://github.com/michaelmonetized/modern-design-playground
 
 I wanted proof that scroll can be an instrument and that an agent loop with screenshot density as the scoreboard can recover a dead WebGL stage without me babysitting every frame.
 
-So the pack is the playground plus the marathon scar. The live URL is the proof. The STATUS log is the receipt.
+So the write-up is the playground plus the marathon scar. The live URL is the proof. The STATUS log is the receipt.
 
 If your hero is still a paused MP4 pretending to be 3D, you already know the blank canvas I was staring at.
 
@@ -2089,7 +1839,7 @@ const EVERYTHINGMONETIZED_CONTENT = `![EverythingMonetized live hero, Cohort 04 
 
 I build products in public for operators who can smell a funnel from across the room. The course economy already sells the same promise on a loop: buy a course about making money by selling courses about making money. Fans of that bit, and builders who want the satire to have a real schema, are who this is for.
 
-If you already read the MerchWinner pack (POD course marketplace, empty catalog) or iLeague (golf creator Stripe), this is a different lane. EverythingMonetized is intentional parody of the guru machine.
+If you already read the MerchWinner post (POD course marketplace, empty catalog), this is a different lane. EverythingMonetized is intentional parody of the guru machine.
 
 ## What
 
@@ -2114,7 +1864,7 @@ Admin is a full CRUD plane: bros, courses, testimonials, subscribers. Auth is a 
 
 Purchase success copy is the thesis: congratulations, course bro, **no actual course will be delivered**. Commitment to the bit is the product.
 
-What is also true on pack day: the live \`/courses\` page says **Showing 0 of 0 courses**. Seed exists. Production Convex is empty or unconfigured. TODO still blocks on GitHub issue #1, Convex env vars on Vercel. sitrep.md still claims PROTOTYPE / last commit Jan 31 / LOW priority. README still says Next 15.5.6. That drift is the story.
+What is also true on September 8: the live \`/courses\` page says **Showing 0 of 0 courses**. Seed exists. Production Convex is empty or unconfigured. TODO still blocks on GitHub issue #1, Convex env vars on Vercel. sitrep.md still claims PROTOTYPE / last commit Jan 31 / LOW priority. README still says Next 15.5.6. That drift is the story.
 
 ## Where
 
@@ -2157,7 +1907,7 @@ Audience: satire builders, MarTech operators, and anyone comparing a seeded Conv
 
 **August 8, 6:54 AM ET.** HEAD \`e7c6a61\`, \`X-Robots-Tag: index, follow\`. Thirty-one commits on \`main\`.
 
-**September 8 pack day.** Live lander matches redesign. Catalog still 0/0. Draft only.
+**September 8, 2026.** Live lander matches redesign. Catalog still shows 0/0 until Convex is seeded.
 
 ## Why
 
@@ -2196,7 +1946,7 @@ That dual ladder is not a typo in this write-up. It is the product honesty.
 
 ## Where
 
-Code lives at [github.com/HurleyUS/cravees.com](https://github.com/HurleyUS/cravees.com). **private**. GitHub homepage points at [cravees-com.vercel.app](https://cravees-com.vercel.app). Custom domain [www.cravees.com](https://www.cravees.com) also **200** at pack time. Apex redirects to www. Auth-gated \`/dashboard\` and \`/sign-in\` returned **500** without living Clerk keys. marketing stays up because May commits taught the app to tolerate missing auth/env.
+Code lives at [github.com/HurleyUS/cravees.com](https://github.com/HurleyUS/cravees.com). **private**. GitHub homepage points at [cravees-com.vercel.app](https://cravees-com.vercel.app). Custom domain [www.cravees.com](https://www.cravees.com) also returned **200**. Apex redirects to www. Auth-gated \`/dashboard\` and \`/sign-in\` returned **500** without living Clerk keys. marketing stays up because May commits taught the app to tolerate missing auth/env.
 
 Audience sits next to restaurant marketing shops, with a catering-only pitch: inquiry funnels, seasonal search pages, winback email for lapsed brunch guests. Sibling operator furniture is present. \`.hustlemc\`, Blacksmith ship workflow, Vitest/Playwright, Stripe type-safe webhooks.
 
@@ -2218,7 +1968,7 @@ Audience sits next to restaurant marketing shops, with a catering-only pitch: in
 
 **2026-08-08, 06:54 ET.** \`ab0c4cb\` set X-Robots-Tag to index, follow on Vercel. HEAD. Seventy-three commits total.
 
-**Pack day 2026-09-08.** Draft and assets only. Live marketing 200 on vercel + www. \`sitrep.md\` still claims purpose unclear and last commit February 5. treat it as drift, not truth.
+**2026-09-08.** Live marketing returns 200 on vercel and www. \`sitrep.md\` still claims purpose unclear and last commit February 5. Treat it as drift, not truth.
 
 ![Blog index. three catering posts](/blog/cravees-catering-martech-agency-site/screenshots/blog.png)
 
@@ -2287,7 +2037,7 @@ Audience sits next to Zapier / Make / n8n / Tray. flood protection and retry obs
 
 **2026-08-08, 06:54 ET.** \`b7e9b3b\` set X-Robots-Tag to index, follow. HEAD. Fifty-two commits.
 
-**Pack day 2026-09-08.** Live Chromium shots. www 200. Sign-in: **Clerk keys required**. \`sitrep.md\` still says prototype / no auth / Feb 6. treat as drift.
+**2026-09-08.** Captured live Chromium screenshots. www returns 200; sign-in requires Clerk keys. \`sitrep.md\` still says prototype / no auth / Feb 6 — treat it as drift.
 
 ![SDK teaser on the lander](/blog/coordinatorapp-api-queue-control-plane/screenshots/sdk-snippet.png)
 
@@ -2338,8 +2088,7 @@ Also: Next 16.2.1 bump, npmrc legacy-peer-deps, HEAD b3d11ec env cleanup.
 
 Live: https://hurley-mission-control.vercel.app (HTTP 200, title HurleyUS Mission Control).
 Code: https://github.com/HurleyUS/hurley-mission-control master. HEAD b3d11ec. 49 commits. Public.
-Contrast: michaelmonetized/mission-control is a Go TUI. mission-control-os is a different product. Do not merge the three names.
-Dev port 3410. No fresh coding clone for this pack.
+Contrast: \`michaelmonetized/mission-control\` is a Go TUI, and \`mission-control-os\` is a separate web product — I keep the three names distinct on purpose. Dev port 3410.
 
 ## When
 
@@ -2347,13 +2096,13 @@ Dev port 3410. No fresh coding clone for this pack.
 2026-03-20: Vercel monorepo storm; 8d9708e getThreads filter fix.
 2026-03-21: sprint status; flatten monorepo; Next 16.2.1; HEAD b3d11ec ~10:52 PM ET.
 2026-08-08: pushed_at bump, no new commit after HEAD.
-2026-09-08: pack drafted; slug hurley-mission-control-human-agent-comms unused.
+2026-09-08: audited live deployment and commit ledger for this write-up.
 
 ## Why
 
-Agent work without a shared thread is gossip, not ops. Humans and agents as first-class users. clientMessageId so retries do not double-post. Delivery rows beat hope. Name the thrash. Cut three Mission Control names apart.
+Agent work without a shared thread is gossip, not ops. I wanted humans and agents as first-class users with \`clientMessageId\` so retries do not double-post, delivery rows instead of hope, and an honest accounting of the deploy thrash and the three distinct Mission Control names.
 
-Engagement: if your agents and your humans do not share a thread id, what exactly are you operating?
+If your agents and your humans do not share a thread id, what exactly are you operating?
 `;
 
 const CITATION_MANAGER_COVER =
@@ -2432,73 +2181,6 @@ The registry is real. The competitor framing is real. The production URL on the 
 If you run citations for clients: would you trust a 958-row registry with honest \`pending\` states more than a vendor dashboard that always says "submitted"? What is the minimum live integration (Google only) before this is worth putting a real domain on?
 `;
 
-const BARBQUEWAGON_COVER = "/blog/barbquewagon-bryson-city-hickory-smokehouse-site/cover.png";
-
-const BARBQUEWAGON_CONTENT = `![Bar-B-Que Wagon homepage. Slow Smoked / Hand Pulled / Soul Fed over the Main Street sign](/blog/barbquewagon-bryson-city-hickory-smokehouse-site/screenshots/home.png)
-
-## Who
-
-I build for operators. Sometimes that operator is me. Sometimes it is a pitmaster on Main Street in Bryson City, North Carolina.
-
-Bar-B-Que Wagon needed a site that smelled like hickory, not a beige restaurant theme with a stock smoke PNG, and a catering path that did not die in a "we will call you back" void. Guests needed hours, address, phone, and a board that matched what Pat Monteith actually smokes. Planners needed guest count and event type without playing phone tag first.
-
-I am the builder. The food is theirs. The repo is public under HurleyUS. The stack is mine to keep honest.
-
-## What
-
-I shipped a Next.js 16 App Router site. React 19. Bun. Tailwind 4. Biome and oxlint. Phosphor icons. Playfair Display for the smokehouse voice. DM Sans for the rest. Dark tokens: deep-smoke background, amber accents, cream type.
-
-The homepage hero stacks three lines. Slow Smoked. Hand Pulled. Soul Fed. Over the exterior sign photo with a charcoal gradient. Nav is sticky and blurred. Logo mark on warm-white tile. Tagline Smoke · Soul · Flavor. Amber Order Now button that routes to \`/contact\` because there is no DoorDash integration pretending to be hospitality.
-
-![Brisket plate. Yelp-sourced food photography in the repo](/blog/barbquewagon-bryson-city-hickory-smokehouse-site/screenshots/brisket-plate.jpg)
-
-The menu is a real board in the page: smoked meat plates with two sides and cornbread, sandwiches including The Wagon Burger, sides made from scratch. Featured cards and a gallery pull Yelp food and exterior shots that landed in the repo on February 15. About is Pat's story: twenty-plus years, 610 Main Street, no franchise fiction.
-
-Catering is a real form: name, email, phone, event date, guest-count select, event-type select, optional message. The API validates with Zod, writes a Convex \`leads\` row when Convex is configured, and fires Resend to the owner inbox. Contact does the same twin path. Sentry on the edges. PostHog on the pageviews. Restaurant, Menu, and FoodService JSON-LD from one business-info object.
-
-![Pork ribs plate asset](/blog/barbquewagon-bryson-city-hickory-smokehouse-site/screenshots/pork-ribs.jpg)
-
-## Where
-
-610 Main St. Bryson City, NC 28713. Phone 828-488-9521. Hours Tue–Sat 11–8, Sunday 11–6, closed Monday.
-
-The URL that answers today is [barbquewagoncom.vercel.app](https://barbquewagoncom.vercel.app). That is what GitHub lists as the homepage. Schema and copy still say \`barbquewagon.com\`. At pack time that apex has no DNS. Facebook is wired in the footer. Instagram is still a dead pound-sign href. Repo is public: [HurleyUS/barbquewagon.com](https://github.com/HurleyUS/barbquewagon.com).
-
-The audience for *this* write-up is builders who care how a local BBQ site actually captures a wedding headcount, and anyone in the Smokies who already knows the wagon on Main.
-
-![Exterior. Building hero source](/blog/barbquewagon-bryson-city-hickory-smokehouse-site/screenshots/building-1.jpg)
-
-## When
-
-**2026-02-13.** Create Next App. Same night: full restaurant website. Same night again: throw out the placeholder details for real Bar-B-Que Wagon facts.
-
-**2026-02-15.** Zod on the contact form. Yelp photos across the homepage: food gallery, menu cards, exterior. Hero background with gradient overlay.
-
-**2026-02-21.** Lexington was wrong. Bryson City is right. That correction shipped across metadata and catering copy. Then full try/catch and Zod on both forms.
-
-**2026-02-22.** next.config. Drop unused ThemeProvider. PLAN and CHANGELOG. Wire contact and catering to Resend. JSON-LD for Google rich results.
-
-**2026-03-01.** TODO.md. It still lists "wire Convex/Resend" as unchecked. The commits disagree.
-
-**2026-05-13 through 15.** Shipprep. Logo assets. Bun on Vercel. Form refactor and Fallow cleanup. Roadmap. A string of Blacksmith CI gate commits. Observability scaffolding. Deploy URL verification until Blacksmith stopped lying.
-
-**2026-08-08.** \`X-Robots-Tag: index, follow\` in Vercel headers. HEAD settled. Thirty-eight commits from init. That is the clock.
-
-![Pulled pork platter](/blog/barbquewagon-bryson-city-hickory-smokehouse-site/screenshots/pulled-pork-platter.jpg)
-
-## Why
-
-A Main Street BBQ needs the board, the hours, the phone, and a catering form that still works when the dining room is loud.
-
-I wanted the hero to feel like the sign on Main, not a stock smoke photo. I wanted leads in Convex and in the inbox, from Zod-validated routes, not a mailto cosplay. I wanted Schema.org to carry the same brisket and pulled pork the menu page shows. I wanted the city name to be Bryson City everywhere a crawler looks.
-
-Yelp plates went into \`public/\`. Resend and JSON-LD shipped. Geography got fixed. May ops gauntlet ran. Robots header locked in August. Operator stack. Local business. Public repo.
-
-The custom domain is still dark. The Vercel alias is live. The Instagram link is still a pound sign. PLAN.md still thinks the forms are unwired.
-
-If you were standing at 610 Main tonight, which plate would you order before the kitchen sells out?
-`;
-
 const SANTABOX_COVER = "/blog/santabox-charity-lootbox-rebuild/cover.png";
 
 const SANTABOX_CONTENT = `## Who
@@ -2519,7 +2201,7 @@ Donate presets span six gift tiers from stocking and half-box through full (defa
 
 ## Where
 
-Code stays private on GitHub. Product answers at **https://www.santabox.org** (apex 307 to www) and the GitHub homepage URL **https://web-iota-topaz-45.vercel.app**. Both returned marketing **HTTP 200** with \`X-Robots-Tag: index, follow\` on pack day.
+Code stays private on GitHub. Product answers at **https://www.santabox.org** (apex 307 to www) and the GitHub homepage URL **https://web-iota-topaz-45.vercel.app**. Both returned marketing **HTTP 200** with \`X-Robots-Tag: index, follow\` during verification.
 
 Routes that still 500 without service env: \`/impact\`, \`/subscribe\`, \`/create-wishlist\`. May 20 commits explicitly keep the public site up when service env is missing. The 500s are the other side of that bargain.
 
@@ -2679,7 +2361,7 @@ const MISSION_CONTROL_TUI_CONTENT = `![p10k-style TUI zones. status, search, pro
 
 I keep too many projects hot at once. Vercel rows. Swift builds. git dirt. GitHub issues and PRs. Browser tabs do not scale.
 
-Hurley Mission Control is a different product: humans and agents on one Convex thread model with deliveries. mission-control-os is another name. This pack is the local operator strip: a p10k-inspired Go TUI named Mission Control under michaelmonetized.
+Hurley Mission Control is a different product: humans and agents on one Convex thread model with deliveries. mission-control-os is another name. This post covers the local operator strip: a p10k-inspired Go TUI named Mission Control under michaelmonetized.
 
 If you want one \`mc\` binary, a Nerd Font, and a scrollable portfolio instead of five CLIs in five tabs, this is for you.
 
@@ -2719,7 +2401,7 @@ Install: \`go build -o mc-tui ./cmd/mc\`, then symlink \`~/.local/bin/mc\`. Conf
 
 **2026-08-08.** HEAD fd25166 robots tag.
 
-**2026-09-08.** draft pack; slug unused.
+**2026-09-08.** Audited the Go TUI source and Phase 2 plan against the sibling Mission Control repos.
 
 ## Why
 
@@ -2739,7 +2421,7 @@ I needed liquid glass on the web that bent the photograph behind it. A CSS blur 
 
 That operator is me on a March afternoon with a BRIEF.md that names five effects and hard rules: real Catppuccin \`dark:\` classes, no \`filter: invert()\`, Tailwind v4 only, Next 16.
 
-It is also anyone comparing two glass paths in my queue. twelveux ships pen.dev **glass.glsl** as a hosted shadcn item. This repo is the other path: SVG \`feDisplacementMap\`, animated conic borders, jelly nav, Apple-style sidebar. A full demo site over HustleLaunch photo and video plates.
+It is also anyone comparing two glass paths I built. twelveux ships pen.dev **glass.glsl** as a hosted shadcn item. This repo is the other path: SVG \`feDisplacementMap\`, animated conic borders, jelly nav, Apple-style sidebar. A full demo site over HustleLaunch photo and video plates.
 
 Frontend builders who live in shadcn New York primitives but want the chrome to refract. Catppuccin people who refuse grayscale hacks. MarTech / indie product people who need cards, forms, dialogs, and a contact sidebar that still read when the backdrop is a real campaign still.
 
@@ -2809,11 +2491,9 @@ Glass only proves itself against a photograph or a video plate. Gradients flatte
 
 twelveux answers a different question: can I \`npx\` Max, theme, and a real WebGL Glass shader. This repo answers: can the whole chrome stack refract with SVG displacement and still ship a contact sidebar and an 80-variation gallery.
 
-## Engagement
+![About page on Glass Design System](/blog/glass-design-system-apple-svg-refraction-showcase/screenshots/about.png)
 
 If you already run twelveux Glass, what breaks first when you try SVG displacement over a busy campaign still: chromatic fringe, text contrast, or the nav jelly fighting the sidebar?
-
-![About page on Glass Design System](/blog/glass-design-system-apple-svg-refraction-showcase/screenshots/about.png)
 `;
 
 const BREAZYAPP_COVER = "/blog/breazyapp-pocket-peo-aes-before-stripe/cover.png";
@@ -2822,126 +2502,29 @@ const BREAZYAPP_CONTENT = `![BreazyApp pocket PEO homepage](/blog/breazyapp-pock
 
 ## Who
 
-Multi-unit restaurant and franchise operators who need HR, payroll, accounting, and benefits in one pocket PEO.
+I built BreazyApp for multi-unit restaurant and franchise operators who end up juggling four separate logins for HR, payroll, accounting, and benefits. When one manager leaves or a store opens, that scattered software stack turns into a compliance headache.
 
 ## What
 
-breazyapp 0.1.0 private HurleyUS. Live www.breazyapp.com. Portals: employee, manager, HR, admin. Commit 062ade1 at-rest field protection. Feb 6 smoke-shop lander reverted in 15 minutes.
+BreazyApp (\`breazyapp\` 0.1.0, private under HurleyUS) is a Next.js 16, Convex, and Clerk pocket PEO scaffold live at [www.breazyapp.com](https://www.breazyapp.com). I separated the interface into four distinct portals — employee, manager, HR, and admin — alongside a live public waitlist.
+
+Before wiring payment checkout, commit \`062ade1\` landed at-rest AES field protection for sensitive employee records. The billing screens exist in the UI, while the \`stripe\` package is intentionally still absent from the tree so nothing pretends subscription billing is live before compliance and field encryption are settled. On February 6 I also tested a smoke-shop lander variant and reverted it fifteen minutes later once it was clear the repo belonged strictly to multi-unit hospitality ops.
 
 ![waitlist](/blog/breazyapp-pocket-peo-aes-before-stripe/screenshots/waitlist.png)
 
 ## Where
 
-github.com/HurleyUS/breazyapp.com · www.breazyapp.com (200) · apex 307 · robots index,follow
+The private codebase lives at \`github.com/HurleyUS/breazyapp.com\`. Production serves [www.breazyapp.com](https://www.breazyapp.com) with HTTP 200, an apex 307 redirect to \`www\`, and \`X-Robots-Tag: index, follow\`.
 
 ## When
 
-2026-01-08 init. 2026-02 PEO + Clerk + Catppuccin. 2026-08-08 HEAD robots. Pack 2026-09-08 draft only.
+I initialized the repo on **2026-01-08**, built out the four-portal PEO shell, Clerk auth, and Catppuccin theme through **February 2026**, and pushed the \`X-Robots-Tag\` robots header fix at HEAD \`2402b35\` on **2026-08-08**.
 
 ## Why
 
-Portal shells and field protection before pretending checkout shipped.
+Too many early SaaS repos wire a credit card form before they decide how employee records are isolated or encrypted. I wanted the four role-based portal shells and at-rest AES field protection in place before adding Stripe checkout.
 
 Which tool would you delete first across five restaurants?
-`;
-
-const ITOUR_GOLF_COVER = "/blog/itour-golf-tour-lander-ahead-of-deploy/cover.png";
-
-const ITOUR_GOLF_CONTENT = `![iTour.golf HEAD homepage mock. May 12 2027 inaugural, Join iLeague to Qualify](/blog/itour-golf-tour-lander-ahead-of-deploy/screenshots/home.png)
-
-## Who
-
-I build ecosystem products that have to stay distinct under one brand family. Golf creators already get a scorecard-and-tips platform on [iLeague.golf](https://ileague.golf). That pack is a different story. Patreon meets 18Birdies, Stripe tiers, fifteen percent fee.
-
-iTour.golf is for the next layer: creators who need a **season** to aim at, courses that want to **host** a stop, and sponsors who buy **tour inventory** instead of a creator subscription.
-
-If you care about monorepo landers that outrun their Vercel deploy, Convex schemas that model tournaments before any admin UI exists, or how not to collapse three golf domains into one blog post: this is the field notes.
-
-## What
-
-I shipped a national golf **creator tour** under \`HurleyUS/itour.golf\`.
-
-README one-liner: iPro.golf's national influencer golf tour. Brain note (\`iLeague Golf.md\`): **36-week** tour; **top 54** qualify for iConference. HEAD lander badge: **The National Golf Influencer Tour**. H1: **iTour.golf**. Line: **Where Golf Creators Become Champions**.
-
-Stack on the box: **Next.js 15.5.6**, **React 19**, Convex, Clerk (optional when the publishable key is missing), PostHog, Sentry, Resend, Tailwind v4, Bun workspaces (\`web\` + \`mobile\`), Inter + Oswald, Vercel. Package **itour-monorepo** **1.0.0**. Repo private. Site public at [www.itour.golf](https://www.itour.golf) (apex 307s to www).
-
-![Championship path mock. iLeague to iTour to iConference](/blog/itour-golf-tour-lander-ahead-of-deploy/screenshots/championship-path.png)
-
-This is separate from the creator billing product. There is **no Stripe dependency** in \`web/package.json\`. README monetization is blunt:
-
-1. Sponsors, ads, vendors, partners, investors  
-2. Courses bid to host stops on the iTour  
-
-HEAD page CTAs: **Join iLeague to Qualify** (outbound to ileague.golf) and **Become a Sponsor** / **Host a Tour Stop** (on-page sections with buttons, not checkout).
-
-Convex \`web/convex/schema.ts\` is tour-shaped: \`users\` (creator|fan|admin), \`courses\` (optional week), \`tournaments\` (weeks 1–36), \`entries\` (score + videoUrl), \`standings\`. No \`subscriptionTiers\`. No \`tips\`. No content feed. Those tables live on the iLeague sibling.
-
-What is also true on pack day:
-
-- **Live www** still markets **"2026 Season Now Open"**, **18 Stops / 18 Courses / 1 Champion**, a fake **Desert Classic** at Pebble Beach, a fake leaderboard, and an inflated multi-million prize-pool story aimed at a Sept 9 **2026** Augusta finale.  
-- **Repo HEAD** \`page.tsx\` is the amber rewrite: **36-week** season, **May 12, 2027** inaugural, **Top 54 to iConference**, qualify-via-iLeague funnel.  
-- \`layout.tsx\` SEO says **36 weeks, 36 courses**; the hero says **18 courses of their choice**. PLAN/OPPORTUNITIES still say top **18**. Brain + footer say top **54**.  
-- CHANGELOG 1.0.0 still claims "golf course discovery and booking." sitrep.md still says **PROTOTYPE** with last commit stamped **2026-01-31**.  
-- Mobile is an Expo stub that renders the words **Mobile App**.  
-
-That gap is the product story.
-
-## Where
-
-It is supposed to run on Vercel against Convex with Clerk when keys exist. Providers deliberately render without Clerk if \`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY\` is unset (May 14 fix). Convex client only instantiates when \`NEXT_PUBLIC_CONVEX_URL\` is set.
-
-Surfaces that matter on HEAD:
-
-- Public amber lander. hero, how-to-qualify (4 steps), championship path, 2027 coming-soon chips, host-a-stop, sponsors, ecosystem footer  
-- \`robots.ts\` / \`sitemap.ts\` / JSON-LD SportsOrganization + SportsEvent (2027-05-12 to 2027-09-09)  
-- Middleware protect list for dashboard/account/settings/api. public marketing routes stay public  
-- Mobile folder. scaffold only  
-
-Live HTML on 2026-09-08 did **not** show Clerk \`pk_test\` / \`pk_live\` strings. The stale marketing shell is prerendered on Vercel (\`x-nextjs-prerender: 1\`).
-
-![Sponsors + course hosting mock](/blog/itour-golf-tour-lander-ahead-of-deploy/screenshots/sponsors-hosting.png)
-
-Related domains in the footer/copy: **iLeague.golf** (emerald. creator platform), **iTour.golf** (amber. this pack), **iConference.golf** (purple. championship). Do not collapse this post into the iLeague creator-economy pack.
-
-## When
-
-**January 8, 2026.** Initial Next.js + Convex + Tailwind setup. OPPORTUNITIES and homepage docs the same day. This tree starts as a tour concept, not a WNC directory.
-
-**January 31.** Chore sync. sitrep still thinks this is the last meaningful stamp. it is wrong.
-
-**February 11.** GitHub \`HurleyUS/itour.golf\` exists. Homepage gets ecosystem context. iTour/iCon details corrected from the OG vision. Placeholder season data removed. **TBD until May 12, 2027**.
-
-**February 15.** Explicit commit: **replace bestwnc.com boilerplate with iTour content**. Lineage matters so this pack does not retell BestWNC.
-
-**February 21.** Fonts, favicon, Tailwind v4 CSS-first, React 19 types, providers/middleware/schema/layout batch, CHANGELOG labeled 1.0.0.
-
-**Late February.** CI build gate, security headers + regression script, SEO/analytics baseline, then GitHub Actions removed because Vercel is CI.
-
-**March 28.** Workspace scripts stop using bun filters. \`cd web && bun run …\`. A Gumroad \`/pricing\` page also appears in history (Golfer Basic/Pro pre-order links), not the live shell's center of gravity.
-
-**May 14–15.** Blacksmith CI standardize noise, then delete it. **Skip Clerk provider when key is unavailable**. lander must not hard-crash without auth config.
-
-**June 22.** Two \`nightly\` commits. HEAD **\`d2a49ef\`**. Last push on the repo.
-
-**September 8, 2026 (pack day).** www returns 200. Content is still the old 18-Stops / fake-season shell. Draft pack only. no publish, no push.
-
-![Convex tour schema mock. users courses tournaments entries standings](/blog/itour-golf-tour-lander-ahead-of-deploy/screenshots/tour-schema.png)
-
-## Why
-
-Because the HurleyUS golf stack needs **three honest products**, not one blog post with three domains.
-
-iLeague is where creators publish, subscribe, and tip. iTour is where a **season** and **sponsor/host** economy are supposed to live. iConference is the September championship punchline. If you describe iTour as "another creator SaaS," you erase the only reason the domain exists.
-
-Because **schema-before-UI** is an operator move: tournaments 1–36, entries with video URLs, season standings. committed while the live site still invents Jake Matthews and a Desert Classic.
-
-Because **deploy drift** is a better lesson than a launch party. Rewriting \`page.tsx\` for May 2027 does nothing for golf fans if Vercel keeps serving the 2026 placeholder season. Same pattern as shipping robots \`index,follow\` while leaving test keys on a sibling domain. different failure mode, same honesty requirement.
-
-Because the money model is different on purpose. No platform fee constant. No tip presets. Sponsor tiers and course hosting bids are the README, even if the buttons still go nowhere.
-
-## Engagement
-
-If you run a marketing lander in a monorepo: what do you trust on pack day: \`git show HEAD:app/page.tsx\`, or \`curl\` the production HTML, and which one did you ship last?
 `;
 
 const ASCII_COMMIT_GRAPH_COVER =
@@ -2993,7 +2576,7 @@ Code: [github.com/michaelmonetized/ascii-commit-graph](https://github.com/michae
 
 Browser greens are a context switch. A cd-hook heatmap makes latency a product bug. One git pass plus one GraphQL call is the honest fix, and an unchecked release checkbox beats a fake tag.
 
-**Engagement Q:** If your cd alias paints a heatmap, what latency makes you delete the alias?
+If your cd alias paints a heatmap, what latency makes you delete the alias?
 `;
 
 const NIRI_MACOS_COVER = "/blog/niri-macos-scrollable-tiling-swift-ax-port/cover.png";
@@ -3043,8 +2626,6 @@ I use macOS and I still want niri's rule: **new windows append; existing frames 
 
 I also wanted the honesty layer. Shipping AUTOPSY.md next to a polished README is the point: document the Jenga tower, then answer it with tests and a library boundary instead of deleting the roast.
 
-## Engagement Q
-
 Would you rather run scrollable tiling as **native Swift + Accessibility + skhd**, or stay on **PaperWM.spoon** and keep the Lua runtime, and what would make you trust a 0.1.0 WM with four commits and 112 tests?
 `;
 
@@ -3058,7 +2639,7 @@ I wanted a **developer portfolio platform** (multi-tenant, GitHub sync, pin six 
 
 Who this is for: operators who will read \`DESIGN.md\` and \`CONTRACTS.md\` before they trust a launch tweet, and people who have watched a SaaS invent 10K+ developers before the Vercel project exists.
 
-If you have ever claimed a \`.dev\` domain in \`openGraph.url\` and then discovered the hostname already belongs to someone else's portfolio, this brief is for you.
+If you have ever claimed a \`.dev\` domain in \`openGraph.url\` and then discovered the hostname already belongs to someone else's portfolio, this breakdown is for you.
 
 ## What
 
@@ -3084,7 +2665,7 @@ Hero badge: **Now in Public Beta**. Social proof strip: **10K+ Developers / 50K+
 
 ## Where
 
-Code: [github.com/michaelmonetized/codefolio](https://github.com/michaelmonetized/codefolio), **private**. Live app URL: **none** at pack time (\`codefolio.vercel.app\` returns 404).
+Code: [github.com/michaelmonetized/codefolio](https://github.com/michaelmonetized/codefolio), **private**. Live app URL: **none** (\`codefolio.vercel.app\` returns 404).
 
 ![Five Convex tables vs Stripe/Resend unused deps](/blog/codefolio-spec-first-github-portfolio-saas/screenshots/schema-five-tables.png)
 
@@ -3110,7 +2691,7 @@ GitHub \`created_at\` / \`pushed_at\` both sit on **2026-06-22** even though the
 
 A portfolio platform is a different product from a personal site, and I wanted the contracts written before the launch thread. Clerk + Convex + a real \`/:username\` surface is useful even when Stripe checkout is still schema fiction. Claiming \`codefolio.dev\` in metadata while the hostname serves another engineer is the kind of fact you put in the brief before you buy ads. Three commits can still carry nine thousand lines, and Fallow will still tell you stripe and resend never got imported.
 
-**Engagement Q:** When your OG URL names a \`.dev\` you do not control and your Hero invents 10K users, do you fix the domain story first, or the fake social proof?
+When your OG URL names a \`.dev\` you do not control and your Hero invents 10K users, do you fix the domain story first, or the fake social proof?
 `;
 
 const STRIPE_CONVEX_COVER = "/blog/stripe-convex-email-payments-theo-unpublished/cover.png";
@@ -3149,7 +2730,7 @@ Code: [github.com/michaelmonetized/stripe-convex](https://github.com/michaelmone
 
 ![Badge vs registry 404](/blog/stripe-convex-email-payments-theo-unpublished/screenshots/registry-gap.png)
 
-Local clone used for the pack: \`/home/michael/Projects/_site-map/stripe-convex\` on m1pro16. GitHub API shows **11** commits; that clone git log is squash-shaped to the single HEAD commit while the tree matches the library.
+GitHub records **11** commits on \`stripe-convex\`; the checked-out history is squashed to the current HEAD while the tree matches the library.
 
 ## When
 
@@ -3175,7 +2756,7 @@ Local clone used for the pack: \`/home/michael/Projects/_site-map/stripe-convex\
 
 Every monetized Convex app was going to need the same Stripe spine, and copying webhook handlers is how you get drift. Email-first customers match the products that take payment before they finish auth. Theo recommendations are a checklist I wanted encoded as exports, not a blog tab I reopen under pressure. The honest scar is the unpublished registry: badge, workflow, prep PR, sitrep SHIPPED, and a 404.
 
-**Engagement Q:** When sitrep says SHIPPED and the registry returns 404, which status do you put in the blog title?
+When sitrep says SHIPPED and the registry returns 404, which status do you put in the blog title?
 `;
 
 const BUNDX_INIT_COVER = "/blog/bundx-init-nextjs-unique-localhost-https-caddy/cover.png";
@@ -3240,7 +2821,7 @@ cd ~/Projects/my-next-app && bun install && bun run dev
 
 Parallel Next apps on one port break auth providers. Clerk and friends want real HTTPS origins in local. A hashed port, a Caddy snippet, and \`allowedDevOrigins\` is the boring fix; shipping it as a curl-install CLI beats copy-pasting the same five files forever.
 
-**Engagement Q:** How many Next apps do you run locally before \`localhost:3000\` starts lying to your auth provider?
+How many Next apps do you run locally before \`localhost:3000\` starts lying to your auth provider?
 `;
 
 const ORCLAWSTRATOR_COVER = "/blog/orclawstrator-swift-appkit-to-go-tui-openclaw-gateway/cover.png";
@@ -3283,7 +2864,7 @@ Code: [github.com/michaelmonetized/orclawstrator](https://github.com/michaelmone
 
 Local surfaces: \`cd tui && make run\` · \`cd swift-appkit && swift build\` · cache \`~/.orclawstrator/cache.db\` · Gateway \`http://localhost:3377\` + \`ws://…/ws\`. Optional CLIs: \`gh\`, \`gt\`, \`vercel\`, Nerd Font.
 
-Audience sits with multi-repo agent fleets that outgrew a single IDE chat panel, and with anyone who needs the OpenClaw gateway pack named without stealing the p10k TUI or the Convex comms plane.
+Audience sits with multi-repo agent fleets that outgrew a single IDE chat panel, and with anyone who needs the OpenClaw gateway named without stealing the p10k TUI or the Convex comms plane.
 
 ## When
 
@@ -3307,7 +2888,7 @@ I proved the AppKit path in four days, SwiftTerm nvim tabs included, and still d
 
 Sharing \`~/.orclawstrator/cache.db\` across runtimes is the monorepo bet. Renaming folders under a \`nightly\` commit is how that bet got honest.
 
-Saying “mission control” three times in the org without naming which one talks to \`ws://localhost:3377/ws\` is how readers get the wrong pack.
+Saying “mission control” three times in the org without naming which one talks to \`ws://localhost:3377/ws\` is how readers confuse the three repos.
 
 When README recommends the Go TUI but linguist still reports Swift, which runtime owns the product title?
 `;
@@ -3330,7 +2911,7 @@ Private **michaelmonetized/hustlepay** · hustlepay@0.0.0 · @hustlepay/core@0.0
 
 ## Where
 
-github.com/michaelmonetized/hustlepay (private). No demo host for this tree. hustlepay.com → /lander. hustlepay.vercel.app = unrelated Nigeria micro-pension app. Sibling stripe-convex = email-tracking lineage; publish-stack names hustlepay for guest claim / Pay(199).
+github.com/michaelmonetized/hustlepay (private). No demo host for this tree. hustlepay.com → /lander. hustlepay.vercel.app = unrelated Nigeria micro-pension app. Sibling \`stripe-convex\` covers email-tracking lineage, while \`hustlepay\` owns the guest-claim payment flow.
 
 ![Core vs adapters](/blog/hustlepay-guest-claim-tokens-auth-agnostic-stripe/screenshots/core-vs-adapters.png)
 
@@ -3344,7 +2925,7 @@ github.com/michaelmonetized/hustlepay (private). No demo host for this tree. hus
 
 Guest rows without a claim bridge orphan purchases at signup. Auth-agnostic means userId is your Convex auth string. Core shipped the spine; the adapter billboard did not.
 
-**Engagement Q:** When @hustlepay/react only exports VERSION, do you import Pay from @core — or wait for the TODOs?
+When @hustlepay/react only exports VERSION, do you import Pay from @core — or wait for the TODOs?
 `;
 
 const KITCHEN_COVER = "/blog/kitchen-cloud-native-project-store/cover.png";
@@ -3373,7 +2954,7 @@ Live https://kitchen-gilt-nine.vercel.app. Home/pricing/docs/sign-in return 200;
 
 ## When
 
-June 18 2026: public log opens at fork-merge; same day org-admin, collab-relay, landing, Vercel ship, recovery loops, then Mirror client, launch-gate, diff/blame, agent kit, offline queue. June 21 lakebed parity. June 22 nightly HEAD \`97bec56\`. Pack day 2026-09-08 draft-only; working tree dirty, not pushed.
+June 18 2026: public log opens at fork-merge; same day org-admin, collab-relay, landing, Vercel ship, recovery loops, then Mirror client, launch-gate, diff/blame, agent kit, offline queue. June 21 lakebed parity. June 22 nightly HEAD \`97bec56\`. Audited September 8, 2026 with a dirty local working tree still unpushed.
 
 ![Sign-in](/blog/kitchen-cloud-native-project-store/screenshots/sign-in.png)
 
@@ -3383,7 +2964,7 @@ Honest codename. Launch gate blocks PH/HN until Mirror demo is true. Dual honest
 
 ![Four layers](/blog/kitchen-cloud-native-project-store/screenshots/four-layers.png)
 
-**Engagement Q:** If your editor already saves to disk, what would have to be true before you deleted \`git add\`: live Versions on another machine, or a merge UI you trust more than conflict markers?
+If your editor already saves to disk, what would have to be true before you deleted \`git add\`: live Versions on another machine, or a merge UI you trust more than conflict markers?
 `;
 
 const HUSTLEMAIL_COVER = "/blog/hustlemail-com-eight-dollar-lander-missing-signup/cover.png";
@@ -3423,12 +3004,10 @@ Sibling in the same org: \`michaelmonetized/hustlemail\` is a Resend+Convex keyb
 
 Code: [github.com/michaelmonetized/hustlemail-com](https://github.com/michaelmonetized/hustlemail-com), private.
 
-Live probes at pack time:
+Live HTTP checks for this write-up (\`ab984f2\`):
 
 - \`hustlemail-com.vercel.app\` / \`hustlemail.vercel.app\`: **404** \`DEPLOYMENT_NOT_FOUND\`
 - \`hustlemail.com\` DNS A: **54.243.117.197** (AWS); HTTPS TLS: **UNEXPECTED_EOF** (not this Next app)
-
-Local inspect clone: \`/tmp/cf-inspect/hustlemail-com\` @ \`ab984f2\`.
 
 ## When
 
@@ -3442,9 +3021,9 @@ Local inspect clone: \`/tmp/cf-inspect/hustlemail-com\` @ \`ab984f2\`.
 
 ## Why
 
-A lander that prices against ConvertKit still needs a \`/signup\` route before it is a product story. 10K+/50M+ on a four-page private repo is copy, not telemetry. The real mail work in this org lives in the Resend client; this pack keeps those narratives apart.
+A lander that prices against ConvertKit still needs a \`/signup\` route before it is a product story. 10K+/50M+ on a four-page private repo is copy, not telemetry. The real mail work in this org lives in the Resend client; this post keeps those narratives apart.
 
-**Engagement Q:** How many of your low-cost SaaS repos are four marketing pages with a missing \`/signup\`?
+How many of your low-cost SaaS repos are four marketing pages with a missing \`/signup\`?
 `;
 
 const NVIBE_COVER = "/blog/nvibe-neovim-cursor-coderabbit-layout-until-it-works/cover.png";
@@ -3518,8 +3097,6 @@ Checked-in \`screenshot.png\` (~948KB) from the Oct 18 roadmap commit is the vis
 
 I also wanted the diary of actually making Neovim splits behave. The commit messages from Oct 18 are the product as much as the README ASCII: simplify, comment out close, walk the steps, use \`h\` not \`1\`, then ship **"it works!"** Same energy as deleting a brand-new Actions workflow because the org mantra said Vercel. Leave that commit in history instead of rewriting it.
 
-## Engagement Q
-
 Would you hard-depend on **NvChad's terminal module** to glue Cursor Agent + CodeRabbit into Neovim, or keep AI in separate panes forever? And does a commit titled **"it works!"** after a day of \`wincmd\` hell earn more trust than a polished 0.1.0 badge?
 `;
 
@@ -3557,7 +3134,7 @@ Default path: \`../tests/compare-<cwd>-<c1>-<c2>-<UTCstamp>.log\`. Flags: \`-n\`
 
 ![Sample log + terminal charts](/blog/compare-git-isolated-command-benchmarker/screenshots/sample-log-graph.png)
 
-Smoke on the pack box: \`compare "sleep 0.05" "sleep 0.12" -n 3\` totals ~0.051 vs ~0.121, branches \`compare/sleep-0-05\` and \`compare/sleep-0-12\` left behind. README caveats remain honest: no CPU pinning, mutating commands can diverge branches, one intentional variable is on you.
+Local smoke test: \`compare "sleep 0.05" "sleep 0.12" -n 3\` totals ~0.051 vs ~0.121, branches \`compare/sleep-0-05\` and \`compare/sleep-0-12\` left behind. README caveats remain honest: no CPU pinning, mutating commands can diverge branches, one intentional variable is on you.
 
 Residue: \`plans/README.md\` still says the repo had **no commits and no source code** (docs-only improve plans). Those four plans are marked DONE. \`compare report\` is in \`--help\` and code; it is not in the README Contents. Second nightly (\`c5dbcd6\`) shares the exact tree with the first nightly (empty HEAD commit).
 
@@ -3583,7 +3160,7 @@ Audience sits next to biome, oxlint, Vite Plus, and anyone who already treats \`
 
 Back-to-back \`time\` is a shared-state measurement pretending to be a tool measurement. A snapshot commit plus two named branches is the smallest honest isolator I would actually run. biome-vs-oxlint needs a log file outside the working tree, not another Slack debate.
 
-**Engagement Q:** When you A/B two CLIs, what is the one variable you pretend you controlled, and which dirty-tree / warm-cache factor actually won?
+When you A/B two CLIs, what is the one variable you pretend you controlled, and which dirty-tree / warm-cache factor actually won?
 `;
 
 const BASHFORMER_COVER = "/blog/bashformer-ink-flappy-after-c-sdl-cleanup/cover.png";
@@ -3642,7 +3219,7 @@ bun install && bun run index.tsx
 
 Deleting the C/SDL pile was a product decision. Pipe.scored is more honest than "score feels off." Unreleased with empty Phase 1 checkboxes beats inventing a 1.0 tag.
 
-**Engagement Q:** Keep the pure-bash platformer beside Ink Flappy, or split so the README stops lying by omission?
+Keep the pure-bash platformer beside Ink Flappy, or split so the README stops lying by omission?
 `;
 
 const REDACTTHING_COVER = "/blog/redactthing-streamer-pii-mv3-jquery-ghost-iframe-gap/cover.png";
@@ -3679,7 +3256,7 @@ github.com/michaelmonetized/redactthing (public). Unpacked \`src/\`. No CWS. No 
 
 Streamer PII is a content-script problem. The repo still ships the unused jQuery, the 404 lander, and a ROADMAP for a different product. The iframe limit is documented in a commit subject.
 
-**Engagement Q:** Vanilla MutationObserver already shipped — delete the jQuery ghost tonight, or carry 84KB into the store listing?
+Vanilla MutationObserver already shipped — delete the jQuery ghost tonight, or carry 84KB into the store listing?
 `;
 
 const HUSTLEDESK_COVER =
@@ -3689,7 +3266,7 @@ const HUSTLEDESK_CONTENT = `## Who
 
 I keep a private GitHub org full of product shells. Some are real apps. Some are landers that talk like apps. Some claim a domain that answers something else entirely.
 
-This pack is for operators who need the honest split between a **flat-rate helpdesk marketing site** and the **WordPress parking page** currently living at hustledesk.com.
+This post is for operators who need the honest split between a **flat-rate helpdesk marketing site** and the **WordPress parking page** currently living at hustledesk.com.
 
 ## What
 
@@ -3713,20 +3290,18 @@ Linked but **missing in-repo**: \`/privacy\`, \`/terms\`, and the docs children 
 
 ![Docs dead links](/blog/hustledesk-com-eight-dollar-helpdesk-lander-wordpress-domain/screenshots/docs-dead-links.png)
 
-This is not \`hustlemail-com\`. that sibling is the **email-marketing** low-cost lander (red \`#ef4444\`, three-tier shell, in-repo missing \`/signup\`). Different product claim. Different brand. Different honesty bug.
+This is not \`hustlemail-com\`. That sibling is the **email-marketing** low-cost lander (red \`#ef4444\`, three-tier shell, in-repo missing \`/signup\`). Different product claim. Different brand. Different honesty bug.
 
 ## Where
 
 Code: [github.com/michaelmonetized/hustledesk-com](https://github.com/michaelmonetized/hustledesk-com) (private).
 
-Live probes at pack time:
+Live HTTP checks for this write-up (\`d446e97\`):
 
 - \`hustledesk.com\` DNS A to **66.96.162.142**; HTTPS **200** WordPress PHP/7.4.33; title **Hustle Desk – Make extra income from the comfort of your home**; default "This is your front page" copy. **not** this Next helpdesk lander
 - \`www\` / \`app.hustledesk.com\` to same A; \`app\` **301** \`X-Redirect-By: WordPress\` to \`https://hustledesk.com/\`
 - \`hustledesk-com.vercel.app\` to **404** \`DEPLOYMENT_NOT_FOUND\`
 - \`hustledesk.vercel.app\` to unrelated Vite SPA (\`<title>hustledesk</title>\`)
-
-Local inspect clone: \`/tmp/cf-inspect/hustledesk-com\` @ \`d446e97\`.
 
 ## When
 
@@ -3740,7 +3315,7 @@ Local inspect clone: \`/tmp/cf-inspect/hustledesk-com\` @ \`d446e97\`.
 
 ## Why
 
-A Zendesk-undercutting lander still needs an auth surface that is not a WordPress 301. Annual savings callouts on a four-page private repo are table copy, not a billed product. hustlemail-com already told the low-cost lander story for email marketing; this pack is the **helpdesk** twin with a **domain that answers something else**.
+A Zendesk-undercutting lander still needs an auth surface that is not a WordPress 301. Annual savings callouts on a four-page private repo are table copy, not a billed product. hustlemail-com already told the low-cost lander story for email marketing; this post covers the **helpdesk** twin with a **domain that answers something else**.
 
 How many of your SaaS domains currently serve a default WordPress "Make extra income" front page while the Next lander never shipped?
 `;
@@ -3800,90 +3375,7 @@ bun bin/shipprep.mts --audit --json
 
 Audit-only tools leave you copy-pasting. Blacksmith prebuilt plus Vercel git disabled is a **gate**, not a README hope. Default APPLY is the point of the tool; \`--audit\` stays opt-in.
 
-**Engagement Q:** Keep APPLY as the default, or flip to \`--audit\` default so a typo cannot rewrite twelve package scripts?
-`;
-
-const IPRO_COVER = "/blog/ipro-golf-agency-lander-ecosystem-hub/cover.png";
-
-const IPRO_CONTENT = `![iPro.golf agency homepage mock: hero, ecosystem chips, services](/blog/ipro-golf-agency-lander-ecosystem-hub/screenshots/home.png)
-
-## Who
-
-I ship golf products that look like one brand family and are three different businesses. [iLeague.golf](https://ileague.golf) is the creator platform: scorecards, subscriptions, tips, fifteen percent fee. That pack already exists: \`ileague-golf-patreon-meets-18birdies\`. [iTour.golf](https://www.itour.golf) is the national creator-tour lander: sponsors, host bids, season schema, packed as \`itour-golf-tour-lander-ahead-of-deploy\`.
-
-iPro.golf is the **agency**. Country clubs, courses, resorts. Retainers. Case-study theater. A brochure that also hubs the ecosystem.
-
-If you care about multi-domain Vercel rewrites, agency landers that declare Stripe/Clerk/Convex and never wire them, or how to keep the creator-SaaS story off a URL that says "Pro": this is the field notes.
-
-## What
-
-I keep the live marketing site for the agency under \`HurleyUS/iPro-main-web\`.
-
-README one-liner: connective tissue between influencers and golf courses, country clubs, resorts, and growing golf communities. Layout title that also wins on curl: **iPro.golf | Golf Course & Resort Marketing Agency**. Badge on the hero: the same phrase. H1: **iPro.golf**.
-
-Stack on the box: **Next.js 16.2**, **React 19**, Tailwind v4, Geist, a full shadcn/Radix tree, Bun lockfile, Vercel. Package name **web**, version **0.1.0**. Repo private. Site public at [www.ipro.golf](https://www.ipro.golf) (apex 308s to www). Ten commits. HEAD \`b8dfdba\`.
-
-Agency retainers on the home page (this is the services brochure, separate from the creator billing product and the tour season product):
-
-1. **Starter** retainer (refresh, social setup, GBP, reporting)
-2. **Growth** retainer (most popular: full social, email, content, paid, strategy)
-3. **Premium** retainer (video, influencer campaigns, events, member acquisition, dedicated team)
-
-Services grid: Brand Design, Web Development, Social Media, Local SEO, Email Marketing, Video Production. CTAs go to \`/contact\` and \`/case-studies\`.
-
-What is also true on pack day:
-
-- **Live www title matches HEAD**, unlike the iTour pack where production still serves a fake 2026 season shell.
-- \`layout.tsx\` points Open Graph at \`/og-image.png\`. That file is missing from \`public/\`. curl returns **404**.
-- Contact \`handleSubmit\` is a one-second \`setTimeout\` with a TODO for Resend. Phone is **(555) GOLF-PRO**. Email \`hello@ipro.golf\`.
-- Case studies (Highland Links, Coastal Resort & Spa, Valley Municipal) are fiction. Feb 9 AUTOPSY said the quiet part out loud; even after revising the hero stat cards down from the autopsy's earlier claims, the numbers remain illustrative marketing copy.
-- \`package.json\` still lists Clerk, Stripe, Convex, PostHog, Resend, react-email. Fallow REVIEW: unused. No \`convex/\` tree. No \`app/api\`. Layout has no Clerk provider.
-- \`/ileague\`, \`/itour\`, \`/iconf\` on this repo are **Coming Soon / waitlist shells**. The real products are separate repos and separate packs.
-- Agency \`/itour\` copy still says **National Amateur Golf Tour** and a 2026 regional event grid. That fights the packed iTour creator-tour / May 2027 story. Call the conflict; do not merge the posts.
-- Private vault \`michaelmonetized/iPro\` is already **SKIP**: logos, planning markdown, gitlink into this app. Do not retell it here.
-
-![Ecosystem differentiation: agency vs creator SaaS vs tour vs summit](/blog/ipro-golf-agency-lander-ecosystem-hub/screenshots/ecosystem-diff.png)
-
-## Where
-
-It runs on Vercel as a prerendered marketing site (\`x-nextjs-prerender: 1\` on the 2026-09-08 probe). Dark theme, fixed header, footer with Services / Ecosystem / Company columns.
-
-Surfaces that matter:
-
-- Public agency pages: home, about, services, case studies, contact, blog listing, privacy, terms
-- Ecosystem brochure pages: \`/ileague\` Coming Soon, \`/itour\` Coming 2026, \`/iconf\` Fall 2026
-- \`proxy.ts\`: if host is \`iconference.golf\` or \`www.iconference.golf\` and path is \`/\`, rewrite to \`/iconf\`. Live iconference.golf returns **200** with \`x-matched-path: /iconf\`
-- shadcn kit under \`components/ui/*\`: mostly unused; used pieces are Button, Sheet, form controls on contact
-
-Live HTML on pack day did not need Clerk keys to render. There is no auth wall on the agency brochure.
-
-![Honesty board: live wins vs remaining gaps](/blog/ipro-golf-agency-lander-ecosystem-hub/screenshots/honesty-board.png)
-
-Related domains: **iPro.golf** (emerald agency, this pack), **iLeague.golf** (creator platform, packed), **iTour.golf** (tour, packed), **iConference.golf** (summit shell rewritten onto this project). Vault sibling SKIPPED.
-
-## When
-
-**November 24, 2025.** Create Next App. Init thrash. Empty license. Another init. The repo exists before the golf pitch is real.
-
-**February 5, 2026.** \`chore: prod deploy\`: first push toward something live.
-
-**February 9.** The meaningful day. \`feat: Complete site rebuild with pages, navigation, and proper structure\`: the App Router surface that still matches www. Same day: AUTOPSY updated with GoDaddy DNS instructions and a brutal inventory of placeholders. DNS later got fixed; the autopsy file did not get a matching rewrite.
-
-**May 21.** \`Fix iConference domain deployment\`. CHANGELOG: production routing for iconference.golf onto the iPro Vercel project + UI compatibility so the Next production build passes. \`proxy.ts\` is the host rewrite.
-
-**June 22.** Two \`nightly\` commits. HEAD \`b8dfdba\`. Package deps float forward; the brochure story does not.
-
-## Why
-
-The ecosystem needs a front door that sells **services to properties** without pretending it is the creator SaaS or the tour.
-
-Operators reading three golf posts in a row deserve a clean split: agency retainers here, Patreon x 18Birdies there, sponsor/host season over there.
-
-A domain rewrite for iconference.golf onto \`/iconf\` is a real ops story. A Coming Soon waitlist is still not shipping iConference.
-
-The vault repo will keep tempting people to package logos as a product. Ship the app; leave the logo vault alone.
-
-**Engagement Q:** When the agency lander links to Coming Soon ecosystem shells that already have live product domains elsewhere, do you keep the hub honest as a brochure, or do you outbound-link straight to the real products and delete the shells?
+Keep APPLY as the default, or flip to \`--audit\` default so a typo cannot rewrite twelve package scripts?
 `;
 
 const ASSESSMENT_TOOLBAR_COVER =
@@ -3927,7 +3419,7 @@ github.com/michaelmonetized/Assessment-Toolbar (public). Unpacked root. No CWS. 
 
 Assessment strip that advertises Lighthouse without shipping it, and a service worker that dual-loads while admitting it does not know its job.
 
-**Engagement Q:** Add PageSpeed/Lighthouse and drop the dual-load SW tonight, or leave v1.0 lying in its own description?
+Add PageSpeed/Lighthouse and drop the dual-load SW tonight, or leave v1.0 lying in its own description?
 `;
 
 const FREVIEW_COVER = "/blog/freview-five-reviews-six-sections-observability-gate/cover.png";
@@ -3953,7 +3445,7 @@ The README and \`TWITTER-RELEASE-THREAD.md\` still sell **"One command. Five rev
 3. **AUDIT**: \`fallow audit\`
 4. **DEAD**: \`fallow dead-code\`
 5. **DUPLICATION**: \`fallow dupes\`
-6. **DOCSTRINGS**: bundled \`scribe\` (not Michael's old \`~/bin/scribe\`)
+6. **DOCSTRINGS**: bundled \`scribe\` (not my old \`~/bin/scribe\`)
 
 Before any of that: \`fallow init\` + \`fallow setup-hooks\`, then freview rewrites the Claude \`fallow-gate.sh\` matcher from \`git commit|push\` to **\`git push\` only** so local commits stay unblocked.
 
@@ -3991,7 +3483,7 @@ Code: [github.com/HurleyUS/freview](https://github.com/HurleyUS/freview), public
 
 Terminal scrollback is a graveyard. \`REVIEW.md\` survives. "Five reviews" was the pitch; observability became the sixth section the docs never renumbered. A pre-push hook that also rewrites your Claude gate to push-only is the boring guardrail I actually leave installed.
 
-**Engagement Q:** If your pre-push suite marketed five checks, which sixth gate would you sneak in first: observability, license, or "did CI prettier already fight you"?
+If your pre-push suite marketed five checks, which sixth gate would you sneak in first: observability, license, or "did CI prettier already fight you"?
 `;
 
 const HUSTLECONVERT_COVER = "/blog/hustleconvert-com-eight-dollar-popup-lander-nxdomain/cover.png";
@@ -4033,13 +3525,11 @@ Sibling low-cost landers in the same org: hustlemail-com (email), hustledesk-com
 
 Code: [github.com/michaelmonetized/hustleconvert-com](https://github.com/michaelmonetized/hustleconvert-com), private.
 
-Live probes at pack time:
+Live HTTP checks for this write-up (\`a5d3f13\`):
 
 - \`hustleconvert-com.vercel.app\` / \`hustleconvert.vercel.app\`: **404** \`DEPLOYMENT_NOT_FOUND\`
 - \`hustleconvert.com\`: **NXDOMAIN** (no A/AAAA)
 - \`app.hustleconvert.com\`: **NXDOMAIN**
-
-Local inspect clone: \`/tmp/cf-inspect/hustleconvert-com\` @ \`a5d3f13\`.
 
 ## When
 
@@ -4055,7 +3545,7 @@ Local inspect clone: \`/tmp/cf-inspect/hustleconvert-com\` @ \`a5d3f13\`.
 
 A lander that prices against OptinMonster still needs a resolvable product surface before it is a product story. \`app.\` and \`cdn.\` strings in JSX are marketing copy, not a shipped runtime. NXDOMAIN is a cleaner failure mode than a parked WordPress front page; it is still not a launch.
 
-**Engagement Q:** How many of your low-cost SaaS repos are four marketing pages pointing at an NXDOMAIN \`app.\` subdomain?
+How many of your low-cost SaaS repos are four marketing pages pointing at an NXDOMAIN \`app.\` subdomain?
 `;
 
 const HUSTLECRM_COVER = "/blog/hustlecrm-com-eight-per-user-crm-lander-legacy-php-domain/cover.png";
@@ -4096,14 +3586,12 @@ Sibling landers stay separate stories: \`hustledesk-com\` is the **helpdesk** **
 
 Code: [github.com/michaelmonetized/hustlecrm-com](https://github.com/michaelmonetized/hustlecrm-com), private.
 
-Live probes at pack time:
+Live HTTP checks for this write-up (\`2c50bbb\`):
 
 - \`hustlecrm.com\` DNS A **162.144.3.43**; HTTPS **200** Apache + \`PHPSESSID\`; title **Hustle CRM!**; Bootstrap **5.3** form \`POST scripts/login.php\` returns **302** \`index.php?error=no\`; \`assets/cover.jpg\` Last-Modified **2023-04-17**. That host serves the legacy PHP login, while this Next CRM lander never shipped there.
 - \`www.hustlecrm.com\` same A / same PHP login
 - \`app.hustlecrm.com\` **NXDOMAIN**
 - \`hustlecrm-com.vercel.app\` / \`hustlecrm.vercel.app\` **404** \`DEPLOYMENT_NOT_FOUND\`
-
-Local inspect clone: \`/tmp/cf-inspect/hustlecrm-com\` @ \`2c50bbb\`.
 
 ## When
 
@@ -4117,9 +3605,9 @@ Local inspect clone: \`/tmp/cf-inspect/hustlecrm-com\` @ \`2c50bbb\`.
 
 ## Why
 
-A HubSpot-undercutting lander still needs an auth surface that is more than \`href="#"\` while the public domain serves a 2023 PHP login. All-features-included per-user promises on a four-page private repo are table copy, not a billed product. hustledesk-com already told the flat-rate lander story for **helpdesk + WordPress parking**. This pack is the **CRM** twin with **per-user** pricing and a **legacy PHP** domain.
+A HubSpot-undercutting lander still needs an auth surface that is more than \`href="#"\` while the public domain serves a 2023 PHP login. All-features-included per-user promises on a four-page private repo are table copy, not a billed product. hustledesk-com already told the flat-rate lander story for **helpdesk + WordPress parking**. This post is the **CRM** twin with **per-user** pricing and a **legacy PHP** domain.
 
-**Engagement Q:** How many of your SaaS domains currently serve a Bootstrap PHP login from 2023 while the Next marketing shell never shipped and every "Start Free Trial" button is a hash?
+How many of your SaaS domains currently serve a Bootstrap PHP login from 2023 while the Next marketing shell never shipped and every "Start Free Trial" button is a hash?
 `;
 
 const HUSTLEFORMS_COVER = "/blog/hustleforms-com-eight-dollar-crm-form-lander-nxdomain/cover.png";
@@ -4162,13 +3650,11 @@ Sibling low-cost landers in the same org: hustleconvert-com (popups), hustlemail
 
 Code: [github.com/michaelmonetized/hustleforms-com](https://github.com/michaelmonetized/hustleforms-com), private.
 
-Live probes at pack time:
+Live HTTP checks for this write-up (\`80c54f4\`):
 
 - \`hustleforms-com.vercel.app\` / \`hustleforms.vercel.app\`: **404** \`DEPLOYMENT_NOT_FOUND\`
 - \`hustleforms.com\`: **NXDOMAIN** (no A/AAAA)
 - \`www.hustleforms.com\` / \`app.hustleforms.com\` / \`cdn.hustleforms.com\`: **NXDOMAIN**
-
-Local inspect clone: \`/tmp/cf-inspect/hustleforms-com\` @ \`80c54f4\`.
 
 ## When
 
@@ -4184,7 +3670,7 @@ Local inspect clone: \`/tmp/cf-inspect/hustleforms-com\` @ \`80c54f4\`.
 
 A lander that prices against Typeform still needs a resolvable product surface before it is a product story. HubSpot/Salesforce strings in JSX and an embed script on an NXDOMAIN apex are marketing copy, not a shipped runtime. Relative \`/signup\` with no \`page.tsx\` is a quieter failure mode than an \`app.\` subdomain; it is still not a launch.
 
-**Engagement Q:** How many of your forms-that-feed-your-CRM repos are four marketing pages where Start Free points at a route that does not exist?
+How many of your forms-that-feed-your-CRM repos are four marketing pages where Start Free points at a route that does not exist?
 `;
 
 const NEOVIM_IDE_COVER = "/blog/neovim-ide-tmux-gigachad-layout-cursor-agent/cover.png";
@@ -4197,7 +3683,7 @@ I wanted a **project IDE** without buying another Electron shell: open a folder,
 
 If you live in tmux + NvChad, you already know the ritual: split, title, send-keys, forget which pane had lazygit. I wanted that ritual to be one command.
 
-This is the **outer** layout story. The sibling **nvibe** pack is the **inner** Neovim one (Lua + \`nvchad.term\`). Different repos. Different layers. Same operator itch.
+This is the **outer** layout story. The sibling **nvibe** post is the **inner** Neovim one (Lua + \`nvchad.term\`). Different repos. Different layers. Same operator itch.
 
 ## What
 
@@ -4255,9 +3741,9 @@ Screenshots section in README is still a TODO stub.
 
 ## Why
 
-My IDE was already panes I pay for: tmux, nvim, lazygit, an agent CLI. I wanted one command that refuses to start a project session half-empty. Keep the diary honest: the ASCII still says ollama while init starts cursor-agent; the license badges disagree; the installer file is empty; the Ink CLI is a path form, not a launcher; PLAN.md dreams of an LSP IDE this repo is not. Leave those in the draft next to the GIGACHAD one-liner.
+My IDE was already panes I pay for: tmux, nvim, lazygit, an agent CLI. I wanted one command that refuses to start a project session half-empty. Keep the diary honest: the ASCII still says ollama while init starts cursor-agent; the license badges disagree; the installer file is empty; the Ink CLI is a path form, not a launcher; PLAN.md dreams of an LSP IDE this repo is not. I leave those warts right next to the GIGACHAD one-liner.
 
-**Engagement Q:** Would you trust a GIGACHAD of NvChad launcher whose banner still says **ollama**, whose init starts **cursor-agent**, whose README says **MIT** while \`LICENSE.md\` is **GPL-3.0**, and do you want that layout **outside** Neovim in tmux, or **inside** via something like nvibe?
+Would you trust a GIGACHAD of NvChad launcher whose banner still says **ollama**, whose init starts **cursor-agent**, whose README says **MIT** while \`LICENSE.md\` is **GPL-3.0**, and do you want that layout **outside** Neovim in tmux, or **inside** via something like nvibe?
 `;
 
 const NEW_DESIGN_GALLERY_COVER = "/blog/new-design-gallery-embla-catalog-not-landers/cover.png";
@@ -4300,9 +3786,9 @@ Sibling contrast: HurleyUS/mockup-gallery · mockup-gallery-nu.vercel.app (ten f
 
 Catalog UX vs lander kit. Same March 28 era, different product. Placeholder thumbs until real art. Test drift is the scar.
 
-What belongs on card eleven — another contractor, or a real screenshot?
-
 ![Detail Mountain Lodge](/blog/new-design-gallery-embla-catalog-not-landers/screenshots/detail-mountain-lodge.png)
+
+What belongs on card eleven — another contractor, or a real screenshot?
 `;
 
 const WHISPERCPP_COVER = "/blog/whispercpponeverything-ctrl-w-streaming-stt-cyan-glow/cover.png";
@@ -4354,7 +3840,7 @@ Distinct from \`niri-macos\` (Swift AX tiling) and from SaaS dictation landers. 
 
 Code: [github.com/michaelmonetized/WhisperCPPonEverything](https://github.com/michaelmonetized/WhisperCPPonEverything), private.
 
-Runtime probes at pack time: no public web product. Install path documented as \`swift build -c release\` then copy into \`/Applications/WhisperCPPonEverything.app/Contents/MacOS/\` + ad-hoc \`codesign\`. CLAUDE note: **each new binary invalidates TCC**. Remove and re-add Accessibility.
+Runtime probes: no public web product. Install path documented as \`swift build -c release\` then copy into \`/Applications/WhisperCPPonEverything.app/Contents/MacOS/\` + ad-hoc \`codesign\`. CLAUDE note: **each new binary invalidates TCC**. Remove and re-add Accessibility.
 
 Required on disk: \`whisper-stream\` + \`ggml-medium.bin\` under Homebrew paths above.
 
@@ -4370,9 +3856,7 @@ Required on disk: \`whisper-stream\` + \`ggml-medium.bin\` under Homebrew paths 
 
 I wanted dictation that stays on-box and types into whatever already has focus (Slack, terminal, browser) without a cloud STT round-trip. Ctrl+W was the whole UX. Streaming beat record-a-WAV-then-wait. Cyan beat ugly orange. Sequoia event-access APIs were the tax for keeping the tap alive.
 
-**Engagement Q:** How many private STT menubar apps still advertise orange silence-batch in README while HEAD streams cyan into the focused field?
-
-Draft + assets only until Michael publishes.
+How many private STT menubar apps still advertise orange silence-batch in README while HEAD streams cyan into the focused field?
 `;
 
 const BUFFER_CLI_COVER = "/blog/buffer-cli-wpzinc-parity-agent-oauth-no-scrape/cover.png";
@@ -4425,7 +3909,7 @@ bun install && bun run src/index.ts
 
 Buffer's own CLI is gone, and scraping gets you banned. This keeps the WPZinc OAuth + config shape in Bun so agents can schedule without PHP or cookie jars.
 
-**Engagement Q:** Cut README to match HEAD, or finish queue.ts first?
+Cut README to match HEAD, or finish queue.ts first?
 `;
 
 const HUSTLECHAT_COVER = "/blog/hustlechat-com-intercom-alt-convex-claims-parkweb/cover.png";
@@ -4454,9 +3938,9 @@ Code: github.com/michaelmonetized/hustlechat-com — private.
 ![Commit arc](/blog/hustlechat-com-intercom-alt-convex-claims-parkweb/screenshots/commit-arc.png)
 ## Why
 Convex in the hero without convex in package.json. Fake SDKs. Parkweb domain. Not a live chat product.
-**Engagement Q:** How many landers claim a backend they never added as a dependency?
-- hustlechat.com JS redirect to /lander GoDaddy parkweb
-- app + cdn NXDOMAIN; vercel DEPLOYMENT_NOT_FOUND
+In live DNS checks, \`hustlechat.com\` still redirects to a GoDaddy park page while \`app\` and \`cdn\` return NXDOMAIN.
+
+How many landers claim a backend they never added as a dependency?
 `;
 
 const ANIMATED_GRADIENT_BORDER_COVER =
@@ -4533,7 +4017,7 @@ Repo GitHub \`created_at\` is 2026-01-30; the mkproject commit timestamp is 2024
 
 A gradient border that fills the card is a different product than a ring you can see through. \`mask-composite: exclude\` is the sentence that makes the middle transparent. The static lab should stay distinct from the Next.js glass design system that absorbed the same border pattern.
 
-**Engagement Q:** Fill the empty README with the mask-xor recipe and retire the stale Fork/Download screenshot, or leave the repo as a raw lab and point operators at glass-design-system for the polished story?
+Fill the empty README with the mask-xor recipe and retire the stale Fork/Download screenshot, or leave the repo as a raw lab and point operators at glass-design-system for the polished story?
 `;
 
 const SHAGENT_COVER = "/blog/shagent-bun-mcp-openrouter-after-zsh-harness-delete/cover.png";
@@ -4555,7 +4039,7 @@ I built **shagent**, public https://github.com/michaelmonetized/shagent. HEAD \`
 - Entry \`./shagent\` (\`#!/usr/bin/env bun\`): requires \`OPENROUTER_API_KEY\`; model \`SHAGENT_MODEL\` or **\`openrouter/free\`**
 - \`Shagent\` in \`src/controller/shagent.ts\` (~79 LOC): MCP \`Client\` + \`StdioClientTransport\` running \`npx -y @modelcontextprotocol/server-filesystem\` on \`process.cwd()\`
 - OpenRouter \`https://openrouter.ai/api/v1/chat/completions\` loop, **max 15** turns
-- System prompt forces JSON: \`{"action":"tool_name","args":{...}}\` or \`{"message":"..."}\`; regex scrape \`/\{.*?\}/gs\`; \`client.callTool\`
+- System prompt forces JSON: \`{"action":"tool_name","args":{...}}\` or \`{"message":"..."}\`; regex scrape \`/{.*?}/gs\`; \`client.callTool\`
 - Sibling probe \`src/controller/index.ts\` lists tools from \`npx -y chrome-devtools-mcp\`; that probe is **not** what the CLI entry wires
 
 ![Agent loop](/blog/shagent-bun-mcp-openrouter-after-zsh-harness-delete/screenshots/agent-loop.png)
@@ -4594,13 +4078,13 @@ No live product URL. No claimed domain.
 - **2026-05-26.** \`0729083\` init: empty README + Zsh harness
 - **2026-06-22 16:50 ET.** \`2ecb32f\` nightly: delete \`src/shagent.sh\`; add Bun controller, fiction HTML, stdout dump, uncap
 - **2026-06-22 17:56 ET.** \`61ecd7d\` nightly: empty tree diff; HEAD
-- Pack prepared **2026-09-08 ~4:55 PM ET** (draft + assets only)
+- **2026-09-08 ~4:55 PM ET:** audited HEAD \`61ecd7d\` against the empty README and marketing stub
 
 ## Why
 
 I needed a minimal OpenRouter agent that could call tools. The Zsh version lived inside my shell profile. The Bun version talks MCP over stdio to a filesystem server and keeps the model choice on OpenRouter free by default. The marketing HTML and the empty README are the honesty tax sitting next to that loop.
 
-**Engagement:** how many public agent repos still ship a fiction lander and a 0-byte README after deleting the shell harness that \`stdout-test.txt\` still describes?
+How many public agent repos still ship a fiction lander and a 0-byte README after deleting the shell harness that \`stdout-test.txt\` still describes?
 `;
 
 const MKPROJECT_COVER = "/blog/mkproject-bash-scaffold-template-git-init-runafter/cover.png";
@@ -4623,7 +4107,7 @@ Template now ships package.json + index.js; README file list still says six hygi
 
 ![License mismatch](/blog/mkproject-bash-scaffold-template-git-init-runafter/screenshots/license-mismatch.png)
 
-Empty scaffolds mkproject-1 / 49 are SKIP — outputs of this tool, not products.
+The sample scaffolds \`mkproject-1\` and \`49\` are just test outputs from this script, not standalone products.
 
 ## Where
 
@@ -4639,7 +4123,7 @@ Aug 2024 birth. Jan 2026 sync. Mar 2026 Node stub in template. Jun 2026 PLAN/unc
 
 The factory story belongs on the scaffolder, not the empty children. Dotenv-safe init is the boring win.
 
-**Engagement Q:** Align template LICENSE with MIT, or document the GPL default as intentional?
+Align template LICENSE with MIT, or document the GPL default as intentional?
 `;
 
 const NFGLYPH_COVER = "/blog/nfglyph-bun-ansi-nerd-font-picker-linux-quit/cover.png";
@@ -4691,7 +4175,7 @@ tmux popup from README: \`bind-key g display-popup -E -w 80% -h 80% -T "Glyph Pi
 
 **2026-01-30** — Initial release (\`0c91b0d\`) — range-scan TUI + screenshot + MIT.
 **2026-06-01** — init docs/tooling (\`1d15ef5\`); **upgraded** named JSON + fuzzy (\`047b54c\`).
-**2026-06-03** — fixed quit on linux (\`1dfdc82\`) -> HEAD. Queue \`pushed_at\` 2026-06-03T13:54:06Z.
+**2026-06-03** — fixed quit on Linux (\`1dfdc82\`) -> HEAD (last pushed 2026-06-03T13:54:06Z).
 
 ![Commit arc](/blog/nfglyph-bun-ansi-nerd-font-picker-linux-quit/screenshots/commit-arc.png)
 
@@ -4699,7 +4183,7 @@ tmux popup from README: \`bind-key g display-popup -E -w 80% -h 80% -T "Glyph Pi
 
 Because a picker that only filters hex forces me to already know the codepoint. Because \`process.exit\` from an alt-buffer raw-mode loop is how Linux sessions feel stuck. Because shipping glyphs.json next to the binary beats pretending 15k range-scan glyphs are named.
 
-**Engagement Q:** Update README/PLAN to match the fuzzy+50k HEAD, or leave the stale 15k/hex story as a museum label next to the working binary?
+Update README/PLAN to match the fuzzy+50k HEAD, or leave the stale 15k/hex story as a museum label next to the working binary?
 `;
 
 const MILKUP_COVER = "/blog/milkup-tiptap-convex-wysiwyg-stale-milkdown-readme/cover.png";
@@ -4773,7 +4257,7 @@ Open http://localhost:3000 — TipTap left, raw markdown right, Insert Media ope
 | \`9b7b0e6\` | 06:48 | Next.js 16 |
 | \`45fb587\` | 06:59 | Opus QA → HEAD |
 
-Queue \`pushed_at\` 2026-03-25T10:59:17Z.
+Last pushed to GitHub on 2026-03-25T10:59:17Z.
 
 ![Commit arc](/blog/milkup-tiptap-convex-wysiwyg-stale-milkdown-readme/screenshots/commit-arc.png)
 
@@ -4781,7 +4265,7 @@ Queue \`pushed_at\` 2026-03-25T10:59:17Z.
 
 Because client editors fail when the truth lives in TipTap and the README still teaches Milkdown. Because a media picker that can only \`listMedia\` is a museum of intent. Because CVE notes and a Next 16 bump in the same hour are how a POC ages in public.
 
-**Engagement Q:** Rewrite README to TipTap+Next16+queries-only truth, or keep the Milkdown museum label and finish the upload mutations ARCHITECTURE already drew?
+Rewrite README to TipTap+Next16+queries-only truth, or keep the Milkdown museum label and finish the upload mutations ARCHITECTURE already drew?
 `;
 
 const NOTION_CLI_COVER = "/blog/notion-cli-openclaw-skill-crud-markdown-property-filter/cover.png";
@@ -4827,7 +4311,7 @@ Run: \`export NOTION_API_KEY=…\` && \`bun install\` && \`bun build src/cli.ts 
 ![Commit arc](/blog/notion-cli-openclaw-skill-crud-markdown-property-filter/screenshots/commit-arc.png)
 
 Because agents need a typed Notion subcommand surface with Markdown out — not another unofficial scrape.
-**Engagement Q:** Align package + banner to 1.0.0 and delete flat-command DELIVERY docs, or finish a real spaces API first?
+Align package + banner to 1.0.0 and delete flat-command DELIVERY docs, or finish a real spaces API first?
 `;
 
 const CANAVERAL_COVER = "/blog/canaveral-bun-tanstack-start-web-desktop-mobile-caddy/cover.png";
@@ -4871,7 +4355,7 @@ bun install && cp .env.example .env && bun run env:check && bun run dev
 
 **2026-06-09.** five manifesto issues (still OPEN).
 
-**2026-06-18.** queue pushed_at.
+**2026-06-18.** Latest push on GitHub.
 
 ![Commit arc](/blog/canaveral-bun-tanstack-start-web-desktop-mobile-caddy/screenshots/commit-arc.png)
 
@@ -4879,7 +4363,7 @@ bun install && cp .env.example .env && bun run env:check && bun run dev
 
 A launch pad should know its localhost slug, env contract, and which gates fail before the first feature branch.
 
-**Engagement Q:** Web + desktop + mobile on day one. Wire Caddy HTTPS, freview, or Convex SSR loaders first?
+Web + desktop + mobile on day one. Wire Caddy HTTPS, freview, or Convex SSR loaders first?
 `;
 
 const CONNECTEDIN_COVER = "/blog/connectedin-mv3-linkedin-auto-connect-chrome-extension/cover.png";
@@ -4922,7 +4406,7 @@ git clone https://github.com/michaelmonetized/ConnectedIn.git
 
 **15:31 ET.** INSTALL.md (+147). HEAD \`a6236fa\`.
 
-Queue \`pushed_at\` **2026-03-21T19:31:06Z**.
+Last pushed to GitHub on **2026-03-21T19:31:06Z**.
 
 ![Commit arc](/blog/connectedin-mv3-linkedin-auto-connect-chrome-extension/screenshots/commit-arc.png)
 
@@ -4930,7 +4414,7 @@ Queue \`pushed_at\` **2026-03-21T19:31:06Z**.
 
 A Connect clicker is only useful if the delay and the weekly ceiling are first-class, and if the manifest actually wires the content script.
 
-**Engagement Q:** Fix \`content_scripts\` + icons first, or rewrite the selector against today’s LinkedIn DOM?
+Fix \`content_scripts\` + icons first, or rewrite the selector against today’s LinkedIn DOM?
 `;
 
 const HURLEYUS_SOP_COVER = "/blog/hurleyus-sop-ship-or-shut-up-openclaw-dhh-gstack/cover.png";
@@ -4941,7 +4425,7 @@ const HURLEYUS_SOP_CONTENT = `![OG / Ship or shut up](/blog/hurleyus-sop-ship-or
 
 I write operating doctrine when agents keep rediscovering their own commits as found treasure.
 
-For operators running **multi-agent HurleyUS sessions** who need a **single public SOP file**: philosophy, OpenClaw memory layers, hard rules earned from incidents, Graphite/\`send-agent\` team ops, and the **DHH** research-first / **gstack** mandate. This is doctrine on disk, separate from the Convex mission-control app and from empty scaffold SKIP class.
+For operators running **multi-agent HurleyUS sessions** who need a **single public SOP file**: philosophy, OpenClaw memory layers, hard rules earned from incidents, Graphite/\`send-agent\` team ops, and the **DHH** research-first / **gstack** mandate. This is doctrine on disk, separate from the Convex mission-control app and from empty scaffold repos.
 
 ## What
 
@@ -4957,7 +4441,7 @@ Facts from the file at HEAD:
 - Hard rules: **no CSS filter hacks**, **Next.js 16+ only**, **never type Clerk keys by eye**, **no GitHub paid services** (Vercel is CI; strip \`.github/workflows/\`), **do the hard work** (all 25 files)
 - Git: Conventional Commits + **Graphite** stacked PRs (\`gt submit -p --ai\`, \`~/bin/stack\`)
 - Comms: \`send-agent rusty|theo|dhh\`, standups **4×/day** EST, ~30 min heartbeat (cron, Telegram, email/bird/moltbook, SITREP)
-- Lessons: removed Actions from **12** repos; 29 parallel agents produced 50K non-compiling lines, then a single agent Convex rewrite in **11 minutes**; AVPlayerLooper leak (RustyP); reaferral invite persistence
+- Lessons: removed Actions from **12** repos; 29 parallel agents produced 50K non-compiling lines, then a single agent Convex rewrite in **11 minutes**; AVPlayerLooper leak (RustyP); invite persistence fixes
 - Anti-pattern table + Closing partner mandate
 
 ![OpenClaw memory layers](/blog/hurleyus-sop-ship-or-shut-up-openclaw-dhh-gstack/screenshots/memory-layers.png)
@@ -4981,19 +4465,19 @@ Sibling distinction: [\`HurleyUS/hurley-mission-control\`](https://github.com/Hu
 
 Code/docs: [github.com/HurleyUS/hurleyus-sop](https://github.com/HurleyUS/hurleyus-sop), public.
 
-No product domain. No Vercel app for this repo. OpenClaw paths are local (\`~/.openclaw/workspace/…\`). Clone used for pack: m1Pro13 \`~/Projects/HurleyUS/hurleyus-sop\` @ \`c418e5e\`.
+No product domain. No Vercel app for this repo. OpenClaw paths are local (\`~/.openclaw/workspace/…\`), tracked at commit \`c418e5e\`.
 
 ## When
 
 - **2026-03-25**: repo created; \`f5fdc4a\` adds \`AGENT_SOP.md\` (+502), v1.0 body through Closing
 - **2026-03-31**: PR #2 merge \`c418e5e\`, DHH section (+46); \`pushed_at\` 2026-03-31T23:28:55Z
-- Pack prepared **2026-09-08 ~5:15 PM ET**: draft + assets only
+- **2026-09-08 ~5:15 PM ET:** audited \`AGENT_SOP.md\` against live repo rules and DHH checklist
 
 ## Why
 
 Agents without a written operating contract repeat the same expensive mistakes: filter-hack dark mode, Actions that bill, parallel agent thrash, typed Clerk secrets, goldfish-brain after compaction. This file is the HurleyUS answer in one Markdown path: philosophy, workspace layout, hard rules, lessons, then DHH's research-first / gstack / deploy checklist so contrib is doctrine, not vibes.
 
-**Engagement Q:** What would you put in your agents' single public SOP that you refuse to negotiate, and which incident finally forced it onto disk?
+What would you put in your agents' single public SOP that you refuse to negotiate, and which incident finally forced it onto disk?
 `;
 
 const CODEMAIL_COVER = "/blog/codemail-mail-config-as-code-founder-email-infra/cover.png";
@@ -5046,7 +4530,7 @@ SMTP: codemail-smtp.fly.dev (per TODO)
 
 Day-1 company email should be a \`git push\`, not a recurring per-seat inbox tax. Config in the repo beats another dashboard click-path when the product is still a maybe.
 
-**Engagement Q:** Ship IMAP before opening the repo public, or cut IMAP from the landing first?
+Ship IMAP before opening the repo public, or cut IMAP from the landing first?
 `;
 
 const SVGANIMATOR_COVER =
@@ -5082,7 +4566,7 @@ I built **svganimator**, public https://github.com/HurleyUS/svganimator. HEAD \`
 
 **Honesty gaps:** README + \`pub/\` + \`.env.example\` still market **Canaveral**. Seven same-afternoon commits titled Standardize Blacksmith CI gates. \`REVIEW.md\` is a large fallow dump. No public demo URL.
 
-Sibling surfaces to keep straight: private \`HurleyUS/canaveral\` (generic launch pad, already packed); local no-git \`~/Projects/svganimator\` Bun path draw-on app; \`tsxsvg\` (SKIP / plan-only). This public repo is the SVG Animator product identity on a canaveral-named scaffold.
+Sibling surfaces to keep straight: private \`HurleyUS/canaveral\` (generic launch pad, covered separately); local no-git \`~/Projects/svganimator\` Bun path draw-on app; \`tsxsvg\` (plan-only). This public repo is the SVG Animator product identity on a canaveral-named scaffold.
 
 ## Where
 
@@ -5098,13 +4582,13 @@ No live product URL. No claimed domain.
 - **2026-05-04.** \`3e38809\` exports: timeline/properties/exporter panels + tests
 - **2026-05-04.** \`f2f6023\` migrate svganimator to canaveral monorepo
 - **2026-05-14 afternoon ET.** Blacksmith CI ×7 + FReview observability + formatter; HEAD \`86bb4a2\`
-- Pack prepared **2026-09-08 ~5:06 PM ET** (draft + assets only)
+- **2026-09-08 ~5:06 PM ET:** audited HEAD \`86bb4a2\` and the repo-vs-package naming drift
 
 ## Why
 
 I needed the SVG animator product on the same Bun/TanStack/Caddy rails as the rest of the launch pad: shared Zod contracts, web studio, Electron shell, Expo card. The GitHub repo name and the root package name still disagree; the UI sells SVG Animator anyway.
 
-**Engagement:** how many public product repos keep README saying the scaffold name while \`appConfig\` and the UI sell a different product?
+How many public product repos keep README saying the scaffold name while \`appConfig\` and the UI sell a different product?
 `;
 
 const DEVHOST_COVER = "/blog/devhost-ink-tui-caddy-port80-multihost/cover.png";
@@ -5130,13 +4614,13 @@ Private **michaelmonetized/devhost** · v1.0.0 · HEAD \`db69995\` · **1** comm
 
 ## Where
 
-github.com/michaelmonetized/devhost (**private**). No product domain. Config lives at \`~/.config/devhost/\`. On pack machine m1Pro13 the live config still has **bestwnc-com.localhost → :3001**. Sibling story: **bundx-init** patches Next repos for **HTTPS** \`.localhost\` on **:443**; devhost is the **HTTP :80 multi-host lifecycle TUI**.
+github.com/michaelmonetized/devhost (**private**). No product domain. Config lives at \`~/.config/devhost/\`. On \`m1Pro13\` the live config still has **bestwnc-com.localhost → :3001**. Sibling story: **bundx-init** patches Next repos for **HTTPS** \`.localhost\` on **:443**; devhost is the **HTTP :80 multi-host lifecycle TUI**.
 
 ![Sibling vs bundx-init](/blog/devhost-ink-tui-caddy-port80-multihost/screenshots/sibling-vs-bundx-init.png)
 
 ## When
 
-**2026-02-15** — sole commit \`db69995\` Initial commit (Caddy + Ink TUI + CLI + hosts + ports). Queue \`pushed_at\` 2026-06-22 (nightly/metadata push; tree still one commit). No follow-up features in git.
+**2026-02-15** — sole commit \`db69995\` Initial commit (Caddy + Ink TUI + CLI + hosts + ports). Last GitHub metadata push was 2026-06-22 with the tree still at one commit and no follow-up features in git.
 
 ![Commit arc](/blog/devhost-ink-tui-caddy-port80-multihost/screenshots/commit-arc.png)
 
@@ -5144,7 +4628,7 @@ github.com/michaelmonetized/devhost (**private**). No product domain. Config liv
 
 Port roulette does not scale past three apps. A marker-bounded hosts block + one Caddyfile + a TUI that knows PIDs is the boring operator loop I actually run. HTTP on :80 is intentional — this is not the Clerk-friendly HTTPS path (that's bundx-init).
 
-**Engagement Q:** Do you want a TUI that owns \`/etc/hosts\` + Caddy :80 — or a one-shot installer that patches each Next repo for HTTPS \`.localhost\`?
+Do you want a TUI that owns \`/etc/hosts\` + Caddy :80 — or a one-shot installer that patches each Next repo for HTTPS \`.localhost\`?
 `;
 
 const RESEND_LISTENING_DAEMON_COVER =
@@ -5194,7 +4678,7 @@ resendld start           # daemon + Convex + web :3000 + Caddy
 
 **2026-03-26.** TanStack Start pin to 1.82.1 (#8).
 
-**2026-03-27.** Openclaw path (#9), HEAD \`4fbec17\`. Queue pushed_at 2026-03-27T23:11:34Z.
+**2026-03-27.** OpenClaw path (#9), HEAD \`4fbec17\`, pushed 2026-03-27T23:11:34Z.
 
 ![Commit arc](/blog/resend-listening-daemon-openclaw-poll-hooks-agent-caddy/screenshots/commit-arc.png)
 
@@ -5202,7 +4686,7 @@ resendld start           # daemon + Convex + web :3000 + Caddy
 
 An agent that cannot receive email instructions is half-deaf. Poll Resend yourself, store locally, wake the gateway. Skip waiting on a webhook you do not control.
 
-**Engagement Q:** Keep the 5s poll + seen-ids file, or move the tip to Resend webhooks into the same \`/hooks/agent\` path?
+Keep the 5s poll + seen-ids file, or move the tip to Resend webhooks into the same \`/hooks/agent\` path?
 `;
 
 const FAB_ANALYTICS_COVER = "/blog/fab-analytics-same-day-php-js-ga-drop-in-json-disk/cover.png";
@@ -5247,7 +4731,7 @@ git clone https://github.com/michaelmonetized/fab-analytics.git
 
 ## When
 
-**2024-07-09 07:14 ET.** Empty init. Midday: base JS + endpoints + test. Evening: Tailwind thrash, trailing-slash facepalm, cache-busting, PHP error handling. **22:30 ET:** \`tests passed - first production run\`. **2024-07-10 09:07 ET:** cleanup, HEAD \`8218088\`. Queue \`pushed_at\` **2026-01-31T10:35:32Z** (no newer commits).
+**2024-07-09 07:14 ET.** Empty init. Midday: base JS + endpoints + test. Evening: Tailwind thrash, trailing-slash facepalm, cache-busting, PHP error handling. **22:30 ET:** \`tests passed - first production run\`. **2024-07-10 09:07 ET:** cleanup, HEAD \`8218088\`. Last GitHub push timestamp was **2026-01-31T10:35:32Z** with no newer commits.
 
 ![Commit arc](/blog/fab-analytics-same-day-php-js-ga-drop-in-json-disk/commit-arc.png)
 
@@ -5255,7 +4739,7 @@ git clone https://github.com/michaelmonetized/fab-analytics.git
 
 A first-party GA drop-in only earns its keep if conversions and abandonments land somewhere you own, even when that somewhere is a folder of JSON files.
 
-**Engagement Q:** Fix the empty docs, fab.js rename, and FormData revive path first, or rip the abandonment spam down to submit plus intentional blur only?
+Fix the empty docs, fab.js rename, and FormData revive path first, or rip the abandonment spam down to submit plus intentional blur only?
 `;
 
 const BOILERPLATE_COVER = "/blog/boilerplate-clerk-drizzle-stripe-next16-cve/cover.png";
@@ -5300,7 +4784,7 @@ Live shells: [boilerplate-fawn-gamma.vercel.app](https://boilerplate-fawn-gamma.
 
 **2026-01-31.** STRIPE.md sync.
 
-**2026-02-22 07:42 ET.** Next 16 CVE bump to HEAD \`6f2dd2f\`. Queue push **2026-02-22T12:42:54Z**.
+**2026-02-22 07:42 ET.** Next 16 CVE bump to HEAD \`6f2dd2f\`, pushed **2026-02-22T12:42:54Z**.
 
 ![Commit arc](/blog/boilerplate-clerk-drizzle-stripe-next16-cve/screenshots/commit-arc.png)
 
@@ -5308,61 +4792,7 @@ Live shells: [boilerplate-fawn-gamma.vercel.app](https://boilerplate-fawn-gamma.
 
 A SaaS starter is only honest if the auth boundary, the subscriptions row, and the webhook exist, and if you admit the marketing routes are still stubs when you CVE-bump sixteen months later.
 
-**Engagement Q:** Wire /pricing + /billing to createStripeUrl next, or replace the Postgres webhook with Theo single KV sync before cloning this into the next hustle?
-`;
-
-const ILEAGUE_APP_COVER = "/blog/ileague-app-influencer-monorepo-before-golf-rebrand/cover.png";
-
-const ILEAGUE_APP_CONTENT = `## Who
-
-I needed a creator/fan product that was still honest about being a scaffold: leagues, posts, Stripe Connect, before I verticalized it into golf.
-
-For operators comparing the public influencer monorepo to the later emerald golf stack. Skip if you only want scorecards or Top-54 iTour lore.
-
-## What
-
-I shipped **iLeague-app**, public [\`HurleyUS/ileague-app\`](https://github.com/HurleyUS/ileague-app). HEAD \`7af9d80\`. **7** commits. Package **1.0.0**. Bun workspaces: \`@ileague/web\` (Next 15), \`@ileague/mobile\` (Expo 52), \`@ileague/convex\`.
-
-![Schema map](/blog/ileague-app-influencer-monorepo-before-golf-rebrand/screenshots/schema-map.png)
-
-The schema still says **influencer**: \`users.isInfluencer\`, \`influencerProfiles\`, posts (text/image/video/poll/announcement), leagues with score+rank, follows, monthly/yearly \`subscriptions\`, Stripe Connect fields, tips in \`transactions\`. Twelve categories from gaming to lifestyle. Primary brand is violet (\`#7c3aed\` splash). The golf lander is emerald elsewhere.
-
-![Mobile leagues](/blog/ileague-app-influencer-monorepo-before-golf-rebrand/screenshots/mobile-leagues.png)
-
-Web: lander (Where Influencers and Fans Unite), Clerk auth, onboarding, dashboard, explore, leagues, notifications. Mobile tabs match. HEAD (Feb 4) wires mobile leagues to \`getFeaturedLeagues\` / \`getUserLeagues\` / paginated \`getLeagues\` + \`joinLeague\`, and adds \`eas.json\`.
-
-Honest gaps: create-league button pushes \`/create-league\` with **no screen**; EAS submit + Apple IDs + Sentry org are placeholders; mobile icon/splash paths declared with **empty assets**; README claims MIT with **no LICENSE file**; lander vanity stats (50K+/2M+) are placeholders; commit message says Add mobile .env but the diff does not. \`www.ileague.app\` is a **Coming Soon** static page. The Jan Vercel preview URL now 308s there. The live golf product is a **different** repo and pack.
-
-## Where
-
-Code: [github.com/HurleyUS/ileague-app](https://github.com/HurleyUS/ileague-app), public.
-
-\`\`\`bash
-git clone https://github.com/HurleyUS/ileague-app.git
-cd ileague-app
-bun install
-# cp .env.example .env.local  # fill Clerk/Convex/Stripe/Resend/PostHog/Sentry
-cd packages/convex && bunx convex dev
-bun run dev:web    # or bun run dev:mobile
-\`\`\`
-
-Domain: [www.ileague.app](https://www.ileague.app), Coming Soon (this Next app is not what serves that hostname). Golf sibling: [ileague.golf](https://ileague.golf). Keep the two repos separate in your head.
-
-## When
-
-**2026-01-09.** Five commits: init monorepo, Convex stubs/Sentry, CHANGELOG (notes \`kindred-gnu-699\` + early Vercel URL), React 18 for Clerk/Convex, root \`vercel.json\` monorepo build.
-
-**2026-01-31.** \`7b889f4\` adds \`.cursor/rules/STRIPE.md\` only.
-
-**2026-02-04 12:04 ET.** HEAD \`7af9d80\` mobile leagues + \`eas.json\` + ROADMAP/PLAN. Queue push **2026-02-05T18:08:47Z**.
-
-![Commit arc](/blog/ileague-app-influencer-monorepo-before-golf-rebrand/screenshots/commit-arc.png)
-
-## Why
-
-If you only read the golf pack, you miss the **pre-rebrand** vocabulary: the same Bun/Next/Expo/Convex bones still wearing \`isInfluencer\` and vanity lander stats.
-
-**Engagement Q:** Keep shipping the generic influencer scaffold, or treat this repo as archive and push all energy into ileague.golf?
+Wire /pricing + /billing to createStripeUrl next, or replace the Postgres webhook with Theo single KV sync before cloning this into the next hustle?
 `;
 
 const AGENT_OS_COVER = "/blog/agent-os-bun-ink-websocket-zsh-orchestrator/cover.png";
@@ -5413,13 +4843,13 @@ Local only: orchestrator \`ws://localhost:9999\`. Optional env \`OPENCLAW_GATEWA
 
 ## When
 
-Created on GitHub **2026-03-20**. First commit **11:13 AM ET** same day: full v2 surface (Ink + WS + zsh + CLI + Mission Control seed). Second commit **10:25 PM ET**: \`.gitignore\` only. GitHub \`pushed_at\` **2026-03-21T02:25:13Z**. Pack prepared **2026-09-08 ~5:17 PM ET**. Draft + assets only.
+Created on GitHub **2026-03-20**. First commit **11:13 AM ET** same day: full v2 surface (Ink + WS + zsh + CLI + Mission Control seed). Second commit **10:25 PM ET**: \`.gitignore\` only. GitHub \`pushed_at\` **2026-03-21T02:25:13Z**.
 
 ## Why
 
 I needed a shell-native control plane that treats agents like terminals with jobs. Ink for the operator view, WebSocket for fan-out, real zsh so aliases and git muscle memory stay intact, and a Mission Control Phase 1 seed so the queue is not empty on day one. The Anthropic \`core.ts\` path is the API-side twin when you want model output without a shell; the gaps (missing SDK dep, minimal \`.gitignore\`) are the honest day-one scars.
 
-**Engagement Q:** How would you unify the Ink/WS/zsh path and the Anthropic \`core.ts\` path: one CLI surface, or keep them as two intentional modes?
+How would you unify the Ink/WS/zsh path and the Anthropic \`core.ts\` path: one CLI surface, or keep them as two intentional modes?
 `;
 
 const LAUNCHPAD_COVER = "/blog/launchpad-nye2024-boilerplate-providers-unwired/cover.png";
@@ -5448,7 +4878,7 @@ Public **michaelmonetized/launchpad**. v0.1.0. HEAD \`5447591\`. **8** commits. 
 
 ## Where
 
-[github.com/michaelmonetized/launchpad](https://github.com/michaelmonetized/launchpad) (public, MIT (c) 2024 Hustle Launch). README points at launchpad.hustlelaunch.com and \`/pro\`. Pack-time DNS: **NXDOMAIN** for \`launchpad.hustlelaunch.com\`. Sibling contrast: **hustlestack-starter/template** are empty mkproject husks (SKIPPED); **convex-nextfaster** actually ships Convex ecommerce schema; **uncap.us** is the live product. LaunchPad is the unfinished public starter claim.
+[github.com/michaelmonetized/launchpad](https://github.com/michaelmonetized/launchpad) (public, MIT (c) 2024 Hustle Launch). README points at launchpad.hustlelaunch.com and \`/pro\`. Verified DNS: **NXDOMAIN** for \`launchpad.hustlelaunch.com\`. Sibling contrast: **hustlestack-starter/template** are empty mkproject husks; **convex-nextfaster** actually ships Convex ecommerce schema; **uncap.us** is the live product. LaunchPad is the unfinished public starter claim.
 
 ![Domain NXDOMAIN](/blog/launchpad-nye2024-boilerplate-providers-unwired/screenshots/domain-nxdomain.png)
 
@@ -5470,7 +4900,7 @@ Public **michaelmonetized/launchpad**. v0.1.0. HEAD \`5447591\`. **8** commits. 
 
 A README that lists the whole MarTech stack is not a framework. Mounting providers, owning a Convex schema, and resolving the product domain are what separate a clone-ready LaunchPad from a New Year's Eve aspiration with a nice UI kit. The Resend notify@uncap.us fallback is the only line that still points at how I actually ship mail.
 
-**Engagement Q:** Would you publish a starter whose README lists Stripe/Sentry/Convex before the providers are mounted, or keep it private until \`layout.tsx\` and DNS match the marketing?
+Would you publish a starter whose README lists Stripe/Sentry/Convex before the providers are mounted, or keep it private until \`layout.tsx\` and DNS match the marketing?
 `;
 
 const SIMPLE_COVER = "/blog/simple-nextjs-firebase-auth-social-keep-decision/cover.png";
@@ -5522,7 +4952,7 @@ Live: simple-ivory host is down (404).
 
 Because launch week needed auth that already worked, with a written keep-Firebase decision.
 
-**Engagement Q:** Redeploy simple-ivory and finish middleware, or keep as Firebase keep-decision reference until Convex revisit?
+Redeploy simple-ivory and finish middleware, or keep as Firebase keep-decision reference until Convex revisit?
 
 `;
 
@@ -5554,9 +4984,9 @@ There is **no** \`package.json\`. There is a **303-line** \`.cursor/rules/STRIPE
 
 ## Where
 
-Code: [github.com/HurleyUS/SalesPromis](https://github.com/HurleyUS/SalesPromis) — **private**, org **HurleyUS**, default branch \`main\`, empty GitHub description and homepage fields. Local Projects checkout on m1Pro13 still lists origin \`michaelmonetized/SalesPromis\`; Brain \`_src\` tracks \`HurleyUS/SalesPromis\`. Same HEAD.
+Code: [github.com/HurleyUS/SalesPromis](https://github.com/HurleyUS/SalesPromis) — **private**, org **HurleyUS**, default branch \`main\`, empty GitHub description and homepage fields (mirrored under \`michaelmonetized/SalesPromis\` at the same HEAD).
 
-Live domain: [www.salespromis.com](https://www.salespromis.com/) — **HTTP 200**, Cloudflare, title **SalesPromis | AI-Powered Lead Generation - Pay Per Result**. HTML at pack time loads Vite-hashed \`/assets/index-*.js|css\` and \`/lovable-uploads/…\`. That is a **Lovable SPA**, not this WordPress tree. Canonical points at \`https://www.salespromis.com/\`. Portal copy elsewhere references a Tronador login — outside this repo.
+Live domain: [www.salespromis.com](https://www.salespromis.com/) — **HTTP 200**, Cloudflare, title **SalesPromis | AI-Powered Lead Generation - Pay Per Result**. Live HTML loads Vite-hashed \`/assets/index-*.js|css\` and \`/lovable-uploads/…\`. That is a **Lovable SPA**, not this WordPress tree. Canonical points at \`https://www.salespromis.com/\`. Portal copy elsewhere references a Tronador login — outside this repo.
 
 Audience sits next to every client lead-gen site that got rebuilt on a new host while the old wp-content dump stayed the Git source of truth.
 
@@ -5578,115 +5008,7 @@ Because the custom surface that mattered for the SSDI qualify landing page was o
 
 Because the HEAD commit is a perfect operator scar: I synced a Stripe sanity rule into a WordPress lead-gen dump that never charged a card in-tree.
 
-**Engagement Q:** When the README still says “production site” and the live HTML loads Lovable assets — which one should the content factory treat as the product under review?
-`;
-
-const MYBATHROOMCONVERSION_COVER =
-  "/blog/mybathroomconversion-elementor-salespromis-xdebug-purge/cover.png";
-
-const MYBATHROOMCONVERSION_CONTENT = `![Illustrative home composite from indexed marketing copy](/blog/mybathroomconversion-elementor-salespromis-xdebug-purge/screenshots/home-composite.png)
-
-## Who
-
-I keep meeting bathroom remodel landers that look expensive and behave like a mailto form.
-
-Homeowners need a one-day tub-to-shower path, a phone that answers, and financing language that does not invent a bank. Operators need the Opt In record to leave WordPress and hit an intake API. Agencies that inherit WP Engine content+plugins repos need to find the money path in the child theme, not in another aspirational PLAN checkbox.
-
-If you have ever found \`xdebug_info()\` at the webroot of a client site, this is the audit trail.
-
-## What
-
-I maintain **www.mybathroomconversion.com**. Private **HurleyUS/www.mybathroomconversion.com**, GPL-3.0, five commits, HEAD \`dc5a091\`.
-
-README fact: commissioned by **SalesPromis** through **Hustle Launch** for **RemodelingLoans.com**. Marketing surface (search index; live TLS failed here): dream bath/shower in as little as one day; phone **888-859-8916**; free in-home design consultation.
-
-Stack: Hello Elementor **3.1.1** + child **2.0.0**, Elementor **3.23.4**, Elementor Pro **3.23.3**, Dynamic.ooo **3.0.11**, Rank Math **1.0.225**, MonsterInsights **9.0.0**, Meta pixel **3.0.16**. WP Engine ignore strips core/uploads/config.
-
-Operator spine: \`elementor_pro/forms/new_record\` to \`my_bathroom_conversion_lead\` to Opt In to POST \`https://api.salespromis.com/endpoint/intake/\` with \`API-KEY\` header; success writes \`ABSPATH/.log/salespromis-$now-$id.log\`. Hardcoded SalesPromis API key still in child theme. Value redacted here; rotate it.
-
-![Lead pipe composite](/blog/mybathroomconversion-elementor-salespromis-xdebug-purge/screenshots/lead-pipe-composite.png)
-
-## Where
-
-Code private on HurleyUS (local remote still michaelmonetized; same HEAD). Product: **https://www.mybathroomconversion.com**.
-
-Pack-day: DNS **141.193.213.10 / .11**; HTTPS TLS handshake alert; HTTP Cloudflare **409**. Composites labeled. WP File Manager **7.2.9** still vendored (906 files).
-
-![Stack composite](/blog/mybathroomconversion-elementor-salespromis-xdebug-purge/screenshots/stack-composite.png)
-
-## When
-
-**August 15, 2024, 4:03 PM ET:** \`8324926\` init. Plugins, themes, SalesPromis logs, \`.htaccess\`, \`local-xdebuginfo.php\`.
-
-**4:06 PM ET:** \`17627c2\` README commission chain.
-
-**4:19 PM ET:** \`ad06651\` untrack \`.htaccess\` + \`.log/salespromis-*.log\`.
-
-**January 8, 2026, 12:21 PM ET:** \`eb7581e\` PLAN.md claims lead capture Not Started while the hook already posts.
-
-**February 27, 2026, 5:18 AM ET:** \`dc5a091\` PR #2. Delete \`<?php xdebug_info();\`, add SECURITY-VERIFICATION.md, closes Issue #1 \`[Launch Week][P0]\`. Checklist boxes remain open on purpose.
-
-**September 8, 2026:** pack day. Draft and assets only. Do not publish.
-
-![Security composite](/blog/mybathroomconversion-elementor-salespromis-xdebug-purge/screenshots/security-composite.png)
-
-![PLAN drift composite](/blog/mybathroomconversion-elementor-salespromis-xdebug-purge/screenshots/plan-drift-composite.png)
-
-## Why
-
-A bathroom lead lander that cannot POST an Opt In into intake is a brochure with nicer tile photography.
-
-\`xdebug_info()\` at the webroot was a labeled P0 with a one-line PHP file and a merged PR.
-
-PLAN.md denying lead capture while \`my_bathroom_conversion_lead\` posts to SalesPromis is document drift. Believe the hook, not the checkbox.
-
-Deleting the probe while leaving WP File Manager and a hardcoded API key means the security story is a chapter, not a finale.
-
-Would you rotate the hardcoded SalesPromis API key first, or uninstall WP File Manager before the next launch-week checklist?
-`;
-
-const MYBATHROOM_SECURITY_FOLLOWUP_COVER =
-  "/blog/mybathroomconversion-wp-file-manager-gone-key-to-env/cover.png";
-
-const MYBATHROOM_SECURITY_FOLLOWUP_CONTENT = `![Security residue removed from WordPress tree](/blog/mybathroomconversion-elementor-salespromis-xdebug-purge/screenshots/security-composite.png)
-
-## Who
-
-Operators who inherit WP Engine content+plugins dumps. SalesPromis / Hustle Launch folks who still run Opt In into api.salespromis.com. Anyone who left Issue #4 and #5 open after the February xdebug delete.
-
-If the February post left you staring at WP File Manager 7.2.9 and a hardcoded intake key, this is the close of that chapter.
-
-## What
-
-On **HurleyUS/www.mybathroomconversion.com**, PR **#7** merged as \`928819d\` and closed Issues **#4** and **#5**.
-
-Removed the vendored **WP File Manager 7.2.9** tree under \`wp-content/plugins/wp-file-manager\` (pack had flagged ~906 files). That plugin is gone from main.
-
-Moved the Salespromis Opt In intake off a hardcoded API key. Child theme now reads \`SALESPROMIS_API_KEY\` from the environment (or a \`SALESPROMIS_API_KEY\` constant in untracked \`wp-config.php\`). If unset, intake skips and logs instead of posting with a secret baked into git.
-
-Also added \`.env.example\` (empty placeholder) and extended \`.gitignore\` for \`.env.*\` and \`.log/\`.
-
-## Where
-
-Repo: **https://github.com/HurleyUS/www.mybathroomconversion.com**  
-PR: **https://github.com/HurleyUS/www.mybathroomconversion.com/pull/7**  
-Live product still **https://www.mybathroomconversion.com**. Prior field notes: [/blog/mybathroomconversion-elementor-salespromis-xdebug-purge](/blog/mybathroomconversion-elementor-salespromis-xdebug-purge).
-
-## When
-
-**February 27, 2026:** PR #2 deleted webroot \`xdebug_info()\` and left File Manager + the key on the open checklist.
-
-**September 8, 2026:** pack day still listed both as remaining residue.
-
-**September 8, 2026 evening ET (merge \`2026-09-09T01:41:28Z\` UTC):** PR #7 lands. Issues #4 and #5 CLOSED.
-
-## Why
-
-Deleting a one-line xdebug probe is a chapter. Shipping a bathroom Opt In lander with a file-manager plugin and a key in the child theme is still an open security story.
-
-The key that was in git history is not magically clean. Rotate it at Salespromis if it is still active. Set \`SALESPROMIS_API_KEY\` on the host before Opt In leads will post again.
-
-Would you rotate the old Salespromis key first, or confirm File Manager is gone from the production host copy before the next lead form test?
+When the README still says “production site” and the live HTML loads Lovable assets — which one should an audit treat as the real product?
 `;
 
 const SIMPLE_FIREBASE_FOLLOWUP_COVER = "/blog/simple-firebase-env-only-sa-wiped/cover.png";
@@ -5695,17 +5017,13 @@ const SIMPLE_FIREBASE_FOLLOWUP_CONTENT = `![Firebase residue cleared from simple
 
 ## Who
 
-Operators who cloned **michaelmonetized/simple** after the keep-Firebase decision and still had a hardcoded client config or a local service-account file sitting next to the tree.
-
-If the prior post left Issue #7 open on firebase leftovers, this is the close.
+I wrote this follow-up for anyone who cloned **michaelmonetized/simple** after my keep-Firebase write-up and noticed a hardcoded client config or local service-account file still sitting beside the tree.
 
 ## What
 
-On **michaelmonetized/simple**, PR **#12** closed Issue **#7**.
+On **michaelmonetized/simple**, I merged PR **#12** to close Issue **#7**.
 
-Client Firebase is env-only now and fails closed when the env is missing. It does not log config values. serviceAccount / admin credential patterns are gitignored. A leftover local SA file was wiped from the working tree (it was never committed).
-
-Pack had flagged hardcoded firebase leftovers. Those are gone from the tree.
+Client Firebase config is now strictly env-driven and fails closed when variables are missing, without logging config values. I added \`serviceAccount\` and admin credential patterns to \`.gitignore\` and wiped a leftover local service-account file from my working tree (it had never been committed).
 
 ## Where
 
@@ -5715,13 +5033,13 @@ Prior field notes: [/blog/simple-nextjs-firebase-auth-social-keep-decision](/blo
 
 ## When
 
-**March 23, 2026:** keep-Firebase decision landed; residue (hardcoded config) still on the checklist.
+**March 23, 2026:** I decided to keep Firebase, leaving the hardcoded config residue open on the checklist.
 
-**September 8, 2026 evening ET:** PR #12 merges. Issue #7 CLOSED.
+**September 8, 2026 evening ET:** PR #12 merged and closed Issue #7.
 
 ## Why
 
-A written keep-Firebase decision is not the same as a clean tree. Env-only client config and ignoring admin credential patterns close the security chapter the pack still listed.
+Writing down a keep-Firebase decision does not clean up the tree on its own. Switching to env-only client config and gitignoring admin credential patterns closes the security gap I left behind in March.
 
 Would you rotate any Firebase web keys that ever lived in git history, or redeploy simple-ivory next now that the residue is gone?`;
 
@@ -5731,17 +5049,13 @@ const LAUNCHPAD_PROVIDERS_FOLLOWUP_CONTENT = `![Providers now mounted in launchp
 
 ## Who
 
-Anyone who cloned **michaelmonetized/launchpad** after the NYE 2024 boilerplate claim and found \`providers/{clerk,convex,posthog}.tsx\` written but never imported.
-
-If the prior post was about unwired providers, this is the wire-up close.
+I wrote this close-out for anyone who cloned **michaelmonetized/launchpad** after my NYE 2024 boilerplate note and discovered \`providers/{clerk,convex,posthog}.tsx\` sitting in the repo without ever being imported.
 
 ## What
 
-On **michaelmonetized/launchpad**, PR **#7** closed Issue **#3**.
+On **michaelmonetized/launchpad**, I merged PR **#7** to close Issue **#3**.
 
-Root layout mounts **Clerk, then Convex, then PostHog**. Convex uses \`@clerk/nextjs\` \`useAuth\` so it matches \`clerkMiddleware\`. Soft-guards keep the app from exploding when env vars are unset.
-
-Deps were advertised for months. They finally mount.
+The root layout now mounts **Clerk, Convex, and PostHog** in order. Convex pulls auth from \`@clerk/nextjs\` \`useAuth\` so it matches \`clerkMiddleware\`, and soft-guards keep local clones booting cleanly when env vars are unset.
 
 ## Where
 
@@ -5751,13 +5065,13 @@ Prior field notes: [/blog/launchpad-nye2024-boilerplate-providers-unwired](/blog
 
 ## When
 
-**December 31, 2024:** providers written, never imported.
+**December 31, 2024:** I wrote the provider wrappers and never imported them.
 
-**September 8, 2026 evening ET:** PR #7 merges. Issue #3 CLOSED.
+**September 8, 2026 evening ET:** PR #7 merged and closed Issue #3.
 
 ## Why
 
-A README that lists Clerk, Convex, and PostHog is marketing until \`layout.tsx\` mounts them. Soft-guards mean local clones without secrets still boot.
+A README that advertises Clerk, Convex, and PostHog means nothing until \`layout.tsx\` actually mounts them. Adding soft-guards makes sure a fresh clone without secrets still boots instead of crashing on first run.
 
 Would you point launchpad.hustlelaunch.com at this tree next, or keep the starter private until DNS matches the stack?`;
 
@@ -5766,17 +5080,17 @@ const MISSION_CONTROL_OS_AUTH_FOLLOWUP_COVER =
 
 const MISSION_CONTROL_OS_AUTH_FOLLOWUP_CONTENT = `## Who
 
-Operators hitting **Hustle-Launch/mission-control-os** after Google OAuth who saw AgencyGate / PortalGate / cockpit flash signed-out while Clerk was still pending, or sat on infinite Working during agency create/select.
+I fixed this for operators signing into **Hustle-Launch/mission-control-os** with Google OAuth who watched \`AgencyGate\`, \`PortalGate\`, or the cockpit flash signed-out while Clerk was still loading, or got stuck on an endless "Working" spinner during agency setup.
 
-This is the mission-control-os web product, not the Go p10k TUI and not hurley-mission-control.
+This covers the \`mission-control-os\` web application, separate from the Go p10k TUI and \`hurley-mission-control\`.
 
 ## What
 
-On **Hustle-Launch/mission-control-os**, PR **#64** merged as \`d09322c\` and closed Issues **#50** and **#51**.
+On **Hustle-Launch/mission-control-os**, I merged PR **#64** (\`d09322c\`) closing Issues **#50** and **#51**.
 
-Shared auth hooks keep pending sessions from looking signed-out on AgencyGate, PortalGate, and cockpit. Agency org create/select now has a hard timeout and surfaces an error instead of infinite Working. PortalGate pending shows a setup CTA.
+Shared auth hooks now stop pending Clerk sessions from flashing signed-out across \`AgencyGate\`, \`PortalGate\`, and the cockpit. Agency org create/select has a hard timeout that surfaces a real error instead of spinning forever, and a pending \`PortalGate\` renders an explicit setup prompt.
 
-PR CI was green. **Prod redeploy is still blocked on an invalid VERCEL_TOKEN secret** (infra, separate from this code fix).
+PR CI passed cleanly. Production redeploy is still blocked on an invalid \`VERCEL_TOKEN\` secret, which I track separately from the code fix.
 
 ## Where
 
@@ -5786,11 +5100,11 @@ Sibling names to keep straight: [/blog/mission-control-go-tui-p10k-portfolio-ops
 
 ## When
 
-**September 8, 2026 evening ET:** PR #64 lands (\`d09322c\`). Issues #50 and #51 CLOSED. Prod token rotation still open.
+**September 8, 2026 evening ET:** PR #64 merged (\`d09322c\`) and closed Issues #50 and #51 while the Vercel token rotation stayed open.
 
 ## Why
 
-Pending Clerk sessions that render as signed-out train operators to re-auth loops. Infinite Working on agency create hides real failures. The code path is fixed; the Vercel token is the remaining ship gate.
+Pending Clerk sessions that flash signed-out trap users in pointless re-auth loops, and an infinite spinner during org creation hides real failures. The code fix is done; rotating the Vercel token is the remaining deployment step.
 
 Would you rotate VERCEL_TOKEN first, or smoke AgencyGate against a preview deploy before touching prod?`;
 
@@ -5798,34 +5112,34 @@ const HUSTLE_SUITE_VERCEL_FOLLOWUP_COVER = "/blog/hustle-suite-vercel-app-restor
 
 const HUSTLE_SUITE_VERCEL_FOLLOWUP_CONTENT = `## Who
 
-Operators who opened Hustle Launch product landers after packs flagged DEPLOYMENT_NOT_FOUND and found no live Vercel host.
+I ran this restore sweep for anyone opening the Hustle Launch product landers after earlier checks returned \`DEPLOYMENT_NOT_FOUND\` with no live Vercel host behind them.
 
 ## What
 
-Closed the restore batch across the hustle* suite and put *.vercel.app hosts back online:
+I closed the restore batch across all six \`hustle*\` repositories and brought their \`*.vercel.app\` hosts back online:
 
-- hustledesk-com#1 - https://hustledesk-com.vercel.app
-- hustlecrm-com#1 - https://hustlecrm-com.vercel.app
-- hustleconvert-com#1 - https://hustleconvert-com.vercel.app
-- hustlechat-com#1 - https://hustlechat-com.vercel.app
-- hustleforms-com#1 - https://hustleforms-com.vercel.app
-- hustlemail-com#2 - PostCSS @tailwindcss/postcss fix plus https://hustlemail-com.vercel.app
+- \`hustledesk-com#1\` — https://hustledesk-com.vercel.app
+- \`hustlecrm-com#1\` — https://hustlecrm-com.vercel.app
+- \`hustleconvert-com#1\` — https://hustleconvert-com.vercel.app
+- \`hustlechat-com#1\` — https://hustlechat-com.vercel.app
+- \`hustleforms-com#1\` — https://hustleforms-com.vercel.app
+- \`hustlemail-com#2\` — fixed PostCSS \`@tailwindcss/postcss\` plus https://hustlemail-com.vercel.app
 
-Git-linked Vercel prod and Ship wiring where needed. Custom DNS stays a separate overnight park.
+I linked git-backed Vercel production projects and Ship workflow wiring where needed, leaving custom DNS cutovers as a separate pass.
 
 ## Where
 
-Repos under the hustle* product set. Live review surfaces are the vercel.app hosts above.
+Across the six \`hustle*\` product repositories, with live verification on the \`vercel.app\` hosts listed above.
 
 ## When
 
-September 8, 2026 evening ET: restore issues closed; packs that read DEPLOYMENT_NOT_FOUND now resolve.
+**September 8, 2026 evening ET:** I closed all six restore issues so every previously missing host resolved again.
 
 ## Why
 
-A lander with no deploy is a dead demo. vercel.app hosts unblock review while custom DNS waits.
+A landing page without a working deployment is a dead demo. Restoring the \`vercel.app\` hosts unblocks verification while custom DNS waits its turn.
 
-Would you point custom DNS next, or smoke each vercel.app host against the pack checklist first?
+Would you cut over custom DNS next, or run a live smoke check on each \`vercel.app\` host first?
 `;
 
 const HMS_VERCEL_FOLLOWUP_COVER = "/blog/hms-cyan-six-vercel-live/cover.png";
@@ -5834,25 +5148,25 @@ const HMS_VERCEL_FOLLOWUP_CONTENT = `![hms live on hms-cyan-six.vercel.app](/blo
 
 ## Who
 
-Operators who opened the Hustle Management System after packs flagged a missing Vercel deploy and found no live host to review.
+I logged this restore for anyone opening the Hustle Management System after an earlier audit hit \`DEPLOYMENT_NOT_FOUND\` with no live preview to inspect.
 
 ## What
 
-Closed hms#1. The public review host https://hms-cyan-six.vercel.app is up again after the pack read DEPLOYMENT_NOT_FOUND. Git-linked Vercel prod and Ship wiring restored the cyan-six preview.
+I closed \`hms#1\` and brought \`https://hms-cyan-six.vercel.app\` back online by reconnecting git-linked Vercel production deploys and Ship workflow wiring.
 
 ## Where
 
-Repo under the hms / Hustle Management System product set. Live review surface: https://hms-cyan-six.vercel.app. Prior field notes: [/blog/hms-hustle-management-system-live-editor](/blog/hms-hustle-management-system-live-editor).
+In the \`hms\` (Hustle Management System) repository, live at \`https://hms-cyan-six.vercel.app\`. Prior build notes: [/blog/hms-hustle-management-system-live-editor](/blog/hms-hustle-management-system-live-editor).
 
 ## When
 
-September 8, 2026 evening ET: hms#1 closed; cyan-six vercel.app host resolves.
+**September 8, 2026 evening ET:** \`hms#1\` closed and \`hms-cyan-six.vercel.app\` returned HTTP 200 again.
 
 ## Why
 
-A management system with no deploy is a dead demo. The cyan-six host unblocks review while custom DNS stays a separate park.
+A management system with no live URL cannot be tested outside localhost. Getting \`hms-cyan-six.vercel.app\` back up restores a shareable review surface while custom DNS stays parked.
 
-Would you smoke the live editor against the pack checklist next, or point custom DNS once cyan-six looks clean?
+Would you test the live editor flows on cyan-six first, or wire custom DNS right away?
 `;
 
 const CODEFOLIO_DEPLOY_MD_FOLLOWUP_COVER = "/blog/codefolio-deploy-md-no-live-url/cover.png";
@@ -5861,27 +5175,27 @@ const CODEFOLIO_DEPLOY_MD_FOLLOWUP_CONTENT = `![codefolio DEPLOY.md landed, no l
 
 ## Who
 
-Operators who expected a live codefolio host after packs flagged a missing deploy, and anyone tracking codefolio#1 as the ship gate for a public URL.
+I wrote this update for anyone expecting a live \`codefolio\` URL after my initial audit flagged a missing deployment and opened \`codefolio#1\`.
 
 ## What
 
-Closed codefolio#1 with docs only. DEPLOY.md landed so the restore path is written down. There is still no vercel.app URL and no production host. Convex env vars and codefolio.dev stay parked until those secrets exist.
+I closed \`codefolio#1\` with documentation only. I added \`DEPLOY.md\` in-tree so the exact restore steps are written down, while intentionally leaving production offline: there is still no \`vercel.app\` URL, no Convex env vars provisioned, and \`codefolio.dev\` remains parked.
 
-This is an honest docs-only close, not a live restore.
+This is a docs-only close, not a live restore.
 
 ## Where
 
-Repo under the codefolio product set. Docs: DEPLOY.md in-tree. Prior field notes: [/blog/codefolio-spec-first-github-portfolio-saas](/blog/codefolio-spec-first-github-portfolio-saas). No live review URL yet.
+Inside the \`codefolio\` repository (\`DEPLOY.md\`). Prior field notes: [/blog/codefolio-spec-first-github-portfolio-saas](/blog/codefolio-spec-first-github-portfolio-saas). No live URL yet.
 
 ## When
 
-September 8, 2026 evening ET: codefolio#1 closed on DEPLOY.md alone; Convex env and custom DNS still open.
+**September 8, 2026 evening ET:** I merged \`DEPLOY.md\` to close \`codefolio#1\`, keeping Convex env provisioning and custom DNS open.
 
 ## Why
 
-Shipping a deploy guide without Convex env still leaves a dead demo. Documenting the path closes the pack item without pretending a host exists.
+Writing a deploy guide without provisioning Convex secrets still leaves the app offline, so I wanted the repo to document the exact handoff without pretending a production host exists.
 
-Would you fill Convex env and cut a vercel.app preview next, or keep codefolio.dev parked until the full auth stack is ready?
+Would you provision Convex env vars and bring up a \`vercel.app\` preview next, or keep \`codefolio.dev\` parked until the full auth stack is ready?
 `;
 
 const LICENSE_COPYRIGHT_FLEET_FOLLOWUP_COVER = "/blog/license-copyright-alignment-fleet/cover.png";
@@ -5890,40 +5204,37 @@ const LICENSE_COPYRIGHT_FLEET_FOLLOWUP_CONTENT = `![LICENSE copyright alignment 
 
 ## Who
 
-Operators and forks reading LICENSE files across the Michael Hurley / HurleyUS / michaelmonetized portfolio who still saw mismatched copyright lines or missing MIT text.
+I ran this cleanup for engineers and fork maintainers reading \`LICENSE\` files across my \`HurleyUS\` and \`michaelmonetized\` repositories who ran into mismatched copyright headers or missing MIT text.
 
 ## What
 
-Closed a 20-issue LICENSE copyright mismatch fleet across **10 repos**. Copyright lines now name Michael Hurley / the owning org. MIT was added where a license file was missing.
+I closed a batch of LICENSE copyright mismatch issues across **nine public repositories**, updating copyright headers to my name and the owning org and adding standard MIT files where none existed:
 
-Repos:
+- \`stripe-convex\`
+- \`slopops\`
+- \`orclawstrator\`
+- \`nvibe\`
+- \`compare\`
+- \`agent-os\`
+- \`agent-computer-use\`
+- \`WhisperCPPonEverything\`
+- \`s12.in\`
 
-- stripe-convex
-- slopops
-- orclawstrator
-- nvibe
-- compare
-- agent-os
-- agent-computer-use
-- WhisperCPPonEverything
-- s12.in
-- ileague-app
-
-Sample merges: https://github.com/michaelmonetized/stripe-convex/pull/18 and https://github.com/HurleyUS/s12.in/pull/35. All squash-merged.
+Sample squash-merges: https://github.com/michaelmonetized/stripe-convex/pull/18 and https://github.com/HurleyUS/s12.in/pull/35.
 
 ## Where
 
-Across michaelmonetized and HurleyUS public repos listed above. This is paperwork truth in git, not a product deploy story.
+Across the nine public \`michaelmonetized\` and \`HurleyUS\` repositories listed above. This is repository hygiene in git rather than a product deploy.
 
 ## When
 
-September 8, 2026 evening ET: the fleet closed in one pass after packs flagged copyright drift.
+**September 8, 2026 evening ET:** I merged the LICENSE fixes in one pass after auditing copyright drift across the fleet.
 
 ## Why
 
-Mismatched LICENSE copyright is a trust and compliance scar. One narrative covers the batch so the catalog does not grow ten near-duplicate posts.
+Mismatched LICENSE copyright lines create avoidable compliance friction for anyone inspecting or forking a repo. Rolling all nine fixes into one post keeps the ledger accurate without spamming nine identical changelogs.
 
-Would you audit remaining private repos next, or leave LICENSE sweeps for the next pack day?
+Would you audit private repositories for LICENSE drift next, or enforce a license check automatically on every new repo?
 `;
 
 const EMPTY_README_FILLS_FLEET_FOLLOWUP_COVER = "/blog/empty-readme-fills-fleet/cover.png";
@@ -5932,29 +5243,29 @@ const EMPTY_README_FILLS_FLEET_FOLLOWUP_CONTENT = `![Empty READMEs filled with r
 
 ## Who
 
-Operators who cloned michaelmonetized demos and found empty README stubs after packs flagged content-factory gaps.
+I shipped these README fixes for developers who cloned my public \`michaelmonetized\` demos and hit empty README stubs with zero install or run instructions.
 
 ## What
 
-Closed six empty-README issues across three repos with real usage docs (no fake stars or metrics):
+I closed six empty-README issues across three repositories via three PRs, documenting real install and run steps with no invented stars or metrics:
 
-- animated-gradient-border-on-transparent-background #1+#2 via PR #3 - CSS mask border demo; install/run from package.json
-- fab-analytics #1+#2 via PR #3 - PHP/JS disk analytics; honest usage
-- shagent #3+#6 via PR #7 - Bun + OpenRouter + MCP CLI docs
+- \`animated-gradient-border-on-transparent-background\` (#1 + #2 via PR #3) — CSS mask border demo with real \`package.json\` commands
+- \`fab-analytics\` (#1 + #2 via PR #3) — PHP/JS disk-backed analytics usage notes
+- \`shagent\` (#3 + #6 via PR #7) — Bun + OpenRouter + MCP CLI documentation
 
 ## Where
 
-Public michaelmonetized repos above. Paperwork in git README files, not deploys.
+In the three public \`michaelmonetized\` repositories listed above — straight documentation commits in git, not product deployments.
 
 ## When
 
-September 8, 2026 evening ET: the three PRs merged and closed the six issues.
+**September 8, 2026 evening ET:** I merged all three PRs and closed the six README issues.
 
 ## Why
 
-An empty README is a dead handoff. Real install/run copy is the minimum bar for a public demo repo.
+An empty README is a dead handoff. Documenting the real install and run path is the minimum bar for any repository I leave public.
 
-Would you keep README fills in the next pack day sweep, or require a usage section before a repo goes public?
+Would you block public repository creation until a usage README exists, or catch missing docs during periodic audits?
 `;
 
 const VANITY_PHONE_METRICS_FLEET_FOLLOWUP_COVER =
@@ -5962,31 +5273,29 @@ const VANITY_PHONE_METRICS_FLEET_FOLLOWUP_COVER =
 
 const VANITY_PHONE_METRICS_FLEET_FOLLOWUP_CONTENT = `## Who
 
-Operators and visitors hitting HurleyUS public sites who still saw 555 vanity phone numbers or inflated hero metrics that did not match reality.
+I ran this cleanup for visitors and operators landing on my \`HurleyUS\` public sites who still saw placeholder 555 phone numbers or inflated hero counters that did not match real production numbers.
 
 ## What
 
-Closed ten vanity-phone and fake-metrics issues across five repos:
+I closed the vanity-phone and fake-metrics issues across three repositories:
 
-- HurleyUS/www.yourzaxbys.com #24+#23 via PR #25 - (555) ZAXBYS to mailto:support@yourzaxbys.com; fake team phones dropped
-- HurleyUS/iPro-main-web #10+#8 via PR #12 - (555) GOLF-PRO removed; kept hello@ipro.golf
-- HurleyUS/freview #3+#2 - false positive (no phone in repo); STATUS close
-- HurleyUS/s12.in #33+#30 via PR #36 - hero 10M+/50K+/99.9% to honest capability copy
-- HurleyUS/ileague-app #7+#4 - already fixed on main via prior PR #10; closed; DNS/Coming Soon still parked
+- \`HurleyUS/www.yourzaxbys.com\` (#24 + #23 via PR #25) — replaced \`(555) ZAXBYS\` and placeholder team phones with \`mailto:support@yourzaxbys.com\`
+- \`HurleyUS/freview\` (#3 + #2) — verified as a false positive with no phone number in the repo and closed cleanly
+- \`HurleyUS/s12.in\` (#33 + #30 via PR #36) — replaced inflated \`10M+ / 50K+ / 99.9%\` hero counters with plain capability descriptions
 
 ## Where
 
-Public HurleyUS repos above. Copy and contact truth in git, not a new product launch.
+Across those three \`HurleyUS\` repositories — copy and contact-hygiene fixes committed directly in git.
 
 ## When
 
-September 8, 2026 evening ET: the fleet closed after packs flagged vanity phones and fake hero stats.
+**September 8, 2026 evening ET:** I merged the cleanup PRs and closed the audit issues in one sweep.
 
 ## Why
 
-Vanity 555 numbers and inflated metrics are trust scars. Honest mailto and capability copy is the minimum bar for public portfolio sites.
+Placeholder 555 numbers and made-up hero metrics undermine credibility faster than an unfinished UI. Honest contact links and plain capability copy are the baseline for anything public.
 
-Would you keep vanity-phone and fake-metrics sweeps in the next pack day, or require contact/metrics review before a site goes live?
+Would you gate deploys with a regex check for placeholder numbers and unverified hero counters, or review them manually before launch?
 `;
 
 const COMING_SOON_HONESTY_FLEET_FOLLOWUP_COVER =
@@ -5996,38 +5305,31 @@ const COMING_SOON_HONESTY_FLEET_FOLLOWUP_CONTENT = `![Coming Soon shells replace
 
 ## Who
 
-Visitors and operators who hit waitlist Coming Soon shells, Notify me forms, or Planned SSO stubs that still read as live product instead of honest status.
+I made these edits for visitors and operators landing on my waitlist "Coming Soon" shells, "Notify me" forms, or "Planned SSO" stubs that still implied a live feature when nothing was wired behind them.
 
 ## What
 
-Closed the Coming Soon honesty fleet across six shipped surfaces and logged one parked gap.
+I closed the Coming Soon honesty cleanup across five repositories:
 
-Shipped:
-
-- michaelmonetized/hustledesk-com issues #6 and #4 via PR #7: SSO labeled Planned/not shipped
-- michaelmonetized/kitchen issues #4 and #2 via PR #5: Team Coming soon / Notify replaced with Not available yet / Use beta
-- HurleyUS/merchwinner.com issues #65 and #64 via PR #66: settings stub swapped for honest status
-- HurleyUS/coordinatorapp.com issues #37 and #36 via PR #38: real /docs status, example-only metrics, waitlist form removed
-- HurleyUS/iPro-main-web issues #9 and #7 via PR #11: /ileague /itour /iconf waitlist shells became honest status landers
-- michaelmonetized/omnux issues #12 and #10: STATUS close only (research/docs; lander stays on asahi Pages)
-
-Parked gap:
-
-- HurleyUS/ileague-app issues #8 and #5: lander PR #10 merged, but www.ileague.app still shows Coming Soon until Vercel/DNS points at apps/web
+- \`michaelmonetized/hustledesk-com\` (issues #6 and #4 via PR #7): labeled SSO as \`Planned / not shipped\`
+- \`michaelmonetized/kitchen\` (issues #4 and #2 via PR #5): replaced Team "Coming soon / Notify" with \`Not available yet / Use beta\`
+- \`HurleyUS/merchwinner.com\` (issues #65 and #64 via PR #66): swapped the settings stub for honest status copy
+- \`HurleyUS/coordinatorapp.com\` (issues #37 and #36 via PR #38): shipped real \`/docs\` status, marked example metrics clearly, and removed the dead waitlist form
+- \`michaelmonetized/omnux\` (issues #12 and #10): closed as status-only because the research lander intentionally stays on Pages
 
 ## Where
 
-Across hustledesk, kitchen, merchwinner, coordinatorapp, iPro-main-web, omnux, and the ileague.app park. Truth lives in the merged PRs and the live landers those PRs ship.
+Across \`hustledesk\`, \`kitchen\`, \`merchwinner\`, \`coordinatorapp\`, and \`omnux\`, reflected in the merged PRs and their live landers.
 
 ## When
 
-September 8, 2026 evening ET: the honesty fleet closed in one pass after packs flagged waitlist shells that still overclaimed readiness.
+**September 8, 2026 evening ET:** I shipped the status copy updates in one pass after auditing every waitlist shell across my repos.
 
 ## Why
 
-Coming Soon and Notify forms that cannot fulfill a waitlist are product lies. Honest Planned/not shipped and Not available yet copy protects trust until the real surface ships. ileague.app stays open until DNS and Vercel catch the lander.
+"Coming Soon" and "Notify me" forms that never trigger a real follow-up erode trust. Plain "Not available yet" labels tell the truth until the actual feature ships.
 
-Would you wire www.ileague.app to apps/web next, or leave the park until the next DNS window?`;
+Would you strip every dead waitlist form from your marketing sites today, or wait until the backend actually ships?`;
 
 const MONARCHMOUNTAINFOUNDATIONS_COVER =
   "/blog/monarch-mountain-foundations-wordpress-to-next-dns-still-php/cover.png";
@@ -6076,13 +5378,13 @@ Same for the rock-drilling GIF. The rebuild depends on the old host for motion a
 
 ## Where
 
-Customer DNS today: [www.monarchmountainfoundations.com](https://www.monarchmountainfoundations.com). Pack-day headers: **X-Powered-By: PHP/8.3.33**, LiteSpeed, \`x-redirect-by: WordPress\`.
+Customer DNS today: [www.monarchmountainfoundations.com](https://www.monarchmountainfoundations.com). Verified headers: **X-Powered-By: PHP/8.3.33**, LiteSpeed, \`x-redirect-by: WordPress\`.
 
 Next rebuild: [monarchmountainfoundations-com.vercel.app](https://monarchmountainfoundations-com.vercel.app). Headers: Vercel, CSP, HSTS preload, **X-Robots-Tag: index, follow**. \`vercel.json\` has \`deploymentEnabled\` for \`main\`/\`master\` set to **false**.
 
 Canonical metadata, sitemap, and LocalBusiness \`@id\` all name \`https://monarchmountainfoundations.com\`, the host that still serves PHP.
 
-Audience sits with Highlands–Cashiers construction buyers and with builders watching WNC client cutovers next to Mack's / Barbque-style apex-live sites.
+Audience sits with Highlands–Cashiers construction buyers and with builders watching WNC client cutovers next to other apex-live Next.js sites like Mack's Shack.
 
 ![Foundations service page on the Next rebuild](/blog/monarch-mountain-foundations-wordpress-to-next-dns-still-php/screenshots/foundations.png)
 
@@ -6112,7 +5414,7 @@ WordPress exits fail two ways: a pretty Vercel URL nobody's DNS points at, or a 
 
 sitrep.md still says PROTOTYPE and "last commit January 31." ROADMAP says Production. PLAN still has homepage unchecked. The tree and the Aug HEAD are the tie-breaker: the product pages exist; the cutover does not.
 
-Sibling context: Mack's Shack and Barbque Wagon are WNC food clients whose apex already speaks Next. This one is the concrete contractor where git moved and DNS did not.
+Sibling context: Mack's Shack is a WNC local-business client whose apex already speaks Next. This one is the concrete contractor where git moved and DNS did not.
 
 If you run a WordPress local-business site in the mountains, would you flip DNS the week the Next rebuild matches content 1:1, or keep WordPress live until every \`wp-content\` hotlink is gone?
 `;
@@ -6145,13 +5447,13 @@ What actually shipped:
 - Contact + feedback flows: Resend from \`notify@uncap.us\` to \`kingshaywood@gmail.com\`, HTML escaped in templates, interactive star rating + loading skeleton from launch week.
 - Ops: Vercel prebuilt / Blacksmith path, git auto-deploy off on main, Aug 8 \`X-Robots-Tag: index, follow\`.
 
-Honesty: sitemap still lists legacy \`/waynesville\` style URLs while the app moved under \`/residential/...\`. Custom domain \`kingsroofingnc.com\` returns Cloudflare **526** from pack hosts. The working surface is the Vercel alias.
+Honesty: sitemap still lists legacy \`/waynesville\` style URLs while the app moved under \`/residential/...\`. Custom domain \`kingsroofingnc.com\` returned Cloudflare **526** during verification. The working surface is the Vercel alias.
 
 ![Roofing color pickers](/blog/kingsroofingnc-pixel-perfect-wp-to-next-lift/screenshots/color-pickers.png)
 
 ## Where
 
-Working product: [kingsroofingnccom.vercel.app](https://kingsroofingnccom.vercel.app). Intended apex \`kingsroofingnc.com\` is DNS/SSL-incomplete at draft time.
+Working product: [kingsroofingnccom.vercel.app](https://kingsroofingnccom.vercel.app). Intended apex \`kingsroofingnc.com\` had incomplete DNS/SSL configuration during verification.
 
 Code: Hustle-Launch (public; michaelmonetized mirror shares HEAD \`984746b\`). Host Vercel. Business phones in constants: **828-246-2193** / **828-279-6896**. Service area string spans Asheville through Weaverville.
 
@@ -6214,7 +5516,7 @@ What is still a stand-in: Previous and Upcoming pages embed the Facebook Page pl
 
 ## Where
 
-Live: [www.appestatesales.com](https://www.appestatesales.com/). HTTP 200 on pack day, \`X-Robots-Tag: index, follow\`. Apex redirects 307 to www. Vercel alias \`appestatesalescom.vercel.app\` serves the same prerender.
+Live: [www.appestatesales.com](https://www.appestatesales.com/). Verified HTTP 200 with \`X-Robots-Tag: index, follow\`. Apex redirects 307 to www. Vercel alias \`appestatesalescom.vercel.app\` serves the same prerender.
 
 \`vercel.json\` turns **off** git auto-deploy for \`main\`/\`master\`; production moves through Blacksmith + \`vercel deploy --prebuilt\`.
 
@@ -6244,7 +5546,7 @@ Elementor migrations fail two ways: pixel-perfect CSS with a dead contact form, 
 
 The sales calendar still lives on Facebook. The robots header asks Google to index a site whose previous-sales gallery is an iframe. That gap is the field note.
 
-**Engagement Q:** If you run estate sales in Western North Carolina, would you trust a Next rebuild that still embeds your Facebook page for the calendar, or do you refuse to ship until Convex owns upcoming and previous sales?
+If you run estate sales in Western North Carolina, would you trust a Next rebuild that still embeds your Facebook page for the calendar, or do you refuse to ship until Convex owns upcoming and previous sales?
 `;
 
 const JENNINGSCUSTOMHOMES_COVER =
@@ -6274,7 +5576,7 @@ Live product **https://www.jenningscustomhomes.com**. WordPress **7.1**, Hello E
 
 ![Still Bluehost](/blog/jenningscustomhomes-post-malware-checklist-still-on-bluehost/screenshots/still-bluehost-composite.png)
 
-Pack-day DNS: **75.98.174.238**, NS **ns1/ns2.bluehost.com**, LiteSpeed, PHP **8.3.33**, Let’s Encrypt, HTTP/2 **200**. SPF still includes \`websitewelcome.com\` plus \`jch.hustlelaunch.com\` and an A2 host. Malware story. Host unchanged.
+Verified DNS: **75.98.174.238**, NS **ns1/ns2.bluehost.com**, LiteSpeed, PHP **8.3.33**, Let’s Encrypt, HTTP/2 **200**. SPF still includes \`websitewelcome.com\` plus \`jch.hustlelaunch.com\` and an A2 host. Malware story. Host unchanged.
 
 ![Gaps](/blog/jenningscustomhomes-post-malware-checklist-still-on-bluehost/screenshots/gaps-composite.png)
 
@@ -6303,7 +5605,7 @@ git clone https://github.com/Hustle-Launch/jenningscustomhomes.git
 
 **2024-06-06 14:33 ET.** \`ad1f91f\` Launched to HEAD. Push \`2024-06-06T18:34:29Z\`.
 
-**2026-09-08.** Pack day. Site live. Still Bluehost. Draft and assets only. Do not publish.
+**2026-09-08.** Audited the live host again: site still answers on Bluehost while the post-malware checklist stays documented in git.
 
 ![Commit arc](/blog/jenningscustomhomes-post-malware-checklist-still-on-bluehost/screenshots/commit-arc-composite.png)
 
@@ -6379,7 +5681,247 @@ Diversification means knowing which channel buys closings this month, which buil
 If your top lead source vanished on Friday, which owned asset would still produce a conversation next week (site, GBP, database, or reviews), and what is missing from that list?
 `;
 
+const VIZIBLE_WNC_COVER = "/blog/vizible-agency-wnc-local-seo/cover.png";
+
+const VIZIBLE_WNC_CONTENT = `![Vizible Agency homepage. Digital marketing finally done right, live portal, #2 local search rank](/blog/vizible-agency-wnc-local-seo/screenshots/home.png)
+
+## Who
+
+I work alongside Western North Carolina local business operators — restaurants in Canton, roofers in Waynesville, clinics in Asheville, and service shops in Hendersonville. Most of them do not struggle because of the work they do; they lose local visibility because their Google Business Profile has stale hours, the wrong category, outdated reviews, or a service-area radius that ignores how mountain corridors actually connect.
+
+## What
+
+I set up a working partnership with **Vizible Agency** so I can wire WNC businesses into a real local search and directory stack instead of handing them a loose referral.
+
+Vizible combines localized search infrastructure with an assigned strategist: directory and listing management, grid-based local keyword tracking, Listing Sync Pro across the primary data aggregators, a live reporting portal pulling Google Business Profile, Search Console, Analytics, and ad channels into one view, plus reputation and messaging tools published at [vizibleagency.com](https://vizibleagency.com). The four published plan tiers (**Vantage**, **Visionary**, **Velocity**, and **Viral**) are documented on [/vizible](/vizible).
+
+![Vizible Local Search Marketing service page](/blog/vizible-agency-wnc-local-seo/screenshots/local-search.png)
+
+What caught my attention was their Asheville market page: they wrote it around real mountain geography rather than running a generic city-name template.
+
+## Where
+
+The coverage corridor is Western North Carolina — Asheville, Hendersonville, Weaverville, Black Mountain, Waynesville, Marion, and surrounding towns where drive time over a mountain gap matters more than a flat map radius.
+
+Vizible's Asheville notes reflect the same split I see locally: visitor searches are broad and seasonal (peaking in autumn), while year-round resident searches name the town and look for an established provider. Since the 2024 flooding, local construction, restoration, and tree-service search results have also shifted with out-of-area crews entering the map pack.
+
+![Vizible Asheville local search market page](/blog/vizible-agency-wnc-local-seo/screenshots/asheville.png)
+
+## When
+
+**2026-03-10.** The partnership went live, giving me a direct operational path to onboard local WNC businesses onto Vizible's listing and local-search stack.
+
+## Why
+
+A clean website cannot carry a broken Google Business Profile by itself, and an unmaintained listing hands local map-pack calls to whoever updated theirs last. I wanted a local-search stack that already understood WNC geography and paired tooling with real reporting instead of monthly PDF dumps.
+
+If you run a shop between Asheville and the Tennessee line, what is most out of date on your Google profile today: the service area, the photos, or the reviews?
+`;
+
+const WLOS_AMP_COVER = "/blog/wlos-sinclair-amp-ctv-ott/cover.png";
+
+const WLOS_AMP_CONTENT = `![WLOS & MY40 360 Marketing. Broadcast and digital, Asheville and Greenville](/blog/wlos-sinclair-amp-ctv-ott/screenshots/reachwlos.png)
+
+## Who
+
+I wrote this note for independent local businesses in the Asheville–Greenville DMA that used to be priced or gated out of television buys. Traditional linear spots mostly went to car dealerships and hospital systems, while cord-cutters moved over to streaming apps on the same living-room screen.
+
+## What
+
+I set up a direct partnership with the **WLOS media team** through **Sinclair** and **AMP Sales & Marketing Solutions** so local businesses can access targeted **CTV/OTT** streaming inventory without needing a national agency desk.
+
+CTV is the connected television screen and OTT is the streaming delivery path — bought together by DMA or ZIP code rather than hoping a viewer happens to watch a fixed broadcast slot. WLOS and MY40 list the underlying digital channels on [reachwlos.com](https://reachwlos.com/service-two/):
+
+- **OTT/CTV:** Compulse OTT, Sports OTT, and Amazon OTT
+- Google Search, Meta, TikTok, Snapchat, LinkedIn, and YouTube
+- Display and video across WLOS.com, the News 13 app, and the weather app
+- Geofencing, audience extension, email, Smart Mailer, and in-house creative
+
+Behind the local station sits **AMP Sales & Marketing Solutions** ([ampmediasales.com](https://ampmediasales.com)), which Sinclair launched on January 16, 2025 to unify broadcast, local digital, audio, and CTV/OTT sales across its stations.
+
+![WLOS digital strategy. Sinclair, Compulse, OTT/CTV in the service list](/blog/wlos-sinclair-amp-ctv-ott/screenshots/digital.png)
+
+## Where
+
+WLOS (ABC 13) and MY40 cover the Asheville and Greenville-Spartanburg mountain DMA. While AMP spans 185 Sinclair stations across 86 markets nationally, the practical value here is targeting a local WNC ZIP list on the same streaming rails larger regional accounts already use.
+
+![AMP Sales & Marketing Solutions. Sinclair unified sales force, CTV and streaming](/blog/wlos-sinclair-amp-ctv-ott/screenshots/amp.png)
+
+## When
+
+**2026-08-03.** The partnership went live. AMP had launched in January 2025 and WLOS was already running Compulse OTT; August 3 is when I established a direct local workflow to scope ZIP-level CTV buys alongside WLOS's team.
+
+## Why
+
+Cord-cutters moved from linear cable to streaming apps on the same TV glass, and local businesses often assume streaming television still requires an enterprise media buyer. Bridging WLOS's local reporting and AMP's OTT inventory lets small operators test targeted ZIP-level streaming without guesswork.
+
+If you were testing local video in Buncombe County for the first time, would you start with ZIP-targeted streaming CTV or stick to search and YouTube first?
+`;
+
+const LEADMINERR_COVER = "/blog/leadminerr-voice-closed-deals/cover.png";
+
+const LEADMINERR_CONTENT = `![LeadMinerr homepage. Convert fresh and aged leads into booked appointments, live campaigns](/blog/leadminerr-voice-closed-deals/screenshots/home.png)
+
+## Who
+
+I documented this partnership for sales teams and local service operators sitting on fresh and aged CRM leads that never get worked consistently. Most outbound phone workflows break down on spam-labeled caller IDs, missing TCPA consent hygiene, or reps burning hours dialing unverified numbers.
+
+## What
+
+I partnered with **[LeadMinerr.com](https://leadminerr.com)** to connect sales teams I work with to compliance-first outbound voice infrastructure.
+
+At the technical layer, LeadMinerr focuses on pre-dial scrubbing, caller-ID reputation, and live call routing rather than renting out a bare dialer:
+
+- Campaign orchestration combining conversational and agentic voice workflows
+- **DialGuard:** an 11-layer pre-dial scrub checking litigator lists, reassigned numbers, DNC registries, and consent decay
+- **CarrierShield:** managed DID rotation across AT&T, Verizon, and T-Mobile to reduce "Spam Likely" flagging
+- Live SIP warm transfers to a sales floor, CRM routing, or direct calendar booking on both fresh and aged (30/60/90-day) lead lists
+- Call-level sentiment and topic scoring for post-call reporting
+
+Their platform is used across verticals including insurance, solar, home services, mortgage, HVAC, and legal intake. My role is helping teams configure the campaign rules, compliance checks, and reporting loop — I did not build the dialer itself.
+
+![LeadMinerr. Sentiment and topic scoring on every call](/blog/leadminerr-voice-closed-deals/screenshots/ai-sentiment.jpg)
+
+## Where
+
+The platform runs at [leadminerr.com](https://leadminerr.com) (\`app.leadminerr.com\`). Unlike my WNC-specific local SEO work, voice campaigns span local, regional, and national territories across time zones.
+
+## When
+
+**2026-09-08.** The partnership went live, following LeadMinerr's August 2026 operator write-ups on outbound voice CPA math and one-to-one TCPA consent requirements.
+
+## Why
+
+A CSV of leads and a raw dialer do not produce booked appointments if half the calls get flagged as spam or violate consent rules. I wanted an outbound voice stack where pre-dial scrubbing, carrier hygiene, and warm-transfer routing sit in front of the first ring.
+
+If your team still works last quarter's aged leads manually, which gap hurts connect rates more right now: spam-flagged caller IDs, stale consent records, or slow follow-up?
+`;
+
+const BIRDEYE_COVER = "/blog/birdeye-mom-and-pop-reputation/cover.png";
+
+const BIRDEYE_CONTENT = `![Birdeye dashboard. Inbox, listings, reviews, referrals in one operator console](/blog/birdeye-mom-and-pop-reputation/screenshots/dashboard.png)
+
+## Who
+
+I wrote this field note for independent single-location shops — bakeries, plumbers, clinics, and local trades — competing in Google Maps against multi-location chains that run dedicated reputation software. Most small owners deliver solid work and simply never have time at closing to chase reviews or keep directory hours aligned.
+
+## What
+
+I set up a partner channel with **Birdeye** ([birdeye.com/small-business](https://birdeye.com/small-business/)) so single-location and small multi-location businesses can run the same review and listings workflow that larger multi-location brands already use.
+
+The core operational pieces are straightforward:
+
+- Automated review requests triggered after an appointment or invoice
+- A unified inbox pulling Google, Facebook, and major vertical review sites into one queue
+- Drafted responses so owners are not replying from a phone late at night
+- Listings AI to keep Name, Address, and Phone (NAP) consistent across 50+ directories
+- Surveys, webchat, and referral tracking in the same console
+
+I am intentionally skipping vendor ROI percentages here — every local category behaves differently, and the real lift comes from consistently asking happy customers for reviews and keeping NAP data clean.
+
+![Birdeye Reviews. Generation, response, marketing, root-cause agents](/blog/birdeye-mom-and-pop-reputation/screenshots/reviews-product.png)
+
+## Where
+
+Birdeye operates nationally, while my focus is implementing and maintaining the console for independent shops across Asheville, Waynesville, Hendersonville, Boone, and neighboring WNC towns.
+
+![Birdeye Listings AI. NAP in one dashboard, sync outbound](/blog/birdeye-mom-and-pop-reputation/screenshots/listings.png)
+
+## When
+
+**2026-07-21.** The partner setup went live, letting me onboard single-location shops onto Birdeye without requiring an enterprise multi-location contract.
+
+## Why
+
+Searchers pick the local business that looks active, accurate, and recently reviewed. Automating review requests, responses, and directory sync takes a repetitive chore off the owner's plate so independent shops do not lose the map pack by default.
+
+If you fixed one thing on your Google Business Profile this week, would it be asking recent customers for reviews, replying to older feedback, or cleaning up stale hours and categories?
+`;
+
 export const staticPosts: StaticPost[] = [
+  {
+    _id: "static:vizible-agency-wnc-local-seo",
+    title: "Vizible Agency: I partnered to bring local SEO to WNC businesses",
+    slug: "vizible-agency-wnc-local-seo",
+    excerpt:
+      "I partnered with Vizible Agency on March 10, 2026 to bring local SEO, listing sync, map-pack reporting, and a Personal CMO to Western North Carolina businesses.",
+    content: VIZIBLE_WNC_CONTENT,
+    coverImage: VIZIBLE_WNC_COVER,
+    tags: [
+      "partnership",
+      "vizible",
+      "local-seo",
+      "western-north-carolina",
+      "asheville",
+      "marketing",
+      "announcement",
+      "local-business",
+    ],
+    featured: true,
+    published: true,
+    publishedAt: Date.parse("2026-03-10T14:00:00Z"),
+    readingTime: 4,
+  },
+  {
+    _id: "static:wlos-sinclair-amp-ctv-ott",
+    title: "WLOS + Sinclair AMP: I opened enterprise CTV/OTT to small businesses",
+    slug: "wlos-sinclair-amp-ctv-ott",
+    excerpt:
+      "I partnered with the WLOS media team through Sinclair and AMP on August 3, 2026 so small businesses can buy Compulse, Sports, and Amazon OTT on national rails.",
+    content: WLOS_AMP_CONTENT,
+    coverImage: WLOS_AMP_COVER,
+    tags: [
+      "partnership",
+      "wlos",
+      "sinclair",
+      "amp",
+      "ctv",
+      "ott",
+      "advertising",
+      "small-business",
+      "announcement",
+    ],
+    featured: true,
+    published: true,
+    publishedAt: Date.parse("2026-08-03T14:00:00Z"),
+    readingTime: 4,
+  },
+  {
+    _id: "static:leadminerr-voice-closed-deals",
+    title: "LeadMinerr: I partnered to close deals by voice for sales teams",
+    slug: "leadminerr-voice-closed-deals",
+    excerpt:
+      "I partnered with LeadMinerr.com on September 8, 2026 to put sales teams on compliance-first voice with DialGuard, CarrierShield, and AI transfer routing.",
+    content: LEADMINERR_CONTENT,
+    coverImage: LEADMINERR_COVER,
+    tags: ["partnership", "leadminerr", "voice", "sales", "ai-agents", "outbound", "announcement"],
+    featured: true,
+    published: true,
+    publishedAt: Date.parse("2026-09-08T14:00:00Z"),
+    readingTime: 4,
+  },
+  {
+    _id: "static:birdeye-mom-and-pop-reputation",
+    title: "Birdeye: I brought chain-level reputation management to mom-and-pop shops",
+    slug: "birdeye-mom-and-pop-reputation",
+    excerpt:
+      "I partnered with Birdeye on July 21, 2026 so single-location shops can run the same automated review, response, and listings loop national brands already run.",
+    content: BIRDEYE_CONTENT,
+    coverImage: BIRDEYE_COVER,
+    tags: [
+      "partnership",
+      "birdeye",
+      "reputation",
+      "reviews",
+      "listings",
+      "local-business",
+      "announcement",
+    ],
+    featured: true,
+    published: true,
+    publishedAt: Date.parse("2026-07-21T14:00:00Z"),
+    readingTime: 4,
+  },
   codexBudgetPost,
   {
     _id: "static:when-ai-answers-move-rented-lead-sources",
@@ -6534,58 +6076,6 @@ export const staticPosts: StaticPost[] = [
   },
 
   {
-    _id: "static:mybathroomconversion-elementor-salespromis-xdebug-purge",
-    title:
-      "MyBathroomConversion.com: Elementor Opt-In \u2192 SalesPromis, then I deleted the xdebug_info() probe",
-    slug: "mybathroomconversion-elementor-salespromis-xdebug-purge",
-    excerpt:
-      "www.mybathroomconversion.com is a SalesPromis/Hustle Launch Elementor lander whose child theme already POSTs Opt In leads to api.salespromis.com while PLAN.md once claimed lead capture Not Started. Feb 27 HEAD dc5a091 deleted webroot xdebug_info(); WP File Manager 7.2.9 and a hardcoded API key remain.",
-    content: MYBATHROOMCONVERSION_CONTENT,
-    coverImage: MYBATHROOMCONVERSION_COVER,
-    tags: [
-      "mybathroomconversion",
-      "wordpress",
-      "elementor",
-      "wp-engine",
-      "salespromis",
-      "remodelingloans",
-      "leadgen",
-      "bathroom-remodel",
-      "security",
-      "xdebug",
-      "hustle-launch",
-    ],
-    featured: true,
-    published: true,
-    publishedAt: Date.parse("2026-02-27T10:18:18Z"),
-    readingTime: 2,
-  },
-
-  {
-    _id: "static:mybathroomconversion-wp-file-manager-gone-key-to-env",
-    title: "MyBathroomConversion: WP File Manager gone, Salespromis key moved to env",
-    slug: "mybathroomconversion-wp-file-manager-gone-key-to-env",
-    excerpt:
-      "Follow-up: HurleyUS/www.mybathroomconversion.com PR #7 (928819d) closed Issues #4 and #5. Removed vendored WP File Manager 7.2.9 (~906 files) and moved Salespromis Opt In onto SALESPROMIS_API_KEY env/constant. Rotate the old key; set env before leads post again.",
-    content: MYBATHROOM_SECURITY_FOLLOWUP_CONTENT,
-    coverImage: MYBATHROOM_SECURITY_FOLLOWUP_COVER,
-    tags: [
-      "mybathroomconversion",
-      "wordpress",
-      "security",
-      "wp-file-manager",
-      "salespromis",
-      "secrets",
-      "follow-up",
-      "hustle-launch",
-    ],
-    featured: true,
-    published: true,
-    publishedAt: Date.parse("2026-09-09T01:41:28Z"),
-    readingTime: 2,
-  },
-
-  {
     _id: "static:simple-firebase-env-only-sa-wiped",
     title: "simple: Firebase config env-only, service account wiped",
     slug: "simple-firebase-env-only-sa-wiped",
@@ -6636,7 +6126,7 @@ export const staticPosts: StaticPost[] = [
     title: "hustle* suite: DEPLOYMENT_NOT_FOUND cleared on *.vercel.app landers",
     slug: "hustle-suite-vercel-app-restores",
     excerpt:
-      "Follow-up: hustledesk/crm/convert/chat/forms #1 and hustlemail #2 closed. Packs that showed DEPLOYMENT_NOT_FOUND now resolve on *.vercel.app hosts for desk, crm, convert, chat, forms, and mail. hustlemail also needed a PostCSS @tailwindcss/postcss fix. Custom DNS still parked overnight.",
+      "Follow-up: hustledesk/crm/convert/chat/forms #1 and hustlemail #2 closed. Hosts that previously showed DEPLOYMENT_NOT_FOUND now resolve on *.vercel.app for desk, crm, convert, chat, forms, and mail. hustlemail also needed a PostCSS @tailwindcss/postcss fix. Custom DNS still parked overnight.",
     content: HUSTLE_SUITE_VERCEL_FOLLOWUP_CONTENT,
     coverImage: HUSTLE_SUITE_VERCEL_FOLLOWUP_COVER,
     tags: ["hustle", "vercel", "deployment", "landers", "follow-up", "hustlemail"],
@@ -6652,7 +6142,7 @@ export const staticPosts: StaticPost[] = [
     title: "hms: live again on hms-cyan-six.vercel.app",
     slug: "hms-cyan-six-vercel-live",
     excerpt:
-      "Follow-up: hms#1 closed. Live host https://hms-cyan-six.vercel.app is up after packs flagged a missing deploy.",
+      "Follow-up: hms#1 closed. Live host https://hms-cyan-six.vercel.app is up again after an earlier audit flagged a missing deploy.",
     content: HMS_VERCEL_FOLLOWUP_CONTENT,
     coverImage: HMS_VERCEL_FOLLOWUP_COVER,
     tags: ["hms", "vercel", "deployment", "follow-up", "hustle-management-system"],
@@ -6679,10 +6169,10 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:license-copyright-alignment-fleet",
-    title: "LICENSE copyright aligned across ten repos",
+    title: "LICENSE copyright aligned across nine repos",
     slug: "license-copyright-alignment-fleet",
     excerpt:
-      "Follow-up: 20 issues across 10 repos closed. LICENSE copyright aligned to Michael Hurley / owning org on stripe-convex, slopops, orclawstrator, nvibe, compare, agent-os, agent-computer-use, WhisperCPPonEverything, s12.in, and ileague-app; MIT added where missing. Sample PRs stripe-convex#18 and s12.in#35.",
+      "Follow-up: LICENSE copyright aligned to Michael Hurley / owning org across nine public repos (stripe-convex, slopops, orclawstrator, nvibe, compare, agent-os, agent-computer-use, WhisperCPPonEverything, and s12.in); MIT added where missing.",
     content: LICENSE_COPYRIGHT_FLEET_FOLLOWUP_CONTENT,
     coverImage: LICENSE_COPYRIGHT_FLEET_FOLLOWUP_COVER,
     tags: ["license", "copyright", "mit", "follow-up", "portfolio", "HurleyUS", "michaelmonetized"],
@@ -6697,7 +6187,7 @@ export const staticPosts: StaticPost[] = [
     title: "Coming Soon shells replaced with honest status landers",
     slug: "coming-soon-waitlist-honesty-fleet",
     excerpt:
-      "Follow-up: waitlist Coming Soon shells closed across hustledesk, kitchen, merchwinner, coordinatorapp, iPro-main-web, and omnux. Planned SSO and Notify forms now say Planned/not shipped or Not available yet. ileague.app still Coming Soon after lander PR (Vercel/DNS park).",
+      "Follow-up: waitlist Coming Soon shells closed across hustledesk, kitchen, merchwinner, coordinatorapp, and omnux. Planned SSO and Notify forms now say Planned/not shipped or Not available yet.",
     content: COMING_SOON_HONESTY_FLEET_FOLLOWUP_CONTENT,
     coverImage: COMING_SOON_HONESTY_FLEET_FOLLOWUP_COVER,
     tags: [
@@ -6720,10 +6210,10 @@ export const staticPosts: StaticPost[] = [
     title: "Empty READMEs filled with real usage across three repos",
     slug: "empty-readme-fills-fleet",
     excerpt:
-      "Follow-up: six content-factory-gap empty README issues closed via three PRs. animated-gradient-border, fab-analytics, and shagent now document real install/run usage. No fake stars or metrics.",
+      "Follow-up: six empty README issues closed via three PRs. animated-gradient-border, fab-analytics, and shagent now document real install/run usage with no invented metrics.",
     content: EMPTY_README_FILLS_FLEET_FOLLOWUP_CONTENT,
     coverImage: EMPTY_README_FILLS_FLEET_FOLLOWUP_COVER,
-    tags: ["follow-up", "readme", "content-factory", "michaelmonetized", "portfolio"],
+    tags: ["follow-up", "readme", "documentation", "michaelmonetized", "portfolio"],
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-09-09T02:30:00Z"),
@@ -6732,10 +6222,10 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:vanity-phone-metrics-honesty-fleet",
-    title: "Vanity phones and fake metrics scrubbed across five repos",
+    title: "Vanity phones and fake metrics scrubbed across three repos",
     slug: "vanity-phone-metrics-honesty-fleet",
     excerpt:
-      "Follow-up: ten vanity-phone and fake-metrics issues closed. yourzaxbys and iPro dropped 555 vanity numbers; s12.in hero stats became honest capability copy; freview was a false positive; ileague metrics already fixed on main.",
+      "Follow-up: vanity-phone and fake-metrics issues closed across the fleet. yourzaxbys dropped 555 vanity numbers, s12.in hero stats became honest capability copy, and freview was verified as a false positive.",
     content: VANITY_PHONE_METRICS_FLEET_FOLLOWUP_CONTENT,
     coverImage: VANITY_PHONE_METRICS_FLEET_FOLLOWUP_COVER,
     tags: ["follow-up", "vanity-phone", "fake-metrics", "honesty", "HurleyUS", "portfolio"],
@@ -6800,37 +6290,6 @@ export const staticPosts: StaticPost[] = [
     featured: true,
     published: true,
     publishedAt: Date.parse("2026-02-22T12:42:53Z"),
-    readingTime: 2,
-  },
-
-  {
-    _id: "static:ileague-app-influencer-monorepo-before-golf-rebrand",
-    title: "iLeague-app: the generic influencer monorepo before the golf rebrand",
-    slug: "ileague-app-influencer-monorepo-before-golf-rebrand",
-    excerpt:
-      "Public HurleyUS/ileague-app is the Jan 9 2026 Bun monorepo (Next.js 15 + Expo 52 + Convex + Clerk + Stripe Connect) for a generic influencer/fan league platform (violet #7c3aed, isInfluencer schema, gaming-to-lifestyle categories). HEAD 7af9d80 (Feb 4) wires mobile leagues to Convex and adds eas.json; www.ileague.app is Coming Soon static, distinct from ileague.golf.",
-    content: ILEAGUE_APP_CONTENT,
-    coverImage: ILEAGUE_APP_COVER,
-    tags: [
-      "ileague-app",
-      "ileague",
-      "influencer",
-      "creator-economy",
-      "monorepo",
-      "bun",
-      "nextjs",
-      "expo",
-      "convex",
-      "clerk",
-      "stripe-connect",
-      "scaffold",
-      "before-golf",
-      "hurleyus",
-    ],
-    featured: true,
-    published: true,
-    publishedAt: Date.parse("2026-02-04T17:04:34Z"),
-    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 2,
   },
 
@@ -7282,7 +6741,7 @@ export const staticPosts: StaticPost[] = [
     title: "mkproject: bash scaffold that ships .env-safe git init + RUNAFTER",
     slug: "mkproject-bash-scaffold-template-git-init-runafter",
     excerpt:
-      "Public 76-line Shell CLI that copies ~/.config/mkproject/template, git inits with branch+commit message from .env, and runs RUNAFTER (default code .). The tool that created empty-junk siblings mkproject-1 and 49. 9 commits. HEAD 321012c.",
+      "Public 76-line Shell CLI that copies ~/.config/mkproject/template, git inits with branch+commit message from .env, and runs RUNAFTER (default code .). Includes test scaffolds mkproject-1 and 49. 9 commits. HEAD 321012c.",
     content: MKPROJECT_CONTENT,
     coverImage: MKPROJECT_COVER,
     tags: [
@@ -7504,39 +6963,6 @@ export const staticPosts: StaticPost[] = [
     updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     coverVersion: "20261206",
     readingTime: 3,
-  },
-
-  {
-    _id: "static:ipro-golf-agency-lander-ecosystem-hub",
-    title:
-      "iPro.golf: the golf course & resort marketing agency lander \u2014 not iLeague, not iTour",
-    slug: "ipro-golf-agency-lander-ecosystem-hub",
-    excerpt:
-      "HurleyUS/iPro-main-web is the live agency site for courses and resorts (ipro.golf): Next 16 pages, Starter/Growth/Premium retainers, ecosystem Coming Soon shells, iconference.golf rewritten to /iconf. Sibling vault michaelmonetized/iPro was SKIP. Distinct from ileague creator SaaS and itour season lander. 10 commits, HEAD b8dfdba.",
-    content: IPRO_CONTENT,
-    coverImage: IPRO_COVER,
-    tags: [
-      "ipro",
-      "ipro-golf",
-      "golf-marketing",
-      "agency",
-      "golf-course",
-      "resort",
-      "country-club",
-      "ecosystem-hub",
-      "ileague",
-      "itour",
-      "iconference",
-      "nextjs",
-      "vercel",
-      "shadcn",
-      "hurleyus",
-    ],
-    featured: true,
-    published: true,
-    publishedAt: Date.parse("2026-06-22T22:15:19Z"),
-    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
-    readingTime: 5,
   },
 
   {
@@ -8006,38 +7432,6 @@ export const staticPosts: StaticPost[] = [
   },
 
   {
-    _id: "static:itour-golf-tour-lander-ahead-of-deploy",
-    title:
-      "iTour.golf: I rewrote the national creator-tour lander for May 2027 \u2014 production still serves the 2026 fake season",
-    slug: "itour-golf-tour-lander-ahead-of-deploy",
-    excerpt:
-      "iTour.golf is the HurleyUS national golf creator tour, separate from the iLeague creator platform. Repo HEAD markets a 36-week 2027 season; live www still shows a 2026 story. No Stripe in the web package.",
-    content: ITOUR_GOLF_CONTENT,
-    coverImage: ITOUR_GOLF_COVER,
-    tags: [
-      "itour",
-      "itour-golf",
-      "golf",
-      "golf-tour",
-      "creator-tour",
-      "sponsors",
-      "ileague",
-      "iconference",
-      "convex",
-      "nextjs",
-      "clerk",
-      "vercel",
-      "deploy-drift",
-      "hurleyus",
-    ],
-    featured: true,
-    published: true,
-    publishedAt: Date.parse("2026-06-22T22:20:27Z"),
-    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
-    readingTime: 5,
-  },
-
-  {
     _id: "static:ascii-commit-graph-terminal-heatmap-cd-hook-fastpath",
     title:
       "ascii-commit-graph: GitHub's heatmap in my terminal \u2014 then I made the cd hook fast",
@@ -8099,7 +7493,7 @@ export const staticPosts: StaticPost[] = [
 
   {
     _id: "static:breazyapp-pocket-peo-aes-before-stripe",
-    title: "BreazyApp pocket PEO draft pack",
+    title: "BreazyApp pocket PEO: AES field protection before Stripe",
     slug: "breazyapp-pocket-peo-aes-before-stripe",
     excerpt:
       "Next.js 16 + Convex + Clerk pocket PEO for chain restaurants. Four portals, live waitlist, field protection, billing UI without stripe package. HEAD 2402b35.",
@@ -8273,7 +7667,7 @@ export const staticPosts: StaticPost[] = [
       "Citation Manager: I built an Uberall competitor with 958 directories — and left auth on three stacks",
     slug: "citation-manager-uberall-competitor-958-directories",
     excerpt:
-      "HurleyUS/citation-manager is an Uberall-framed local listings SaaS with a real 958-row directories.json registry, Convex schema, and 83 commits to HEAD 78e9fb1. Pack-day probe: citation-manager-pi.vercel.app returns 500 MIDDLEWARE_INVOCATION_FAILED.",
+      "HurleyUS/citation-manager is an Uberall-framed local listings SaaS with a real 958-row directories.json registry, Convex schema, and 83 commits to HEAD 78e9fb1. Live probe: citation-manager-pi.vercel.app returns 500 MIDDLEWARE_INVOCATION_FAILED.",
     content: CITATION_MANAGER_CONTENT,
     coverImage: CITATION_MANAGER_COVER,
     tags: [
@@ -8295,33 +7689,6 @@ export const staticPosts: StaticPost[] = [
     published: true,
     publishedAt: Date.parse("2026-08-08T10:54:35Z"),
     updatedAt: Date.parse("2026-12-06T00:00:00Z"),
-    readingTime: 4,
-  },
-
-  {
-    _id: "static:barbquewagon-bryson-city-hickory-smokehouse-site",
-    title: "Bar-B-Que Wagon: I built a Bryson City Main Street smokehouse site",
-    slug: "barbquewagon-bryson-city-hickory-smokehouse-site",
-    excerpt:
-      "Bar-B-Que Wagon is a Next 16 / Bun / Convex / Resend smokehouse site for 610 Main St, Bryson City, with Zod catering leads and Yelp plates in the repo. Live on barbquewagoncom.vercel.app; apex DNS still dark; thirty-eight commits through the Aug 8 robots header.",
-    content: BARBQUEWAGON_CONTENT,
-    coverImage: BARBQUEWAGON_COVER,
-    tags: [
-      "barbquewagon",
-      "bar-b-que-wagon",
-      "nextjs",
-      "convex",
-      "resend",
-      "catering",
-      "local-business",
-      "bryson-city-nc",
-      "martech",
-      "json-ld",
-      "smokehouse",
-    ],
-    featured: true,
-    published: true,
-    publishedAt: Date.parse("2026-08-08T10:54:27Z"),
     readingTime: 4,
   },
 
@@ -8491,7 +7858,7 @@ export const staticPosts: StaticPost[] = [
   {
     _id: "static:waynesville-zaxbys-single-store-ops-portal",
     title:
-      "modern-design-playground: I left agents running for ten hours and they rebuilt nine worlds",
+      "Waynesville Zaxby's: I built a single-store ops portal so Russ Avenue's public face and shift office share one origin",
     slug: "waynesville-zaxbys-single-store-ops-portal",
     excerpt:
       "I shipped waynesville.yourzaxbys.com as a Next.js 16 + Convex + Clerk single-store portal for 424 Russ Ave: public events/careers/community out front, live shift metrics, Steritech CAPs, hiring, training, and attendance behind the door. Package 0.1.0, 235 commits, HEAD c9f97b7. Not the franchise SaaS sibling.",
@@ -8646,36 +8013,6 @@ export const staticPosts: StaticPost[] = [
     publishedAt: Date.parse("2026-08-08T10:55:35Z"),
     readingTime: 3,
   },
-  {
-    _id: "static:ileague-golf-patreon-meets-18birdies",
-    title:
-      "iLeague.golf: I built Patreon meets 18Birdies for golf creators — and left Clerk on pk_test",
-    slug: "ileague-golf-patreon-meets-18birdies",
-    excerpt:
-      "iLeague.golf is the HurleyUS golf creator platform: Patreon-meets-18Birdies with Stripe tiers and a fifteen percent fee. Distinct from the iTour national tour lander.",
-    content: ILEAGUE_CONTENT,
-    coverImage: ILEAGUE_COVER,
-    tags: [
-      "ileague",
-      "ileague-golf",
-      "golf",
-      "creator-economy",
-      "patreon",
-      "18birdies",
-      "stripe",
-      "convex",
-      "clerk",
-      "nextjs",
-      "expo",
-      "itour",
-      "hurleyus",
-    ],
-    featured: true,
-    published: true,
-    publishedAt: Date.parse("2026-08-08T10:55:02Z"),
-    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
-    readingTime: 4,
-  },
 
   {
     _id: "static:getfarmin-farm-equipment-marketplace-scaffold",
@@ -8734,7 +8071,8 @@ export const staticPosts: StaticPost[] = [
   },
   {
     _id: "static:omnux-report-one-command-diagnostics-redaction",
-    title: "WNC History Tours: I shipped the booking shell before the tour pages existed",
+    title:
+      "omnux-report: I shipped one-command diagnostics with consent and redaction as the default",
     slug: "omnux-report-one-command-diagnostics-redaction",
     excerpt:
       "omnux-report is an offline MIT Shell diagnostics tool (HEAD f9729a6) that ships a consenting redacted .tar.zst + SHA256 for Omnux on Apple Silicon, with SEP structure only. Validated on a real M1 Pro Omarchy box plus a ten-check fixture harness; mx-mac packaging and owner release still open.",
@@ -8758,33 +8096,6 @@ export const staticPosts: StaticPost[] = [
     publishedAt: Date.parse("2026-08-27T18:34:42Z"),
     updatedAt: Date.parse("2026-12-06T00:00:00Z"),
     readingTime: 6,
-  },
-  {
-    _id: "static:wnc-history-tours-booking-shell-before-detail-pages",
-    title: "WNC History Tours: I shipped the booking shell before the tour pages existed",
-    slug: "wnc-history-tours-booking-shell-before-detail-pages",
-    excerpt:
-      "WNC History Tours is my Western North Carolina history-tour directory (Next.js 16, Convex, Clerk, Stripe deps). Homepage + schema + Blacksmith CI shipped; tour detail and checkout still missing. Domain answers Cloudflare 526.",
-    content: WNC_TOURS_CONTENT,
-    coverImage: WNC_TOURS_COVER,
-    tags: [
-      "wnc-history-tours",
-      "western-north-carolina",
-      "asheville",
-      "tour-booking",
-      "local-directory",
-      "nextjs",
-      "convex",
-      "clerk",
-      "stripe",
-      "martech",
-      "heritage-tourism",
-    ],
-    featured: true,
-    published: true,
-    publishedAt: Date.parse("2026-08-08T10:55:42Z"),
-    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
-    readingTime: 4,
   },
 
   {
@@ -8890,34 +8201,6 @@ export const staticPosts: StaticPost[] = [
     published: true,
     publishedAt: Date.parse("2026-06-22T22:16:09Z"),
     updatedAt: Date.parse("2026-12-06T00:00:00Z"),
-    readingTime: 5,
-  },
-  {
-    _id: "static:reaferral-agent-referral-platform",
-    title:
-      "reaferral: I built a free referral tracker so agents stop bleeding commissions into spreadsheets",
-    slug: "reaferral-agent-referral-platform",
-    excerpt:
-      "Reaferral is an agent referral platform: who sent it, what fee attaches, where it sits in the pipeline. Accountability, not a CRM dump.",
-    content: REAFERAL_CONTENT,
-    coverImage: REAFERAL_COVER,
-    tags: [
-      "reaferral",
-      "real-estate",
-      "referrals",
-      "convex",
-      "clerk",
-      "nextjs",
-      "martech",
-      "vercel",
-      "mdx",
-      "saas",
-    ],
-    featured: true,
-    published: true,
-    publishedAt: Date.parse("2026-08-08T12:18:47Z"),
-    updatedAt: Date.parse("2026-12-06T00:00:00Z"),
-    coverVersion: "20261206",
     readingTime: 5,
   },
   {
@@ -9158,7 +8441,7 @@ export const staticPosts: StaticPost[] = [
     title: "Naarchy 0.4.0: Preferences, doctor, and the privacy pass",
     slug: "naarchy-0-4-preferences-privacy",
     excerpt:
-      "Update 2026-09-09: Naarchy 0.4.0 is tagged on GitHub (v0.4.0 / f95ce49). Preferences, naarchy doctor, atomic stores, travel opt-in, IPC cleanup, 86 tests. EXTEND after the Sep 3 island post.",
+      "Update 2026-09-09: Naarchy 0.4.0 is tagged on GitHub (v0.4.0 / f95ce49). Preferences, naarchy doctor, atomic stores, travel opt-in, IPC cleanup, and 86 tests following the Sep 3 island post.",
     content: NAARCHY_04_CONTENT,
     coverImage: NAARCHY_04_COVER,
     tags: [

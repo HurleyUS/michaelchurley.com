@@ -176,7 +176,7 @@ export function createAgentTools(backend: AgentBackend): AgentTool[] {
       name: "get_page_markdown",
       title: "Get page as Markdown",
       description:
-        'Markdown for any page on this site, e.g. "/", "/portfolio", "/blog/<slug>", "/aeo".',
+        'Markdown for any page on this site, e.g. "/", "/wrapped/2026", "/portfolio", "/blog/<slug>", "/aeo".',
       inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] },
       annotations: READ_ONLY,
       execute: async ({ path }) => {
@@ -189,7 +189,7 @@ export function createAgentTools(backend: AgentBackend): AgentTool[] {
     {
       name: "search_site",
       title: "Search site",
-      description: "Keyword search across the resume, portfolio, and blog posts.",
+      description: "Keyword search across the resume, 2026 Wrapped, portfolio, and blog posts.",
       inputSchema: {
         type: "object",
         properties: { query: { type: "string" } },
@@ -199,8 +199,9 @@ export function createAgentTools(backend: AgentBackend): AgentTool[] {
       execute: async ({ query }) => {
         const q = str(query).toLowerCase().trim();
         if (!q) throw new Error("query is required");
-        const [resume, blog, portfolio] = await Promise.all([
+        const [resume, wrapped, blog, portfolio] = await Promise.all([
           backend.resumeMarkdown(),
+          backend.pageMarkdown("/wrapped/2026"),
           backend.blog(),
           backend.portfolio(),
         ]);
@@ -220,6 +221,20 @@ export function createAgentTools(backend: AgentBackend): AgentTool[] {
               markdown: "https://www.michaelchurley.com/resume.md",
               snippet: line.trim(),
             });
+          }
+        }
+        if (wrapped) {
+          for (const line of wrapped.split("\n")) {
+            if (line.toLowerCase().includes(q)) {
+              results.push({
+                type: "page",
+                title: "Michael C. Hurley 2026 Wrapped",
+                url: "https://www.michaelchurley.com/wrapped/2026",
+                markdown: "https://www.michaelchurley.com/wrapped/2026.md",
+                snippet: line.trim(),
+              });
+              break;
+            }
           }
         }
         for (const p of blog.posts) {

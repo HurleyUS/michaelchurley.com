@@ -8,50 +8,33 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-cloud-optional-showcase-explicit/fi
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-cloud-optional-showcase-explicit/og.png
 ---
 
-## The habit
+## Who
 
-Creative Cloud wants the document in the service. Libraries, sync folders, "saved to cloud" as the default checkbox. You can work offline, and you can also discover that a file you thought was a file is a stub. Affinity's model has stayed closer to documents on disk, with its own account story for the suite. The habit you want when the machine is yours is the folder. Sign in when a client has to see a snapshot. Do not sign in to open yesterday's poster.
+I rely on this strict separation between local files, private review, and public showcase publishing because client links and public galleries should never share the same switch—and opening yesterday's poster on my own Linux machine should never require a sign-in.
 
-Publishing is a different decision from sharing with a reviewer. A client link and a public gallery get confused in tools that treat "anyone with the link" as the same knob as "on the homepage." You want an invite for the people with a role, and a separate act, by the owner, before a flat image is public. Taking it down should take it off the gallery. It will not reach into someone else's downloads folder. You already understand that part.
+## What
 
-## The constraint
+Omadesign 0.5.8 keeps four acts completely distinct: local saving, cloud sign-in, versioned project push, and owner-only showcase publishing.
 
-The editable file is the local `.oma`. Brand kits are dotfiles in the project folder. Welcome browses home without an account. **Sign up for cloud** on the welcome screen opens registration. It does not gate the recent files. **Team** appears only while you are signed in and a shared project exists.
+- **Local default:** Your `.oma` stays on disk, brand kits stay as dotfiles in the project folder, Welcome browses your home directory without an account (**Sign up for cloud** never gates recents, and **Team** only appears while signed in with a shared project), local edits never auto-upload, and anonymous usage statistics sit on a separate toggle that starts off.
+- **Opt-in device-code sign-in:** **File → Sign in…** opens `https://omadesign.app/cloud` in the browser to approve the device code shown by the desktop (a name or email alone grants no access). Desktop credentials expire after **30 days**, can be revoked from `/account` or disconnected inside the app without touching local files, and store the local identity file owner-only on disk.
+- **Explicit push, pull, and role invites:** **File → Push project + review export** uploads a versioned `.oma` and flat PNG (with project fonts included and raster pixels embedded); save the local `.oma` after the first push so the cloud link persists. **Upload project asset…** adds extra files, and **Cloud projects… → Pull & open** opens the latest source as a separate document while downloading shared assets into a new folder under cloud-downloads. Owners invite verified emails as **editor** or **reviewer** (mail invites expire after **7 days**; owners can change roles, remove access, or cancel invites):
+  - **Owner:** Files, uploads, review, team, archive, and publishing.
+  - **Editor:** Download source and assets, upload, comment, reply, and resolve threads.
+  - **Reviewer:** Flat exports, pins, rectangular annotations, comments, replies, and resolving their own threads (pins scale with the image, including on phones; desktop **Review annotations…** loads the same versioned exports and threads).
+- **Service limits and archive:** `100 MB` per source/asset file, `20 MB` per flat PNG/JPEG/WebP export, `200` files per project, `100` projects per account, and `100` members per project. **Archive** hides a project from collaborators and unpublishes public work (owner can restore).
+- **Explicit showcase and competitions:** **Publish selected export** (in desktop or web) publishes one chosen flat export with a title and description to `/showcase` and `/showcase/:id`—leaving source files, assets, and private review threads private. Unpublishing removes it from `/showcase`, competition displays, and the image endpoint (it cannot recall copies viewers already saved). `/compete` entries require an owned public showcase work against an open brief (duplicate entries are rejected, closing dates are enforced, and competitions stay unpublished until real briefs and dates exist).
 
-Cloud collaboration, in the product since 0.5.4, shares project files, assets, and immutable flat exports. The browser reviews snapshots. You keep authoring in the native app. Live multi-user canvas editing, presence, and browser authoring are outside that scope. If a save in the studio silently uploaded, the local file would stop being the file. Transfers are explicit. A push adds files. It does not overwrite someone else's version quietly. Comments stick to the snapshot they were written on.
+## Where
 
-Showcase publication is an owner action on a chosen flat export. Source files, assets, and private review threads stay out of that public object. Unpublishing removes it from the gallery, the competition displays, and the image endpoint. Copies a viewer already saved are theirs.
+Authoring happens in the native app on local `.oma` files. Collaboration (shipped since 0.5.4) lives at `https://omadesign.app/cloud` for sharing files, assets, and immutable flat snapshots—live multi-user canvas editing, presence, and browser authoring are intentionally outside scope.
 
-## What landed
+## When
 
-The workspace is `https://omadesign.app/cloud`. **File → Sign in…** opens the browser with a device code. You approve the code the desktop is showing. A name or an email alone does not grant access. Desktop credentials expire after 30 days. Revoke them from `/account` or disconnect in the app. The local identity file is owner-only on disk.
+Work locally with `Ctrl+S` as long as a job is solo. When a reviewer needs to mark up a PNG, sign in via **File → Sign in…**, approve the device code, run **Push project + review export**, invite their email, and track their notes in **Review annotations…** (pushing a new version later leaves old comments on the old snapshot). Only click **Publish selected export** when a finished flat image belongs on `/showcase`, and disconnect your laptop credential whenever a machine should stop holding access.
 
-**File → Push project + review export** uploads a versioned `.oma` and a PNG of the current document. Project fonts go along. Raster pixels stay embedded in the design file. **Upload project asset…** adds another file. **Cloud projects… → Pull & open** opens the latest source as a separate document and downloads shared assets into a new folder under the app's cloud-downloads directory. Save the local `.oma` after the first push so the cloud link stays with the document.
+## Why
 
-Owners invite a verified email as an editor or a reviewer. Invitations go out through the mail sender, and they expire after seven days. The invited person signs in with that email and accepts in the workspace. Owners change roles, remove access, or cancel an invite.
+Tools that blur "save", "share with client", and "post to gallery" create constant anxiety over leaking drafts or losing offline ownership. Keeping every stage an explicit operator action guarantees that private `.oma` files and review threads stay off `/showcase` and that your disk remains usable with zero cloud dependency.
 
-An owner can manage files, uploads, review, the team, archive, and publishing. An editor can download source and assets, upload, comment, reply, and resolve threads. A reviewer sees flat exports, pins, rectangular annotations, comments, and replies, and can resolve their own threads. Pins scale with the image, including on a phone. The desktop **Review annotations…** window loads the same versioned exports and threads.
-
-Limits on the service: source and asset files 100 MB each, flat PNG, JPEG, or WebP exports 20 MB, 200 files in a project, 100 projects on an account, 100 members on a project. Archive hides a project from collaborators and unpublishes its public work. The owner can restore it.
-
-**Publish selected export** is the showcase step, in the desktop or the web workspace. You pick a finished flat export and give it a title and a description. `/showcase` lists public work. `/showcase/:id` shows the flat image. Unpublish removes it from those surfaces. Entering a competition uses an owned public showcase work, against an open brief. Duplicate entries are rejected. Closing dates are enforced. `/compete` lists them. Competitions stay unpublished until a real brief and dates exist.
-
-Local edits do not upload themselves. Anonymous usage statistics are a separate toggle and start off. None of that is the document store.
-
-## In the hand
-
-Draw the poster. `Ctrl+S` to a folder on disk. Do not sign in. Quit and reopen. The file is the file. The welcome recent list finds `.oma` under your home directory without a session.
-
-When a reviewer needs a snapshot, **File → Sign in…** and approve the device code. **Push project + review export**. Send the invite to their email. They comment on the flat PNG in the browser. You open **Review annotations…** in the app, reply, and keep drawing in the `.oma`. Push again when you want a new snapshot. The old comments stay on the old snapshot.
-
-When the piece is public, select the export, title it, and **Publish selected export**. Look at `/showcase`. Unpublish when it should leave. The `.oma` on disk is still private. The reviewer threads did not become the gallery page.
-
-Pull on a second machine with **Cloud projects… → Pull & open**. You get a document and a folder of assets. You do not get a live cursor from the other machine. Edit, save locally, push if you are an editor and you mean to add a version.
-
-Disconnect in the app when the laptop should stop holding a credential. The local files remain.
-
-## The edge
-
-The service is not the default place a document lives. Sign-in, push, invite, and publish are separate acts. Publish is the owner's, on a flat export, and it leaves source and review threads behind. Unpublish does not recall a copy someone already saved. The browser does not author the canvas. There is no presence layer and no simultaneous editing session inside the `.oma`.
-
-Save the file locally. Choose **File → Sign in…** only when someone else must see a snapshot.
+Where do you draw the line in your own studio between private client review links and work you are willing to publish publicly?

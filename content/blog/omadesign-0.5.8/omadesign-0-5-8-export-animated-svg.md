@@ -8,56 +8,35 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-export-animated-svg/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-export-animated-svg/og.png
 ---
 
-## The habit
+## Who
 
-You need the animation on a page. After Effects will give you a render, a Lottie from a plugin, or an SVG if you have done the extra dance with an extension. The SVG you get from a static Illustrator export is the art, dead. A developer who asks for "the SVG, but moving" usually receives a video, or a Lottie JSON, or a static file plus an apology. Photoshop's timeline export is a movie. It is the wrong file for a mark that was vectors this morning.
+I built my web-motion delivery around **Export animated SVG…** because when a developer asks for a vector mark that actually moves on a webpage—complete with masks, effects, and exact typography—shipping a heavy video or an After Effects plugin workaround is the wrong answer.
 
-The hand wants one menu item. The file should carry the transforms you keyed, the stroke that draws on, the fill that rises. If the artboard uses a mask, the mask should still be a mask in the SVG. If an effect is on the object, the effect should survive that export. Text is the sharp edge. A live font in an SVG depends on the font being installed on the visitor's machine. A reveal that follows glyph shapes depends on those shapes being in the file. You have been burned by a headline that falls back to a default face and a reveal that no longer matches the letters.
+## What
 
-You also want the source. Outlining type in the working document is a door you cannot open again. The export can outline. The `.oma` must not.
-
-## The constraint
-
-The clip and the drawing live in one `.oma`. The rest pose stays the rest pose. A still PNG, JPEG, or static SVG is that pose, on purpose, so a casual export cannot become a random frame. The animated file has to be its own command. **File → Export animated SVG…** is that command. It has to write the channels the timeline actually has: animated transforms, stroke reveal, fill reveal. Inventing a second animation model at export time is how the preview and the file diverge.
-
-Masks and effects are part of the composition you can already see. Dropping them silently would ship a cleaner file than the one you approved. This export keeps them. Lottie, beside it in the File menu, cannot keep pixel layers, layer masks, and effects, and it says so with an error. The SVG path is the one that holds those compositions. The split is the constraint of the two formats, made visible as two commands.
-
-Text has to match the canvas in the exported file. Glyph geometry and reveals have to agree. The way to guarantee that, without a network and without embedding a font you may not have the right to embed, is to outline the text in the export. The source text in the `.oma` stays editable. Project fonts, when you use them, already outline on SVG export for the same reason: the shared file keeps its appearance, the document keeps its carets.
-
-Native file dialogs are the save UI everywhere else. This export asks for a path the same way. It does not upload the SVG anywhere.
-
-## What landed
-
-**File → Export animated SVG…** writes an SVG with the animated transforms and the stroke and fill reveals. X, Y, rotation, scale, and opacity travel as the transforms you keyed. Stroke reveal travels as the draw-on. Fill reveal travels as the fill coming up. The native canvas, this SVG, and Lottie share those reveal channels, so a Draw stroke you previewed with Space is the Draw stroke in the file. A Fill up from the bottom is the Fill up in the file.
-
-Masks stay. Effects stay. A composition that depends on them does not get simplified into naked shapes. You approved the masked mark. The SVG is the masked mark, moving.
-
-Text is outlined in the exported file. The glyphs become geometry, and the reveals follow that geometry, so the letters on the page match the letters on your artboard. The font does not have to be installed on the machine that displays the SVG. The source text in the `.oma` is untouched. Open the document, double-click the type, and you are editing text. The outline existed in the export, for the export.
-
-The `.oma` remains the complete editable animation. Tracks, rest pose, live type, the layer stack. The SVG is a delivery file. Edit in the document. Export again when the edit is real. You do not round-trip the SVG back into the source to keep working. Import paths exist for Lottie and for static SVG as artwork. The working clip is the document you saved.
-
-A static SVG export is still the rest pose. If the menu you hit does not say animated, you asked for the still. Use the animated command when the page needs the clip.
-
-## In the hand
-
-Finish the move in Motion. Space to preview. Home to see the rest pose. The keys you mean are on the timeline. Save the `.oma` first, the way you save before any export that leaves the machine.
+Running:
 
 ```
 File → Export animated SVG…
 ```
 
-The native file dialog asks where the SVG goes. Name it for the page, not for the working file. Write it.
+opens the native save dialog (strictly local, zero uploads) and writes a delivery SVG that captures every animation channel from the **Motion** timeline:
 
-Open that SVG where you will use it. The transforms play. A stroked path draws on if you used stroke reveal. A closed fill rises if you used fill reveal. Masks you set are still masking. Effects you set are still in the file. Headlines are outlines. They match the glyph shapes you saw on the canvas, including the way a reveal crosses those shapes.
+- **Full channel fidelity:** Exports keyed `X`, `Y`, `rotation`, `scale`, and `opacity` transforms alongside **stroke reveal** (`Draw stroke`) and **fill reveal** (`Fill up`). The native canvas preview, animated SVG, and Lottie share those exact reveal channels so what you preview with `Space` matches the exported file.
+- **Masks and effects survive:** Unlike **Export Lottie…** (which stops with a clear error on pixel layers, layer masks, and effects), animated SVG keeps masks and effects intact so masked marks and styled compositions ship without getting stripped down to naked shapes.
+- **Text outlined in the export only:** Exported headlines and copy are converted to glyph outlines so reveals follow exact letter geometry and render identically on any visitor's machine without requiring installed fonts or questionable web-font embedding—just like project fonts on static SVG export. Inside your `.oma` document, text stays 100% live and editable with the **Type** tool (`T`).
+- **Clear split from stills and master files:** Still **PNG**, **JPEG**, and static **SVG** exports always render the rest pose regardless of where the playhead sits. Treat the exported animated SVG as a delivery artifact and keep the `.oma` as your editable source—edit words or keyframes in `.oma` and re-export rather than round-tripping the SVG back in.
 
-Go back to the `.oma`. Click the type with the Type tool. The caret is there. Change a word. The change is in the document. The SVG you already wrote still has the old word, outlined, which is what an export is. Export animated SVG again when the new word should ship. The new file outlines the new glyphs. The document still has text.
+## Where
 
-If the composition has pixel layers, layer masks, or effects and someone asks for Lottie, this SVG is the file that can hold them. Lottie will stop on those and tell you. You already have the command that does not have to stop.
+The animation tracks, rest pose, live text, masks, and effects all live together inside one `.oma` file in the **Motion** persona, and **File → Export animated SVG…** writes a standalone `.svg` to any local folder you pick.
 
-## The edge
+## When
 
-The export refuses to outline the source. Text becomes geometry in the SVG so the glyphs and the reveals match a machine that does not have your fonts. The `.oma` keeps the text editable. You can export ten times and the type tool still edits type.
+Preview your clip in **Motion** with `Space` (and press `Home` to check the rest pose), save the `.oma` first, then run **File → Export animated SVG…** and give it a delivery filename distinct from your working file. Reach for animated SVG specifically whenever a composition uses masks, effects, or pixel layers that **Export Lottie…** rejects. If a headline word changes later, edit it live with `T` in your `.oma` and export again.
 
-It also refuses to drop masks and effects on the way out. Those stay in the animated SVG. A still export remains a different file: PNG, JPEG, and static SVG stay the rest pose, playhead or not.
+## Why
 
-Choose File → Export animated SVG… when the page needs the clip and the `.oma` needs to keep the words.
+Outlining type inside the working file destroys editability, while leaving live SVG text elements in a delivery SVG risks font fallbacks that break glyph reveals on a visitor's browser. Outlining glyphs only on export, keeping masks and effects intact, and keeping still exports locked to the rest pose gives you crisp vector motion on the web without ever sacrificing your editable `.oma` master.
+
+When shipping animated vector marks to the web, do you prefer standalone animated SVGs that preserve masks and effects, or shape-only Lottie JSON?

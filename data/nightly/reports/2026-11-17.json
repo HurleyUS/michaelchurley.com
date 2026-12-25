@@ -12,10 +12,7 @@
       "title": "Omaweb · Yab feature parity, Chrome profiles and extensions",
       "kind": "shipped",
       "summary": "Merged the pull request that brings Omaweb up to the feature set of upstream Yab on Linux: pinned favorites, Spaces, folders, auto-archive, split view, Peek, an agent chat panel, a settings screen and a library, plus separate Chrome-style profiles with a Chrome importer and extension support through Qt WebEngine.",
-      "bullets": [
-        "42 files changed",
-        "Extension status documented honestly in the pull request"
-      ],
+      "bullets": ["42 files changed", "Extension status documented honestly in the pull request"],
       "when": "Nov 17 · 4:25 PM EST merge",
       "links": [
         {

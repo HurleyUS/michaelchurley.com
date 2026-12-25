@@ -3,9 +3,9 @@ import BookingForm from "@/components/booking/booking-form";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Book a Meeting | Michael C. Hurley",
+  title: "Book a Call",
   description:
-    "Schedule a 30-minute meeting with Michael C. Hurley to discuss business, technology, or collaboration opportunities.",
+    "Book a 30-minute working call with Michael C. Hurley on technical SEO, AEO/GEO, Next.js/Convex engineering, or local search.",
   alternates: { canonical: "/book" },
 };
 
@@ -19,10 +19,10 @@ export default function BookPage() {
           }}
         >
           <div className="text-center space-y-4 mb-8">
-            <h1 className="text-4xl md:text-5xl font-black tracking-tight">Book a Meeting</h1>
+            <h1 className="text-4xl md:text-5xl font-black tracking-tight">Book a Call</h1>
             <p className="text-muted-foreground text-lg max-w-[36rem] mx-auto">
-              Schedule a 30-minute call to discuss business opportunities, technology projects, or
-              collaboration ideas.
+              Grab 30 minutes to talk technical SEO, AEO/GEO, software builds, or local search in
+              Western North Carolina. Straight to the point.
             </p>
           </div>
 
@@ -38,7 +38,7 @@ export default function BookPage() {
               </a>
               <span className="text-muted-foreground">•</span>
               <a href="tel:+18285931935" className="text-primary hover:underline">
-                (828) 593-1935
+                828-593-1935
               </a>
             </div>
           </div>

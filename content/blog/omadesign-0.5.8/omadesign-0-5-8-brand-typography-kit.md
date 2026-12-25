@@ -8,33 +8,16 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-brand-typography-kit/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-brand-typography-kit/og.png
 ---
 
-## The habit
+## Who
 
-In Illustrator the Character panel is where the face gets chosen. You click the family menu. You pick a weight. If the menu is missing the face, you leave the document, install the font, and come back. Paragraph styles then remember the names the layout actually uses: Heading, Body, Caption. The style stores a family name. The font file lives in the operating system, or in a service that turns the face on when an account is signed in.
+I built this typography-kit workflow for designers who move `.oma` files between Linux machines and are tired of opening a finished layout only to hit a missing-font warning, a broken line wrap, or a forced system-wide font installation.
 
-Affinity runs the same job through its font manager. The document records the family. The bytes sit in a system folder, or in a library that is not the job folder. Hand the file to another machine and you find out at open whether that machine has the face. Photoshop does it with the type tool and a font menu that searches installed faces. A missing font throws a warning. The fix is still an install, or a substitution you accept and then regret when the line wraps differently.
+## What
 
-The hand already knows the sequence. Type tool. Select the line. Pick the family. Name the style so the next headline does not land in the body face by accident. The bytes of the font are somebody else's problem until the file moves.
+Under **Brand → Typography**, you bundle project-specific TTF and OTF files right inside your project folder and map them to named roles without touching OS fontconfig or signing into an account:
 
-## The constraint
-
-Omadesign is one binary on Linux. The artwork is one `.oma`. The brand sits in the project folder beside that file. `.omatype` holds the role names. `.omabrand/fonts/` holds the font files. A saved document uses the nearest enclosing folder that already contains `.omacolors`, `.omatype`, or `.omabrand/`. If none of those exists, the library starts beside the document. An unsaved document has no folder yet. Choose a project, or use the folder button to point the libraries at the folder you mean.
-
-There is no account step that activates a face because you signed in. There is no dialog in this kit that registers a font for every application on the machine. Linux fontconfig will serve a face you installed for the user. That is a different decision, and this kit does not require it. If the headline has to set on the next machine, the face has to be a file in the project.
-
-Undo stays one step. Applying a face to live text is an edit to the artwork, so it undoes. The kit's names and files are a library, the way palettes are a library. They keep their own save. Quitting must not pretend a half-named role was part of the artboard undo stack. Palette edits already work this way. Typography follows the same split so a font file and a headline are not one blob.
-
-## What landed
-
-Open Brand, then Typography. Add fonts… copies TTF or OTF files into the project. The originals stay where you picked them. The project gets its own copy. Faces you add through the panel receive stable filenames. You do not hand-edit a path to keep the kit valid, and you do not rename the file on disk to match a family string you typed.
-
-Name the kit and click Save name. Select a font row. Give the role a name you will still understand in six months. Heading, Body, and Caption are the useful ones. Click Save role. Either save button keeps both pending edits. A kit name you have not saved, and a role name you have not saved, go together. One button does not drop the other draft on the floor.
-
-Filter the list by role, family, or filename once the kit is longer than the three faces you started with.
-
-Click Apply beside a role. Selected text takes that role. With nothing selected, the next text you create uses it. The Character panel's font picker also lists Project fonts, so the same face is there when you are already in the type controls and you do not want to walk back to the Brand tab. Applying a font to artwork supports Undo. Ctrl+Z returns the text to the face it had. The kit's names and the files on disk do not ride that undo. You save the kit when the names are right. You undo the art when the apply was the wrong line.
-
-The names live in `.omatype`, which is readable JSON:
+- **Copy-in font storage:** **Add fonts…** copies TTF or OTF files into `.omabrand/fonts/` with stable filenames while leaving your original files untouched. Omadesign shapes text directly from that project copy; other apps on the system keep their existing font lists.
+- **Readable `.omatype` manifest:** Role names live in `.omatype` JSON with paths relative to `.omabrand/` (never absolute paths):
 
 ```json
 {
@@ -47,34 +30,28 @@ The names live in `.omatype`, which is readable JSON:
 }
 ```
 
-Paths are relative to `.omabrand/`. The font files stay inside its `fonts/` folder. The name file needs no absolute path. Those example filenames are examples. Yours will differ, and the panel's stable names are the ones Add fonts… actually wrote. Share the files only under their license terms. The kit copies bytes you pointed at. It does not grant a license the foundry did not.
+- **Unified kit save and filtering:** Type the kit name and click **Save name**, or select a font row, enter a role like `Heading`, `Body`, or `Caption`, and click **Save role**. Either save button persists both pending edits together so neither draft gets dropped. Larger kits can be filtered by role, family, or filename.
+- **Apply and Character panel integration:** Clicking **Apply** beside a role styles selected text—or sets the face for the next text you create if nothing is selected. The **Character** panel font picker also lists **Project fonts**. Applying a face to artwork supports `Ctrl+Z` Undo, while kit names and files maintain their own explicit save state separate from artboard history.
+- **Background refresh and conflict safety:** Font files dropped externally into `.omabrand/fonts/` show up automatically in the background (existing text keeps its face until you click **Apply** again). If `.omatype` changes on disk while you have an unsaved name draft, the panel keeps your draft and warns you—use **Typography → ··· → Reload typography** to discard your draft and load the saved file.
 
-Fonts are available inside Omadesign without installing them on the computer. Shaping uses the project copy.
+## Where
 
-External font changes refresh in the background. Text that already has a face keeps that face. Click Apply again when you want the line to pick up the file that changed on disk. If the kit file changes while you are editing a name, the panel preserves your draft and reports the conflict. Typography, then the ··· menu, then Reload typography discards the draft and loads the saved kit.
+`.omatype` and `.omabrand/fonts/` live right beside your project's `.oma` files. A saved document uses the nearest enclosing folder containing `.omacolors`, `.omatype`, or `.omabrand/` (otherwise it starts beside the document). Unsaved documents prompt you to choose a project, and the folder button lets you switch project libraries—unlike Personal palettes, project fonts follow the project folder rather than a global font chest.
 
-## In the hand
+## When
 
-Open the `.oma`, or choose a project for a document that has never been saved.
+Set up the kit as soon as you open a project folder:
 
-1. Open the right sidebar. Click Brand. Click Typography.
-2. Click Add fonts…. Choose the TTF or OTF files. The panel copies them into `.omabrand/fonts/`.
-3. Type the kit name. Click Save name.
-4. Select the display-face row. Type Heading. Click Save role.
-5. Select the reading face. Type Body. Click Save role.
-6. Press T. Draw a text box, or select a headline already on the artboard.
-7. Click Apply on the Heading row.
+1. Open the right sidebar, click **Brand**, then **Typography**.
+2. Click **Add fonts…** and pick your TTF or OTF files (copied into `.omabrand/fonts/`).
+3. Enter the kit name and click **Save name**.
+4. Select your display face, type `Heading`, and click **Save role**; repeat for `Body` and `Caption`.
+5. Press `T`, select or draw text, and click **Apply** on the matching role (or pick it from **Project fonts** in **Character**).
 
-The selected line, or the next line you create, uses that face. Project fonts in the Character picker lists it. Ctrl+Z undoes the apply on the artwork. The role remains in the kit, because Save role already wrote it with the kit's own control.
+Keep the `.omabrand/fonts/` folder with the `.oma` when handing off—another machine cannot invent glyphs from a family name alone—and share font files only under their foundry license terms.
 
-If someone drops another file into `.omabrand/fonts/` while the panel is open, the list catches up in the background. Lines you already set keep their face until you Apply again. If you were mid-name when that file changed, your draft stays put and the panel tells you the kit on disk moved. Reload typography is the control that throws your draft away and reads the saved kit. Use it when the disk copy is the one you want.
+## Why
 
-A second project is a different folder. The folder button switches libraries. Add fonts… copies into the project you have selected, not into a global font chest shared by every `.oma` on the machine. Personal palette colors are the ones that follow you across work. Project fonts follow the folder.
+Relying on system-installed fonts or account-synced font services breaks portability the moment a project folder moves to another workstation. Keeping TTF/OTF bytes inside `.omabrand/fonts/`, mapping human role names in `.omatype`, and separating library saves from artboard undo gives you clean, reproducible typography across machines without cluttering OS font directories.
 
-## The edge
-
-Add fonts… does not install the face for the rest of the computer. Other applications keep the font menu they already had. Omadesign reads the copy under `.omabrand/fonts/` when it sets project text. A machine that opens the `.oma` without that folder will not invent the outlines from a family name stored in the document. The bytes have to be in the kit.
-
-The license is yours to respect. The panel will copy a file you can read. It will not decide that the foundry allows the copy. You share fonts only under their license terms.
-
-Open Brand, then Typography, and click Add fonts….
+Do you bundle licensed project fonts directly inside each client folder today, or still manage them globally through your OS font manager?

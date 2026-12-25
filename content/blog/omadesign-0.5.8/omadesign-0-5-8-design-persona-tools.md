@@ -8,90 +8,41 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-design-persona-tools/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-design-persona-tools/og.png
 ---
 
-## The habit
+## Who
 
-Illustrator's left toolbar is a column you can hide and relearn after every reinstall. The keys underneath it are the part your hand kept. `V` selects. `P` draws a path. Illustrator's rectangle key is `M`. The manual here is explicit: Rectangle is `R`. `T` is type in all of them. Affinity Designer uses the same cluster, with the Move tool as the way back to a finished pen path.
+I open almost every mark, poster, and vector layout in the **Design** persona because the first minute of any real job comes down to four keys—Move, Pen, Rectangle, and Type—working cleanly inside one `.oma` without bouncing between separate vector and raster apps.
 
-You know the bounce those keys sit inside. Draw in Illustrator. Jump to Photoshop to try a texture. Jump back because the type was still live over there. The keys are familiar. The file boundary is not. Every trip risks an outline, a rasterized headline, a missing font dialog.
+## What
 
-The first minute in Design should be those four keys and nothing else asking for attention. Move, pen, rectangle, type. A mark. A poster. A layout that is still vectors. The rest of the well can wait until the thing exists.
+**Design** is the default persona for blank vector documents and all **52 templates**. Its four priority tool keys stay familiar and focused:
 
-## The constraint
+- **Move (`V`):** Click to select, drag to move, use eight handles to scale, and drag the top handle to rotate. `Shift`-click adds/removes objects, `Shift`-drag box adds to selection, dragging a selected item moves the whole selection, `Shift` constrains moves to horizontal, vertical, or 45 degrees, `Alt`-drag clones, and corner dots round a rectangle without converting it to a path.
+- **Pen (`P`):** Click for a corner, click-drag for a smooth point (a twitch under `3 pixels` stays a corner). `Shift` constrains to 45 degrees, `Alt`-drag breaks handle symmetry, and cubics draw live as you go. `Enter` or double-click finishes an open path; `Esc` drops the last point and then cancels; clicking the first point closes the path; clicking an open endpoint continues or joins it.
+- **Rectangle (`R`):** Drag to draw (`Shift` constrains to a square—note Omadesign uses `R` explicitly rather than Illustrator's `M`). Corner radius stays editable in **Transform** and via Move corner dots. Sibling shape keys sit right alongside: Ellipse (`O`), Polygon (`Y`), Star (`S`), and Line (`L`).
+- **Type (`T`):** Click to place; the first keystroke replaces the `"Type"` placeholder. `Enter` inserts a new line, `Esc` or clicking away finishes, and double-clicking edits existing type. The **Character** studio exposes system fonts plus **Project fonts** from your brand library, size, tracking, leading, and OpenType controls (`kerning`, `ligatures`, `tabular figures`, and `small caps`).
 
-One binary, so Design is not an Illustrator process beside a Photoshop process. One `.oma`, so the rectangle and the paragraph are objects in the file you will still have open when you switch to Pixel or Motion. One layer stack. One undo step per change. No Creative Cloud session between `T` and the glyph.
+Surrounding Design tools and core chords: Node (`A`), Pencil (`N`), Gradient (`G`), Eyedropper (`I`), Artboard (`Shift+O`), Zoom (`Z`), Hand (`H` or `Space`), Free transform (`Ctrl+T`), Group (`Ctrl+G`), Ungroup (`Ctrl+Shift+G`), Compound (`Ctrl+8`), Undo (`Ctrl+Z`), Redo (`Ctrl+Shift+Z`), and Save (`Ctrl+S`). The bottom Shortcut HUD tracks your active tool and shows constrained gestures when you hold `Shift` (`Ctrl+/` hides it; `F1` opens the full shortcut table).
 
-The persona is a filter on the keyboard. A tool key switches tools only when that tool belongs to the persona you are in. Design's first row is Move, Pen, Rectangle, and Type. Brush, eraser, clone, and wand belong to Pixel. Frame's key belongs to Layout. Crop belongs to Photo. If `B` did something destructive in a vector poster "because the key is global," the persona split would be a costume. The shortcut table refuses that. The key returns without a tool change when the tool is not in this persona.
+## Where
 
-Live objects are the other half. Type stays type under Move and under free transform. A rectangle keeps its parameters, including the corner radius you set with the corner dots, until you actually edit it as a path. The first tools have to support that. A Design persona that expanded everything on first click would be a different app. Group is `Ctrl+G`. Ungroup is `Ctrl+Shift+G`. Compound is `Ctrl+8`. Those are commands, not the first tools. They stay available. They are not what `V`, `P`, `R`, and `T` mean.
+Every object you draw with `V`, `P`, `R`, and `T` lives inside the single `.oma` document and unified layer stack—no Creative Cloud session between pressing `T` and seeing glyphs. Persona boundaries stay strict on the keyboard: `B` does not secretly switch to a brush or flatten a vector poster inside Design (painting requires switching to **Pixel** on an unlocked pixel layer), `F` belongs to **Layout**, and `C` belongs to **Photo**.
 
-Chrome follows the desktop. The tool you are in shows up in the Shortcut HUD at the bottom, upper row for the tool, lower row for letter keys. You do not have to read a manual to see that `P` is the pen once you have pressed it. `F1` is the full list when you want it.
+## When
 
-## What landed
-
-Design is the default persona for a vector document and for the 52 templates. The manual's line for it: you are making a mark, a poster, or a layout. The first tools are Move `V`, Pen `P`, Rectangle `R`, and Type `T`. That is the 0.5.8 behavior because that is the manual's behavior in this release. The welcome polish in 0.5.8 did not rename these keys.
-
-**Move** `V`. Click to select. Drag to move. Eight handles scale. The handle above the box rotates. Shift-click adds or removes an object. Shift-drag a selection box to add. Dragging a selected object moves the whole selection. Shift constrains that move. Alt-drag clones. Corner dots round a rectangle.
-
-**Pen** `P`. Click a corner. Click-drag a smooth point. A twitch under 3 pixels stays a corner. Shift constrains to 45 degrees. Alt-drag breaks handle symmetry. The cubic draws as you go. Enter or a double-click finishes an open path. Esc drops the last point, then cancels. Click the first point to close. Click an open endpoint to continue it, or to join it to the path you are drawing.
-
-**Rectangle** `R`. Drag. Shift constrains. Corner radius lives in Transform, and on the corner dots while you are in Move. Ellipse is `O`, polygon `Y`, star `S`, line `L`, when you need them. They are the same drag-and-constrain family. They are not the first four.
-
-**Type** `T`. Click to place. Type on the canvas. The first keystroke replaces the "Type" placeholder. Enter is a new line. Esc or a click away finishes. Double-click existing type to edit. Character studio: font, size, tracking, leading, OpenType for kerning, ligatures, tabular figures, and small caps.
-
-Around them, still in Design: Node `A`, Pencil `N`, Gradient `G`, Eyedropper `I`, Artboard `Shift+O`, Zoom `Z`, Hand `H` or Space. Free transform is `Ctrl+T`. The first four are the priority.
-
-## In the hand
-
-Open a blank vector document or one of the 52. Design is already the persona.
+Open a blank vector document or one of the 52 templates—Design is already active—and block in your layout immediately:
 
 ```text
-V
+R   → draw a card (drag corner dots for radius, keeping it parametric)
+P   → draw custom marks or polygons (Esc drops last point, Enter ends open path)
+T   → place live headlines and body copy
+V   → position, scale, rotate, or Alt-drag clones
+Ctrl+S → save to .oma with type and shapes still live
 ```
 
-You are in Move. If something is selected, click empty canvas to let go, or press the key and then click the object you want.
+Live rectangles stay parameterized until your first **Node** (`A`) edit or explicit **Object → Break path**, and live text stays editable through Move and `Ctrl+T` Free transform until you explicitly run **Object → Convert to path** (which still undoes cleanly back to text).
 
-```text
-R
-```
+## Why
 
-Drag. Hold Shift if the poster wants a square. Let go. The rectangle is a rectangle. Drag a corner dot if it needs a radius. The object stays a rectangle with a radius, not a pile of paths.
+Bouncing between separate vector and raster binaries is how headlines get rasterized, fonts go missing, and undo history gets split across apps. Keeping `V`, `P`, `R`, and `T` as crisp, non-destructive first-minute tools inside one `.oma`—backed by persona-scoped keys—lets you draft fast and switch to Pixel or Motion later without losing live vectors or type.
 
-```text
-P
-```
-
-Click, click, click for a polygon of corners. Click the first point to close. Or click-drag to pull handles, then Enter to leave the path open. Shift while you place a point locks 45 degrees. Esc once removes the last point. Esc again cancels the path in progress.
-
-```text
-T
-```
-
-Click the page. Type the headline. The placeholder word disappears on the first character. Enter for a second line. Click away. Double-click the text later when the wording changes. The font list includes what the machine has. Project fonts from the brand library show up in that picker when the document is attached to a project.
-
-```text
-V
-```
-
-Move the headline. Shift constrains the drag to horizontal, vertical, or 45 degrees. Alt-drag clones it. Eight handles scale the frame of the object. The handle above the box rotates it. `Ctrl+Z` undoes one of those steps. `Ctrl+Shift+Z` redoes.
-
-Look at the bottom of the window. The Shortcut HUD's upper row follows the tool you just chose. Hold Shift and the row shows the constrained gesture. Release and the normal hints return. `Ctrl+/` hides the strip if you want the canvas edge to yourself.
-
-Save.
-
-```text
-Ctrl+S
-```
-
-The file is an `.oma`. The type is still type inside it.
-
-## The edge
-
-These four keys do not open another application, and they do not export a handoff. Pixel is a persona switch away, on a pixel layer you add when the document is still vector-only. `B` does not flatten the poster from inside Design. The key does not switch to the brush while this persona is active.
-
-Move's corner dots do not run **Object → Break path**. A rectangle with a radius stays a parameterized rectangle. The first time you edit that shape with the node tool, it converts to a path. That conversion is the node tool's boundary, not `R` and not `V`.
-
-`T` does not outline the glyphs. Live text stays editable. **Object → Convert to path** is an explicit command, for when you want letter outlines and holes and are willing to give up the text object. Undo restores the text. Free transform, `Ctrl+T`, also keeps the text live. You do not fall into an expand by scaling with Move.
-
-Group, ungroup, and compound are `Ctrl+G`, `Ctrl+Shift+G`, and `Ctrl+8`. They are not hidden under `V`. Use them when you mean them.
-
-Press `V`, then `P`, then `R`, then `T`. You are in Design, in the `.oma`, with the objects still editable.
+When starting a brand mark or poster from a blank canvas, which of those four keys—`R`, `P`, `T`, or `V`—do you hit first?

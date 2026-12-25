@@ -8,43 +8,27 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-project-library-files/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-project-library-files/og.png
 ---
 
-## The habit
+## Who
 
-Creative Cloud Libraries taught a bad address. The swatches live "in the cloud," the logo lives "in the library," and the document on disk is a guest. Move the job to another machine and you sign in, wait for the sync, and hope the library name matches the one from memory. Illustrator and Photoshop both route that habit through the same account. Affinity is closer to files, and people still email a pack of PNGs plus a screenshot of the colors because nobody agreed where the kit lives.
+I built project library files for operators and freelancers who want a client folder to be the complete source of truth — not a cloud account you have to sign into on every machine. Creative Cloud Libraries trained people to leave swatches and logos "in the cloud" while the local document acts like a guest, and even file-first workflows still devolve into emailing PNG packs alongside a screenshot of hex codes because nobody agreed on where the kit lives.
 
-The hand wants a folder. Copy the folder, you copied the job. The colors are a file you can open in a text editor when a hex is wrong. The font roles are a file that points at font files inside the project, not at a font menu on one laptop. The logos are files in a directory, nested if the brand has sections. Hidden files are fine. Designers can turn on hidden files. A dot in the name is a better lock than an account.
+If you want to copy one folder, open a poster next month, and have the sidebar automatically bound to that client's colors, type roles, and marks without a login prompt, this is how I wired Omadesign.
 
-You also want the document to find that folder without a prompt every time. Save the poster inside the client directory. Open it next month. The sidebar should already be looking at the client kit, not at your personal swatches and not at the previous client's bank.
+## What
 
-## The constraint
+Omadesign keeps each project kit in three sibling files right beside your `.oma` artwork:
 
-One `.oma` is the artwork. It should not have to embed every logo, every weight, and every palette in order for the next file in the same job to match. Embed the one you placed. Share the kit as siblings. That split keeps the document small and the kit reusable. It also means the kit must be discoverable from the document's path. A project setting buried in a preference file will not travel when you copy the folder to another machine. The discovery has to be "look at the directories I am inside."
+- **`.omacolors`** holds palettes in readable JSON. One file can store multiple named palettes with hex colors, including eight-digit hex values (`#RRGGBBAA`) for transparency. You can export and import it from the **Palettes** tab or edit it by hand as a full collection, a single palette object, or a bare array of hex strings. Older saves using RGBA objects still load and convert to this portable shape on save.
+- **`.omatype`** defines named font roles (like Heading or Body) with paths relative to `.omabrand/`, pointing to TTF or OTF files in `.omabrand/fonts/`. No absolute paths are stored, so moving the folder keeps every pointer valid.
+- **`.omabrand/`** holds logos, images, SVGs, other `.oma` artwork, nested subfolders, and font files. An optional `.omabrand/brand.json` sets the bank's display name (without it, the project folder name is used), and it never stores absolute paths.
 
-The nearest enclosing folder wins. You might keep `client/brand/` and also `client/posters/april/poster.oma`. If any of the kit files exist at `client/` and none exist closer, the poster uses `client/`. If a tighter folder also has a kit, the tighter one wins. That is how a subproject can diverge without a settings dialog. If nothing encloses the document, the kit starts beside the document. You are not sent hunting for a default library in a hidden application support folder you have never seen.
+A saved document walks up its enclosing directories and automatically binds to the nearest enclosing folder containing any one of those three entries. If none exist on the walk up, the kit starts beside the document.
 
-Unsaved documents have no path yet. They cannot do the walk. **Choose a project** is the explicit answer. The folder button is the same idea later: switch libraries on purpose when the nearest folder is not the one you want today.
+Unsaved documents have no path yet, so they cannot walk directories. Use **Choose a project** to pick the folder explicitly, or use the **folder button** anytime you want to override discovery and edit a different library on purpose.
 
-The names start with a dot so a casual directory listing stays about the art. `.omacolors`, `.omatype`, `.omabrand/`. Copying by hand means showing hidden files. The manual says so because people will forget, and a kit that "did not copy" is usually a kit the file manager hid.
+## Where
 
-## What landed
-
-Three files, beside the work.
-
-**`.omacolors`** holds the palettes. It is readable JSON. One file can hold several named palettes, each with hex colors. An eight-digit hex keeps transparency. You can export and import this file from the Palettes tab. You can also read it. A handwritten file may be the full collection, a single palette object, or a bare array of hex strings. Older saves that used RGBA objects still load, and they become this portable shape when you save them again.
-
-**`.omatype`** names the font roles. Paths inside it are relative to `.omabrand/`. The font files live in `.omabrand/fonts/`. A role has a name you chose, Heading or Body or whatever the job calls it, and a pointer at a TTF or OTF in that fonts folder. No absolute path. Copy the project and the pointer still resolves.
-
-**`.omabrand/`** holds the assets and the font files. Logos, images, SVG, other `.oma` artwork, nested folders if you grouped them. An optional `.omabrand/brand.json` sets the bank's display name. Without that file, the project folder's name is the display name. Artwork stays inside `.omabrand/`. The name file does not store absolute paths.
-
-A saved document uses the nearest enclosing folder that contains any of these. One of them is enough to mark the folder as the project. If none exist on the walk up, the library starts beside the document. For a document that has never been saved, use **Choose a project** and pick the folder. The folder button switches libraries explicitly when you need a different kit than the one the path found.
-
-Welcome uses the same mark. **Projects → recent** finds directories containing `.omabrand` anywhere under your home directory. A project needs no account. Click the folder card and you are browsing that kit's world, subprojects first, then the documents.
-
-The Fieldwork example in the app is a portable reference of this shape: palettes, SVG marks, the hidden sidecars. Copy those beside a job, or point the sidebar at the example folder, and the tab shows a real kit.
-
-## In the hand
-
-Save the document inside the client folder, or create the kit beside it. In a terminal, hidden names are visible. In a file manager, turn hidden files on before you trust a copy.
+On disk, a typical client layout looks like this:
 
 ```
 client/.omacolors
@@ -55,18 +39,21 @@ client/.omabrand/brand.json
 client/poster.oma
 ```
 
-Open `poster.oma`. The sidebar's project palettes and brand bank are `client/`, because that folder encloses the document and holds the kit. Make a subfolder `client/posters/` and move only the `.oma`. The nearest enclosing kit is still `client/`, as long as `posters/` does not contain its own `.omacolors`, `.omatype`, or `.omabrand/`. Put a kit inside `posters/` and the poster switches to that nearer folder. The walk is the setting.
+The Welcome screen uses the same local convention: **Projects → recent** scans under your home directory for folders containing `.omabrand`, no account required. Clicking a folder card browses subprojects first, then documents. The built-in **Fieldwork** example ships as a portable reference with palettes, SVG marks, and hidden sidecars so you can copy them beside a job or point the sidebar straight at it.
 
-New unsaved tab: **Choose a project**, pick `client`. The tabs bind to that folder even though the artwork has no path yet. Save the artwork into `client` afterward so the next open finds the same place without being told.
+## When
 
-The folder button is the override. Point it at another directory when this session should edit a different kit. You are switching libraries explicitly. You are not changing the hex inside a file you did not mean to open.
+Use this structure from the first file you save for a client:
 
-Copy the job to a laptop. Copy `.omacolors`, `.omatype`, and the whole `.omabrand/` directory, hidden files included. Open the `.oma` over there. The colors, the roles, and the assets resolve. No sign-in.
+1. Save `poster.oma` inside `client/`, or drop it inside a nested subfolder like `client/posters/april/poster.oma`. As long as `posters/` has no kit of its own, discovery walks up and binds to `client/`.
+2. When a subproject genuinely needs its own colors or marks, place a `.omacolors`, `.omatype`, or `.omabrand/` inside that tighter folder and the nearest enclosing folder wins automatically — no buried preference dialog.
+3. For a brand-new unsaved tab, click **Choose a project** and pick `client`, then save the `.oma` into `client` so future opens bind automatically.
+4. Before copying a project folder to another machine by hand, turn on hidden files in your file manager so `.omacolors`, `.omatype`, and `.omabrand/` travel with the `.oma`.
 
-## The edge
+## Why
 
-Discovery refuses a farther folder when a nearer one already has any of the three. The nearest enclosing kit wins. It also refuses to invent a kit from an unsaved document. No path, no walk. **Choose a project** is the step.
+Embedding every logo, font weight, and swatch into every `.oma` bloats individual documents and breaks reuse across a job, while burying project paths in app preferences fails the moment you move a directory to another Linux box. Putting dotfiles beside the work keeps casual directory listings clean while making the folder itself portable.
 
-The files refuse absolute paths. Font roles are relative to `.omabrand/`. The brand name file does not point at artwork somewhere else on the disk. Move the folder and the references still point inside it.
+The edges are deliberate: discovery refuses a farther ancestor once a nearer folder has any of the three kit entries, refuses to invent a kit path for an unsaved document until you use **Choose a project**, and refuses absolute paths in `.omatype` and `brand.json`.
 
-Show hidden files, copy `.omacolors`, `.omatype`, and `.omabrand/` with the document, and the kit opens where the poster opens.
+Do you prefer keeping brand assets as dotfiles inside each client repo, or do you still track them in a separate shared folder?

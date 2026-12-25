@@ -9,6 +9,26 @@ featured: true
 published: true
 ---
 
+## Who
+
+I wrote this guide for engineers shipping multi-tenant AI content workspaces on Next.js 16, Convex, Stripe, MCP, and WordPress integrations who need deterministic retry leases, quota accounting, and safe outbound publishing.
+
+## What
+
+This walkthrough documents the production architecture I built behind [My.HustleLaunch](https://my.hustlelaunch.com) (26 `bun:test` suites): Next.js 16 `proxy.ts` clean-URL rewrites, fenced `@convex-dev/workpool` job leases, artifact-first AI persistence, atomic monthly quota reservations, Stripe preview-key isolation, draft-only HTTP MCP and WebMCP tools, and DNS-pinned HMAC-signed WordPress delivery.
+
+## Where
+
+The workspace runs live at [my.hustlelaunch.com](https://my.hustlelaunch.com) on Vercel and Convex, with public checklists and publishing notes at [My.HustleLaunch Resources](https://my.hustlelaunch.com/resources).
+
+## When
+
+I built and iterated on My.HustleLaunch across 2026 and compiled this production architecture walkthrough in December 2026 straight from the test suites and live deployment boundaries.
+
+## Why
+
+AI publishing SaaS apps break in predictable places: duplicate provider billing on retried jobs, race conditions in metered quotas, live Stripe keys booting in previews, and SSRF gaps on customer webhook/WordPress targets. I wrote down every invariant I enforce in production.
+
 ## Overview and architecture map
 
 This engineering guide documents the production architecture behind [My.HustleLaunch](https://my.hustlelaunch.com), a multi-tenant marketing workspace built on Next.js 16, React 19, Convex, `@convex-dev/workpool`, Clerk, Stripe, Svix, PostHog, Sentry, Serwist PWA, Model Context Protocol (MCP), browser WebMCP, and a companion WordPress receiver plugin (325 commits in its private production repository). Every architectural pattern below comes from verified source modules, failure-mode fixes, and automated regression suites.
@@ -35,7 +55,7 @@ Requests move across five distinct boundaries: Next.js 16 `proxy.ts` enforces Cl
 6. [Chapter 6: Signed WordPress publishing with SSRF pinning](#chapter-6-signed-wordpress-publishing-with-ssrf-pinning)
 7. [Chapter 7: Local mobile verification and release discipline](#chapter-7-local-mobile-verification-and-release-discipline)
 8. [Production readiness checklist](#production-readiness-checklist)
-9. [Next steps](#next-steps)
+9. [Reference links](#reference-links)
 
 ## Chapter 1: Edge routing, preview isolation, and storage guards
 
@@ -309,7 +329,7 @@ if ($row->post_id) {
 
 When a timeout triggers a retry from Convex, the plugin returns the exact saved WordPress `postId`, permalink, and status without creating a duplicate post. If a caller reuses the same `deliveryId` with altered title, body, or mode, `hash_equals($row->digest, $digest)` fails closed with HTTP 409. By contrast, for Buffer deliveries—where an upstream retry could duplicate a post—`convex/publishingWorker.ts` explicitly sets `retry: connection.type === "wordpress"` and polls `checkBuffer` for up to 24 hours instead of blindly resubmitting.
 
-> **Going deeper on technical SEO and publishing hygiene:** If you are auditing crawl directives, pre-JavaScript HTML, canonical tags, structured data, and publishing pipelines across Next.js and WordPress properties, Michael's separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) covers technical SEO, AEO, and GEO inspection end to end.
+> **Technical SEO and publishing hygiene notes:** For auditing crawl directives, pre-JavaScript HTML, canonical tags, structured data, and publishing pipelines across Next.js and WordPress properties, I documented the end-to-end inspection process in my [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide).
 
 ## Chapter 7: Local mobile verification and release discipline
 
@@ -346,12 +366,10 @@ Run these twelve verification checks before shipping a multi-tenant Next.js 16, 
 11. Pin verified public DNS records inside outbound HTTPS sockets to prevent SSRF rebinding, sign WordPress payloads with HMAC-SHA256 plus a 300-second replay window, and lock delivery receipts inside an InnoDB transaction.
 12. Gate releases locally with unit suites covering billing, security, and generation state machines alongside a 375x667 headless-Chrome mobile layout check enforcing 44px touch targets and zero horizontal overflow.
 
-## Next steps
+## Reference links
 
-Building a multi-tenant Next.js, Convex, Stripe, or agent-enabled workspace and want a focused architectural review of your job pipelines, billing reconciliation, or publishing boundaries? [Book a 30-minute architecture review call](https://www.michaelchurley.com/book).
-
-- **Explore the live workspace:** See the campaign, content, and publishing workflows in production at [My.HustleLaunch](https://my.hustlelaunch.com).
-- **Review publishing resources:** Read the public workspace checklists and publishing guides at [My.HustleLaunch Resources](https://my.hustlelaunch.com/resources).
-- **Deepen technical SEO and AEO:** Explore Michael's separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) for crawl architecture, rendered HTML verification, structured data, and answer-engine discovery.
+- **Live workspace:** The campaign, content, and publishing workflows run at [My.HustleLaunch](https://my.hustlelaunch.com).
+- **Publishing documentation:** Public workspace checklists and publishing guides live at [My.HustleLaunch Resources](https://my.hustlelaunch.com/resources).
+- **Technical SEO and AEO reference:** My separate [Technical SEO Field Guide](https://hustle-revenue-path.michaelh-rley.chatgpt.site/field-guide) covers crawl architecture, rendered HTML verification, structured data, and answer-engine discovery.
 
 Which of these production boundaries—fenced AI job leases, atomic quota reservations, Stripe reconciliation, or signed WordPress delivery—has caused the nastiest edge case in your own stack?

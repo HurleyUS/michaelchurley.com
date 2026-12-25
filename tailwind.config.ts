@@ -1,4 +1,9 @@
+import aspectRatio from "@tailwindcss/aspect-ratio";
+import containerQueries from "@tailwindcss/container-queries";
+import forms from "@tailwindcss/forms";
+import typography from "@tailwindcss/typography";
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export const sizes = {
   xs: "clamp(0.66667rem, 0.6667rem + 0.3182vw, 0.881rem)",
@@ -494,13 +499,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [
-    require("@tailwindcss/typography"),
-    require("@tailwindcss/forms"),
-    require("@tailwindcss/aspect-ratio"),
-    require("@tailwindcss/container-queries"),
-    require("tailwindcss-animate"),
-  ],
+  plugins: [typography, forms, aspectRatio, containerQueries, tailwindcssAnimate],
 };
 
 export default config;

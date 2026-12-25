@@ -8,54 +8,49 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-folder-job-limits/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-folder-job-limits/og.png
 ---
 
-## The habit
+Pointing a batch grade at an unbounded directory is how laptops spin up to jet-engine volume and leave you with half a shoot graded and no clean way back. In Omadesign 0.5.8, whole-folder photo jobs enforce hard pre-flight ceilings—10,000 photos and 32 MiB of settings history—before writing a single byte.
 
-You have pointed a batch at a folder before and learned what "the whole disk" feels like. Lightroom will queue a giant import and then spend the afternoon building previews you did not ask to watch. A script that walks every RAW and writes XMP will run until the laptop fans sing, and if you Ctrl+C it you get a folder that is half the new look and half the old one, with no honest way back. Bridge's batch is a progress bar that hates being closed. Affinity's export persona will tell you it failed on file 400 after it has already written file 399.
+## Who
 
-The hand wants a number it can see, a cancel that means cancel, and an undo that knows which files the job actually touched. The hand also wants a ceiling. A folder of ten thousand frames is a job. A folder of a hundred thousand, with a settings history that will not fit, is how you lose the afternoon and the undo stack together.
+I built these limits for photographers and operators batch-grading shoots on local disks who want fast `.omaphoto` sidecar writes, a real cancel button, one-step batch undo, and zero risk of clobbering external edits or camera originals.
 
-## The constraint
+## What
 
-Whole-folder apply writes `.omaphoto` sidecars. It does not rewrite camera files, and it does not load the shoot into memory. Undo still has to restore the settings that were on disk before the job. That means the previous settings have to be held before the first write. If that bookkeeping cannot fit, the honest answer is to refuse the job, not to start writing and hope.
+Whole-folder apply writes `.omaphoto` sidecars beside your photos without rewriting camera originals and without loading the entire shoot into memory. Because one-step undo must restore previous settings, Omadesign checks before the first write that the rollback history fits inside two hard per-job ceilings:
 
-One undo step is the rule everywhere else in the studio. A folder job that finishes two thousand files cannot ask you to undo two thousand times. The completed work is one batch. Cancel has to leave that completed slice undoable, and it has to leave the untouched files untouched. There is no Creative Cloud queue to resume this for you. The progress and the errors have to be on the screen you are already looking at.
+- **10,000 photos** maximum per job (counting only supported photo filenames directly in the browsed folder—subfolders are excluded and run as separate jobs with their own ceilings).
+- **32 MiB of settings history** maximum per job.
 
-A sidecar is an ordinary file. Something else can write it while the job is in flight, or between the write and the undo. A sync tool, a backup restore, your own hand in another window. Undo that blindly puts the old bytes back will destroy that outside edit. The job has to notice, keep the outside file, and say so.
+If either ceiling is exceeded, the job refuses to start up front—there is no override flag for an oversized run, so you split the directory into smaller folders instead of crashing mid-roll.
 
-## What landed
+Under the ceiling, `Write settings for N photos` runs in the background with clear rules:
 
-Folder jobs check that the undo data fits before they write. The ceilings are **10,000 photos** and **32 MiB of settings history** per job. A larger folder needs to be split into smaller folders. The check happens first. You do not discover the limit as a crash in the middle of the roll.
+- **Visible progress and named errors**: Failing files are named inline; invalid or mismatched pre-existing sidecars are reported honestly rather than smoothed over, while the rest of the job continues.
+- **Clean cancel with batch Undo/Redo**: Cancelling stops all remaining work immediately. Untouched files stay untouched, completed files stay written, and a single Undo restores the completed slice as one batch (Redo reapplies that slice).
+- **External edit protection**: If another tool, sync job, or window edits a `.omaphoto` sidecar while the batch is running or before you undo/redo, Omadesign preserves the outside edit and reports it instead of overwriting it with cached bytes.
+- **Direct disk writes**: Folder writes land on disk as they succeed (unlike pasting onto a loaded Library selection, which still waits for `Ctrl+S`), and Export still targets only the active photo—never a hidden batch JPEG pass.
 
-Under the ceiling, **Write settings for N photos** runs in the background. Progress stays visible. Errors name the file. Invalid or mismatched settings that were already beside an original are reported. They are not smoothed over. Filename recognition still does not promise that every camera file will decode. Open a representative RAW from the folder before you commit the job, so the look is a look you have seen.
+## Where
 
-Cancel stops the remaining work. Files the job has not reached stay as they were. Files the job has already written stay written, and Undo restores those completed changes as a batch. Redo can put that completed slice back. You cancelled a mistake. You did not lose the ability to reverse the part that landed.
+Folder job controls live in the **Photo** persona when browsing a local folder with **Whole folder** selected. Because filename recognition alone does not guarantee every camera file will decode, open one representative RAW from that folder inside Photo first so you verify the grade visually before writing sidecars.
 
-A file changed outside the batch is preserved and reported on Undo and on Redo. The job will not overwrite that sidecar with the copy it remembered. Your outside edit wins, and you are told. The camera original is never the file being restored. The argument is always the `.omaphoto`.
+## When
 
-These folder writes are already on disk when they succeed. That is a different state from a paste onto a loaded Library selection, which still needs **Ctrl+S** before the sidecars exist. Export remains the active photo. The limit, the progress, and the undo apply to settings files, not to a hidden JPEG pass.
+Use this sequence whenever you apply copied adjustments or a preset across a shoot:
 
-N itself is only the supported photo names directly in the folder you browsed. Subfolders are not part of the count and not part of the 10,000. If you need them, they are their own jobs, each with its own ceiling and its own history budget.
+1. Browse the folder in Photo, open one real RAW to confirm decode and look, and copy adjustments or select your preset.
+2. Choose **Whole folder** and inspect the photo count `N`. If `N` exceeds 10,000 or settings history exceeds 32 MiB, split the directory into smaller folders first.
+3. Run:
 
-## In the hand
-
-Browse the folder. Open one real RAW. Copy the adjustments or use a preset. Choose **Whole folder** and read N before you write.
-
-If N is over 10,000, stop. Split the directory into smaller ones and run each. If the settings history for that N would pass 32 MiB, the job tells you before it writes. Smaller folders are the fix. There is no switch that raises the ceiling for one heroic run.
-
-```
+```text
 Write settings for N photos
 ```
 
-Watch the progress. When a file fails, the line names it. Fix that file later, or leave it. The rest of the job is allowed to continue, and the error stays visible so you are not guessing which frame was skipped.
+4. Watch progress and note any named file errors. If the grade looks wrong, click **Cancel**—unreached files remain unchanged—and press Undo to roll back the finished slice in one step (reviewing any report of externally modified sidecars that were preserved).
+5. If the grade is right, you are already done: those `.omaphoto` files are saved on disk and need no extra `Ctrl+S` before quitting.
 
-Hit cancel when the grade is wrong. The bar stops. The files not yet reached keep their old sidecars, or keep having none. Press Undo. The files the job did finish return to the settings they had before the write. Press Redo only if you want that slice back, and read the report if a sidecar changed outside the app. That file stays as the outside edit left it.
+## Why
 
-When the job is one you meant, leave it. The `.omaphoto` files are saved. Quit does not need a second save for those folder writes. Tomorrow, open any original or its sidecar and the pair comes back, pixels untouched.
+Honest failure before the first write beats a half-finished batch and a broken undo stack every single time. Capping folder jobs at 10,000 photos and 32 MiB of history, keeping camera originals untouched, preserving outside sidecar edits on undo/redo, and letting you cancel cleanly turns bulk sidecar updates into a boring, reversible local operation instead of a gamble.
 
-## The edge
-
-The job refuses to start when undo data will not fit. Ten thousand photos is the count. 32 MiB of settings history is the other wall. Both are per job. Cross either one and the job does not start. Split the folder.
-
-Undo refuses the other wall. A sidecar that changed outside the batch is preserved and reported. The remembered bytes do not get to clobber it.
-
-Split the folder until N fits, write the settings, and Undo if the finished slice was the wrong grade.
+How large are the biggest photo folders you batch-grade at once, and do you split shoots by day or keep an entire event in one directory?

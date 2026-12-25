@@ -21,8 +21,14 @@
       "when": "Nov 26 · 9:54 AM–7:41 PM EST",
       "links": [
         { "label": "Qi pull request 4", "href": "https://github.com/michaelmonetized/yab/pull/4" },
-        { "label": "Session and address-bar fix commit", "href": "https://github.com/michaelmonetized/yab/commit/2f2689d" },
-        { "label": "Recoverable migration commit", "href": "https://github.com/michaelmonetized/yab/commit/96ed4d4" }
+        {
+          "label": "Session and address-bar fix commit",
+          "href": "https://github.com/michaelmonetized/yab/commit/2f2689d"
+        },
+        {
+          "label": "Recoverable migration commit",
+          "href": "https://github.com/michaelmonetized/yab/commit/96ed4d4"
+        }
       ]
     }
   ]

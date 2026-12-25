@@ -8,51 +8,17 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-pass-through-blending/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-pass-through-blending/og.png
 ---
 
-## The habit
+## Who
 
-Blend modes are how a logo darkens a photograph without you rasterizing the logo. Multiply, Screen, Overlay, Darken, Lighten, Color Dodge, Color Burn, Hard Light, Soft Light, Difference, Exclusion, Hue, Saturation, Color, Luminosity. Illustrator, Photoshop, and Affinity share that list closely enough that your hand knows Multiply means "burn the ink into what is underneath."
+If you have ever set three shapes to Multiply over a photograph and watched them either fail to darken the photo or suddenly leak through when you dropped container opacity to 40%, you know how maddening inconsistent group isolation is across Illustrator, Photoshop, and Affinity. I built Omadesign's compositing rules for operators who want predictable isolation on layers and frames, and explicit Photoshop-style Pass through when children actually need to reach the backdrop.
 
-The group question is the one that bites. In Photoshop a group defaults to Pass Through. Child layers inside the group blend with the world outside the group. Set the group to Normal, and the children blend with each other first, then the group blends as one result with the backdrop. That is group isolation. You use it when three Multiply shapes should darken each other and then sit on a photo as a single Normal object, instead of each one multiplying the photo. You use Pass Through when each child should reach the photo directly.
+## What
 
-Illustrator and Affinity expose the same idea under knockout, isolate, and blend-inside controls, and the names wander. The behavior you need is stable. Either the children see the backdrop, or they see their siblings and the container talks to the backdrop.
+Omadesign supports 16 blend modes across vector objects, Layout frames, and placed images: **Normal**, **Multiply**, **Screen**, **Overlay**, **Darken**, **Lighten**, **Color Dodge**, **Color Burn**, **Hard Light**, **Soft Light**, **Difference**, **Exclusion**, **Hue**, **Saturation**, **Color**, and **Luminosity**.
 
-You also know opacity lies in some tools. At 100% the isolation holds. At 40% the children leak. Or the object's fill, stroke, and a placed image each get the opacity applied, so a 50% object looks like 25% where they overlap. Opacity should hit the combined result once. The blend mode should be stable at every opacity, including 100%.
+Here is the exact compositing contract in 0.5.8:
 
-## The constraint
-
-Regular layers isolate. Layout frames isolate. Children inside them blend with their siblings. The layer's own blend mode, or the frame's, is what talks to artwork below. That stays true at every opacity. A frame at 100% and a frame at 40% use the same isolation rule. You do not get a surprise leak because you faded the screen mock.
-
-An explicit layer group is the object that can enable Pass through. Ctrl+G makes that group. Pass through controls whether child blend modes interact with the backdrop outside the group. Enable it and a Multiply child reaches art behind the group. Disable it and the group isolates: children blend inside, and the group's own blend mode meets the backdrop. That is the Photoshop isolation move, done on a group, in Design, in the same `.oma` as the poster. You do not leave for a raster app to get the group to behave.
-
-Pass through is not offered as the way out of a regular layer or a Layout frame. Those containers isolate. If you need children to punch through to the page, you want an explicit group and Pass through enabled. If you need a UI frame to composite as one picture, the frame already isolates, and its opacity and blend apply to the whole subtree.
-
-Object opacity applies once to the combined fill, image, and stroke. Layer opacity applies once to the complete contents. Placed images use the layer controls above the Layers tree. These settings survive the project save and SVG export.
-
-## What landed
-
-Every vector object and every Layout frame has Opacity and Blend in its transform inspector. The blend list is Normal, Multiply, Screen, Overlay, Darken, Lighten, Color Dodge, Color Burn, Hard Light, Soft Light, Difference, Exclusion, Hue, Saturation, Color, and Luminosity. Placed images take opacity and blend from the layer controls above the Layers tree.
-
-A frame's opacity and blend apply to its complete subtree. An object's opacity applies once to its combined fill, image, and stroke. A layer's opacity applies once to everything in the layer. Set 40% and you get 40% of the combined result, not 40% of each piece stacked again.
-
-Regular layers and Layout frames isolate their contents. Child blend modes interact with siblings in the same container. The container's blend mode interacts with artwork below. This holds at every opacity, including fully opaque.
-
-Explicit layer groups can enable Pass through. With Pass through on, child blend modes interact with the backdrop outside the group. Disable Pass through for isolated group blending. The children resolve against each other. The group then uses its own blend mode on the way out. Photoshop users will recognize the isolated group. The control here is Pass through, and disabling it is the isolation.
-
-The group is still a group. It expands, renames, hides, locks, and reorders as a unit. Pass through does not combine paths and does not release the group. Ctrl+Shift+G ungroups. The blend switch is about compositing, not about geometry.
-
-A drop shadow in FX and a Multiply blend can both sit on the logo. The filter is the filter. The blend is the blend. One object gets one blend and one opacity.
-
-## In the hand
-
-Place a photograph. Draw three overlapping shapes above it, on their own layer or in a group you are about to make. Set each shape to Multiply. If they live on a regular layer, they multiply against their siblings, and the layer's blend mode is what the photograph sees. Set the layer to Normal and the photo sees the already-composited layer. That is isolation, and you did not have to hunt for it. Regular layers isolate.
-
-Select the three shapes and press Ctrl+G if you want the explicit group. Enable Pass through. Each Multiply shape now reaches the photograph. The overlaps on the photo look like three separate multiplies. Disable Pass through. The three shapes multiply against each other inside the group, and the group meets the photo with the group's blend mode. Set the group to Normal. The photo is no longer multiplied by each child. It sees the group.
-
-Change the group's opacity to 50%. The isolation stays. You do not get the children leaking onto the photo because the group faded. Put the opacity back to 100% when you have seen it.
-
-On a single shape, set opacity to 50% with both a fill and a stroke. The fade hits the combined paint once. The overlap between fill and stroke does not go twice as thin.
-
-```
+```text
 Blend                 Multiply, Screen, Overlay, and the rest
 Regular layer, frame  Children blend inside; the container meets the backdrop
 Ctrl+G                Explicit group
@@ -61,14 +27,21 @@ Pass through off      Isolated group blending
 Opacity               Once, on the combined result
 ```
 
-SVG export keeps the blend and the opacity. Save the `.oma` first. The export is a copy of the compositing you set, not a second place to author it. If a screen mock should isolate, leave it as a Layout frame. If a cluster of inks should each reach the photo, group them and enable Pass through.
+- **Regular layers and Layout frames always isolate:** Children inside a regular layer or a Layout frame blend with their siblings first, and the layer's or frame's own blend mode and opacity apply to the complete subtree against whatever sits below. That isolation holds at **every** opacity—40%, 50%, or 100%—with zero surprise leaks when fading a UI mock.
+- **Explicit groups (`Ctrl+G`) own Pass through:** Turning **Pass through** on lets child blend modes punch out and blend directly with the backdrop behind the group. Turning **Pass through** off isolates the group so children resolve against each other and the group meets the backdrop using its own blend mode. Pass through is purely compositing—it never welds geometry, alters stacking order, or breaks group expand/rename/hide/lock (`Ctrl+Shift+G` still ungroups).
+- **Honest single-pass opacity:** Object opacity hits the combined fill, image, and stroke **once**—a 50% shape with both fill and stroke does not double-thin where fill and stroke overlap. Layer opacity applies once to the full layer contents. FX like drop shadows coexist cleanly alongside a blend mode on the same object.
+- **Round-trip and undo:** Blend modes and opacity save in `.oma`, export to SVG, and undo in one `Ctrl+Z` step without disturbing geometry.
 
-Undo is one step if the last change was the blend or the opacity. Ctrl+Z returns the previous mode. The geometry stays.
+## Where
 
-## The edge
+Set **Opacity** and **Blend** inside the transform inspector for any vector object or Layout frame; for placed images, use the layer controls directly above the Layers tree. Create an explicit group with `Ctrl+G` whenever you need the **Pass through** switch—regular layers and Layout frames intentionally do not expose Pass through because their job is to isolate.
 
-Pass through belongs to explicit layer groups. A regular layer will not pass child blends through to the backdrop. A Layout frame will not either. Both isolate. Children meet siblings. The container meets what is below, at every opacity.
+## When
 
-Disable Pass through when the group should isolate. Enable it when each child should blend with the backdrop. The switch does not weld paths, and it does not change the layer order. It changes who the blend modes can see.
+Leave overlapping shapes on a regular layer or inside a Layout frame whenever you want them to blend against each other and land on a photo as one clean composited unit. Select those inks, press `Ctrl+G`, and enable **Pass through** the moment each Multiply shape needs to burn directly into the photograph underneath. Flip Pass through off again whenever you want isolated group compositing—even while dialing group opacity down to 50%.
 
-Press Ctrl+G on the inks that should reach the photograph, and set Pass through to the compositing you actually want.
+## Why
+
+Opacity bugs that double-fade fill-and-stroke overlaps or break isolation below 100% force designers into raster workarounds just to make a logo sit cleanly over photography. Making regular layers and Layout frames isolate unconditionally, scoping Pass through strictly to explicit groups, and applying opacity once to the combined result keeps vector compositing honest inside a single `.oma`.
+
+When building layered marks over photography, do you default to isolated groups or do you rely on Pass through blending most of the time?

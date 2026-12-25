@@ -60,7 +60,6 @@ MichaelCHurley.com is a personal resume, portfolio, and blog site showcasing 20+
 
 - Hustle Launch (marketing agency platform)
 - GetAt.Me (link-in-bio SaaS)
-- iPro.golf ecosystem
 - Client technology implementations
 
 #### Business Operations
@@ -128,9 +127,9 @@ CAREER:
 
 ```
 CONSULTING:
-- Technology strategy session: $500 (2 hours)
-- Tech audit: $2,500 (comprehensive review)
-- Monthly retainer: $3,000-10,000
+- Technology strategy session (2 hours)
+- Tech audit (comprehensive review)
+- Monthly retainer (scoped per engagement)
 
 ADVISORY:
 - Startup advisor: Equity + small monthly fee

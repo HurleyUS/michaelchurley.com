@@ -23,9 +23,7 @@ type TagFilterProps = {
 };
 
 function normalizeTags(tags: TagFilterProps["tags"]): TagWithCount[] {
-  return tags.map((entry) =>
-    typeof entry === "string" ? { tag: entry } : entry,
-  );
+  return tags.map((entry) => (typeof entry === "string" ? { tag: entry } : entry));
 }
 
 function highlightMatch(label: string, query: string) {
@@ -87,9 +85,7 @@ export function TagFilter({ tags, selectedTag }: TagFilterProps) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return popular;
-    return normalized
-      .filter((t) => t.tag.toLowerCase().includes(q))
-      .slice(0, 12);
+    return normalized.filter((t) => t.tag.toLowerCase().includes(q)).slice(0, 12);
   }, [normalized, popular, query]);
 
   const selectTag = useCallback(
@@ -204,9 +200,7 @@ export function TagFilter({ tags, selectedTag }: TagFilterProps) {
             aria-controls={listboxId}
             aria-autocomplete="list"
             aria-activedescendant={
-              open && filtered[activeIndex]
-                ? `${listboxId}-opt-${activeIndex}`
-                : undefined
+              open && filtered[activeIndex] ? `${listboxId}-opt-${activeIndex}` : undefined
             }
             value={query}
             placeholder="Filter by tag…"

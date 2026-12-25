@@ -8,66 +8,45 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-personal-vs-project-palettes/film.m
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-personal-vs-project-palettes/og.png
 ---
 
-## The habit
+## Who
 
-Swatches in Illustrator are a document thing until you save them as a library, and then they are an `.ase` file you forget the path to. Photoshop swatches stick to the app, and a job's brand colors stick to you only if you remembered to save the book. Affinity's palette menu has the same fork: a palette that follows you, and a palette that belongs to this document. People mix them up. They add the client's green to the personal book, then every unrelated poster offers that green. Or they add their own ink to the job, and the client's file grows a color the client never had.
+Every designer who juggles personal experiments alongside client brand kits has accidentally polluted one swatch book with the other—adding a client's forest green to a global app palette or dropping a personal test ink into a client folder. I built Omadesign's explicit **Personal** vs **Project** palette split for operators who want one clean UI panel backed by two strictly separate books on disk.
 
-The hand wants the fork in the open, with two words. Personal. Project. And it wants the add gestures you already use. Take the color that is already current. Take fill and stroke from the selection, because you built the color on the object and now it should be a swatch. Type a hex, because the brand guide was an email. Include alpha in that hex when the chip is a varnish, a shadow, a 50% bar.
+## What
 
-Apply has a target. Fill or Stroke. Click the swatch. Right-click when you meant stroke and you do not want to flip the target first. That right-click is years of "I applied it to the wrong channel."
+The **Palettes** sidebar divides swatches into two non-overlapping scopes with zero silent cross-copying:
 
-## The constraint
+- **Personal:** Travels with you across all your work when no client kit is in play (for example, `"My ink"`).
+- **Project:** Bound directly to the `.omacolors` file inside the active project folder (for example, `"Fieldwork"`). Unsaved documents without a folder show **Choose a project** first so a project book has a real address on disk.
 
-Project colors have a file, `.omacolors`, in the project folder the document already resolved. Personal colors are the ones available across your work, the book that is yours when no client folder is in play. The tab has to show which one you are editing. A single list with no switch will write the client red into the wrong book the first time you are moving fast.
+Both books share the exact same fast gestures:
 
-The color model in the file is hex, so a typed value and a saved value are the same kind of thing. `#RRGGBB` is the opaque chip. `#RRGGBBAA` includes transparency. You should not have to open a separate opacity field to store a translucent swatch, and you should not lose that alpha when the palette saves. Older palettes that stored RGBA objects still load. Saving them writes the portable hex. **From selection** collects the fill and stroke colors on the selected artwork. You built the color on the object. The swatch is how you keep it.
+- **Create, name, and filter:** Click `+ Palette`, give it a clear name with **Rename**, and store multiple named palettes in the collection. One filter box searches by both palette name and hex string (typing `173F35` finds `#173F35` immediately).
+- **Three ways to add swatches:** **+ Current color** captures the active swatch; **From selection** harvests fill and stroke colors directly from selected artwork; or paste a hex value and click **+**. Alpha travels right inside the string—6 digits (`#RRGGBB`) for opaque chips and 8 digits (`#RRGGBBAA`, such as `#D97C5B80`) for translucent varnishes, shadows, or overlays without a second opacity field. Older RGBA palette objects still load and upgrade cleanly to hex on Save.
 
-Filter has to cover both a palette name and a hex. Twenty palettes, one of them has `#173F35`, and you remember the hex better than the name. Or you remember "Ink" and not the hex. Both searches hit the same box.
-
-Applying a swatch is a document edit. It belongs on the artwork undo stack. Building the palette is a palette edit, saved by the palette Save button, not by Ctrl+S on the poster. The two books, personal and project, share the gestures so you do not learn two panels. They do not share the file.
-
-## What landed
-
-Open **Palettes**. Choose **Personal** or **Project**. Personal is across your work. Project is the current project folder, the `.omacolors` beside that job. The switch is the whole distinction. Look at it before you add a chip.
-
-**+ Palette**. Type a name. Click **Rename**. The new palette exists in the book you had selected. Name it for the job or for the use. "Fieldwork" belongs in a project. "My ink" belongs in Personal. You can hold several named palettes in the collection. Filter the collection by palette name or by hex when the list is longer than the panel.
-
-Add color in three ways. **+ Current color** takes whatever color is current and adds it. **From selection** collects the fill and stroke colors off the selected artwork. Or type a hex and click **+**. Include alpha when you need it:
-
-```
+```text
 #RRGGBBAA
 ```
 
-`#D97C5B80` is a real example of that form, a color plus transparency in one string. Opaque colors stay six digits. You do not need a second control.
+- **Targeted apply and per-swatch actions:** Arm **Fill** or **Stroke** and click a swatch to paint selected artwork—or **right-click** any swatch to apply it straight to **Stroke** without flipping the target first. Each swatch's `···` menu lets you replace it with the current color, copy its hex, or remove it.
+- **Explicit write boundary:** Applying a swatch is an artwork edit on the document undo stack; adding, replacing, or removing swatches is a palette edit committed only when you click the palette **Save** button (never via artwork `Ctrl+S`, and palette Save never saves the `.oma`—quit prompts separately if either is dirty).
 
-Choose **Fill** or **Stroke**, then click a swatch. The selected artwork takes that color on the channel you armed. Right-click a swatch to apply it as the stroke directly, so a Fill target does not catch a stroke click. Each swatch has a **···** menu: replace the swatch with the current color, copy its hex, or remove it. Copy hex when you need the value in a conversation. Remove when the chip was an experiment. Replace when you refined the current color and the swatch should catch up.
+## Where
 
-The palette **Save** writes the book. It does not save the poster. Ctrl+S on the artwork does not save the palette. Do both when both changed. Project save updates `.omacolors` for that folder. Personal save updates the book you carry across work.
+Open the **Palettes** sidebar inside Design and check the **Personal** / **Project** toggle at the top before adding chips:
 
-Clicking a swatch applies that color to the artwork on the channel you armed. The palette itself changes only when you add, replace, or remove a swatch, and it reaches disk only when you press the palette Save. Ctrl+S on the poster does not write the book. The palette Save does not write the poster.
-
-## In the hand
-
-Select the object whose color is almost right. Open **Palettes**. If this green is for every personal sketch, click **Personal**. If it is the client's, click **Project**. If Project has no folder yet, choose the project folder first. An unsaved document needs **Choose a project** before a project book has an address.
-
-```
+```text
 + Palette
 ```
 
-Name it. Rename. Then **From selection** if the fill and stroke on the object are the chips you want stored. Or set up the color, hit **+ Current color**. Or paste a hex from the brand mail and hit **+**.
+Project saves write directly to `.omacolors` in your project directory; Personal saves update your user-wide book.
 
-Arm **Fill**. Click the swatch. The selection fills. Arm **Stroke**. Click another swatch. Or right-click that swatch and skip the arm. The stroke updates either way on a right-click.
+## When
 
-Filter by typing the palette name, or by typing `173F35`, until the list is the one chip you came for.
+Select **Personal** for inks and utility ramps you reuse across side projects, and **Project** the moment you paste hex codes from a client brand email or pull fills off a client mockup with **From selection**. Right-click swatches whenever you want quick stroke swaps while keeping **Fill** armed. Remember to hit palette **Save** when your chips are right and `Ctrl+S` when the artwork changed.
 
-Save the palette with its own Save button before you quit, or the quit prompt will ask. Save the artwork with Ctrl+S if the objects changed. They are two writes. The tab is one tab. The files are not one file.
+## Why
 
-Switch to Personal, add a chip, switch back to Project. The project list does not show the personal chip. That is the fork working. A color crosses only when you add it to the book you are looking at.
+When a design tool blurs global swatches and project libraries into one ambiguous list, client colors leak everywhere and translucent chips lose their alpha channel on export. Putting **Personal** and **Project** right up front, encoding alpha natively in `#RRGGBBAA`, and keeping swatch saves separate from `.oma` saves keeps every brand kit intentional.
 
-## The edge
-
-The panel refuses to guess which book you meant. Personal and Project stay separate lists. A chip added on one side stays on that side. There is no silent copy into the other book.
-
-A swatch click refuses to save the palette for you, and a palette Save refuses to save the artwork. Fill and Stroke are the apply target. Right-click is the stroke when you did not change the target. Alpha lives in the hex. You do not get a swatch that drops `#RRGGBBAA` down to six digits and calls it the same color.
-
-Choose Project or Personal, add the hex, and click the swatch onto the channel you armed.
+How do you keep your personal go-to colors separated from client-specific palettes without constantly re-importing swatch files?

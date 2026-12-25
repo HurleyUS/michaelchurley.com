@@ -8,70 +8,42 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-photo-persona-tools/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-photo-persona-tools/og.png
 ---
 
-## The habit
+## Who
 
-Lightroom and Capture One taught you a browser, a develop module, and a catalog. Photoshop taught you Camera Raw as a dialog on the way into a pixel document. Affinity Photo develops a RAW into the document you then retouch. The muscle memory inside the dialog is the same. Crop. Exposure. White balance. A tone curve. Color. Detail. Then the picture lands on a layout.
+I want to open a camera folder, grade a RAW without booting a second app or touching a catalog database, and drop the result straight into a layout—knowing with 100% certainty that the original `.NEF`, `.CR3`, or `.DNG` on disk will never be rewritten. Photo persona is built for Linux operators moving off Lightroom, Capture One, Camera Raw, or Affinity Photo who guard their camera originals like gold.
 
-The part you watch like a hawk is the original. A develop pass that writes into the camera file is a bad surprise. Sidecars exist so the NEF, CR3, or DNG you copied off the card stays the file you copied off the card. You can delete the sidecar and be back to the camera's file. You cannot undo a rewritten RAW with `Ctrl+Z` if the app already closed.
+## What
 
-## The constraint
+Photo runs inside the single glibc 2.35 Omadesign binary with a bundled RAW decoder (no separate converter install, and intentionally no RAW writer):
 
-One binary, so Photo is a persona, not a second install. One `.oma` for the design you are building. The camera file is not that document. A design save that embedded every RAW you ever placed would turn a poster into a disk. A design save that rewrote the RAW to "remember the grade" would destroy the capture. The constraint forces a split you can explain in one sentence. Development settings live in a small `.omaphoto` beside the original. The original bytes stay. **Place in Design** copies an 8-bit developed image into a pixel layer in the `.oma`, with undo. You keep the RAW and the sidecar if you want to grade again.
+- **Opening and browsing:** Open via **+ Photo**, the welcome folder/image icons, `File → Open`, drag-and-drop, or load samples. Folder scans and imports run in the background, displaying camera metadata when present. Initial previews cap at **1600 pixels** on the long edge while zoomed full-resolution tiles render asynchronously (discarding stale jobs when you switch photos or move sliders).
+- **Develop tools and Crop (`C`):** Press `C` to drag a crop (`Enter` applies; `Esc` cancels mid-drag without a held mouse button silently restarting the crop) and rotate if needed. Navigation uses `Space`/Hand to pan, `Ctrl+0` to fit, `Ctrl+1` for 100%, and pinch / `Ctrl+scroll` / `Alt+scroll` to zoom. Sliders organize cleanly into **Light**, **Color**, and **Detail** (expanding Tone curve, color mixer, and color grading on demand). **Before** compares against default camera-balanced development (excluding the embedded JPEG), **Auto light** balances exposure and contrast, and RAW exposure and white balance compute on the **16-bit linear source**. Copy/paste looks across frames with `Ctrl+Shift+C` and `Ctrl+Shift+V` (crop and rotation off unless enabled).
+- **Non-destructive sidecars and Design handoff:** `Ctrl+S` (**Save settings**) writes `photo.png.omaphoto` or `DSC_0001.NEF.omaphoto` beside the untouched original (reopen either half via `File → Open`, drop, or `Photo → Library → ··· → Open photo or settings…`). Failed saves preserve edits for retry, and edits made while a save finishes stay marked unsaved. Photo keeps its own undo stack, and quit prompts **Save all**, **Discard**, or **Cancel** for unsaved photo settings before palettes and artwork. **Place in Design** inserts an undoable **8-bit** developed pixel layer into your `.oma` (never embedding the RAW or settings inside `.oma`), while background Export writes full-resolution **16-bit** PNG/TIFF from RAWs or **8-bit** JPEG without sensor mosaics or camera history.
+- **Explicit decoder limits and guardrails:** Recognizes families including DNG, CR2, CR3, NEF, NRW, ARW, RAF, ORF, RW2, and PEF (an extension names a family, not every camera or compression mode). Outside this build: JPEG XL-compressed DNG, GPR, EIP packages, and R3D video. Multi-image RAWs develop only the first image with a conversion note; images above **64 megapixels** and inputs over **512 MiB** are rejected. Lens corrections, proprietary camera looks, and unsupported DNG opcodes are not recreated, and rendering does not attempt to mimic Lightroom, Capture One, or in-camera JPEGs. Opening a sidecar with a missing, modified, or invalid original reports the error without replacing your active photo; opening an original with an unusable sidecar loads default development plus a note.
 
-Undo inside Photo is Photo's own history. It is not the poster's undo, and it is not a license to touch the camera file. Quitting asks Save all, Discard, or Cancel for unsaved photo settings before palette and artwork saves, and it waits for the writes to finish.
+## Where
 
-The decoder is in the binary. You do not install a converter and you do not wait on a download to open a file. glibc 2.35 builds already bundle it. Recognized families include DNG, CR2, CR3, NEF, NRW, ARW, RAF, ORF, RW2, PEF, and the longer extension list in the format notes. An extension names a family. It does not promise every camera and every compression mode. There is no RAW writer. Export is JPEG, PNG, or TIFF, as a new file.
-
-Crop has to be `C`, because that is the key the rest of the studio already published for this job. The develop controls have to be sliders in named groups, not a wall of every vendor's label. Light, Color, Detail. Curve, mixer, and grading open when you need them.
-
-## What landed
-
-Photo is the persona for grading a photograph. First tools: Crop `C`, the develop sliders, then **Place in Design**. This is the standing behavior in 0.5.8, including the RAW rules the format notes spell out. The 0.5.8 packages bundle the RAW decoder. They do not add a writer.
-
-Open a photo, browse a folder, drop files, or load samples. **+ Photo** on the welcome screen opens the workspace. The folder icon chooses a folder. The image icon chooses a file. Imports and folder scans run in the background. The library shows camera metadata when it has it. The first display preview's long edge is at most 1600 pixels. Zoom in and the full-resolution tiles arrive in the background while the current preview stays up. Results from an older photo or an older adjustment are discarded.
-
-The Develop panel groups **Light**, **Color**, and **Detail**. Tone curve, color mixer, and color grading expand when you need them. **Before** compares the default development. For a RAW, Before is the default camera-balanced development, the embedded JPEG left out of that comparison. **Auto light** balances exposure and contrast. RAW exposure and white balance use the 16-bit linear source.
-
-**Save settings** writes the adjustments beside the original. `photo.png` pairs with `photo.png.omaphoto`. A RAW looks like `DSC_0001.NEF.omaphoto`. The settings file does not contain the image. Keep the names matched and keep the pair together. Resume with **File → Open**, a drop, or **Photo → Library → ··· → Open photo or settings…**. Either file restores the original pixels and the saved adjustments.
-
-**Place in Design** adds an 8-bit developed pixel layer. Undo removes that placement as a step on the design. Retain the RAW and the `.omaphoto` for later. Export JPEG, PNG, or TIFF in the background at full developed resolution, including crop and rotation. RAW PNG and TIFF keep 16-bit channels. JPEG is 8-bit delivery. Exported files do not keep the sensor mosaic or the camera's edit history.
-
-Crop commits with Enter and cancels with Esc during the drag. A held mouse button cannot silently restart the crop after you cancel. Space or Hand pans. `Ctrl+0` fits. `Ctrl+1` is 100%. Pinch, Ctrl-scroll, and Alt-scroll zoom.
-
-## In the hand
+Launch `omadesign`, switch to **Photo**, and open a folder or drop a RAW right onto the window:
 
 ```sh
 omadesign
 ```
 
-Open Photo and point it at a folder, or drop one RAW on the window.
+Crop with `C`, grade in **Light / Color / Detail**, and write the sidecar next to the original:
 
 ```text
 C
-```
-
-Drag the crop. Enter applies. Esc cancels the drag in progress. Rotate if the camera orientation needs a human decision on top of the orientation the decoder already honored.
-
-Move **Light** until exposure and contrast sit. Open the tone curve if the slider is not the shape you want. Switch to **Color** for white balance and the mixer. **Detail** for sharpening and noise. **Before** shows the default development. **Auto light** is there when you want a starting balance and then your own numbers.
-
-```text
 Ctrl+S
 ```
 
-In Photo, save writes the `.omaphoto` next to the original. It does not write the camera file. Look at the directory. Two files, matched names. The RAW's modification time stays the camera's, aside from whatever the filesystem does when you only read it. The settings file is the new one.
+Then click **Place in Design** to land an 8-bit layer into your `.oma`, or export full-resolution PNG, TIFF, or JPEG to a new path.
 
-**Place in Design.** The poster, or a new design document, gains an 8-bit pixel layer of the developed image. `Ctrl+Z` on that document removes the placement. The `.omaphoto` is still beside the RAW. Grade again later and place again if the layout needs a new development.
+## When
 
-Export PNG or TIFF when a printer or a website needs pixels and you are not placing into this `.oma`. The export is a new file. The original path is untouched.
+Use Photo right off the memory card before touching Design layers. Grade with `C` and the sliders, hit `Ctrl+S` to persist the `.omaphoto` sidecar, then click **Place in Design** (reversible with `Ctrl+Z` inside Design). Next week, reopen the RAW or `.omaphoto`, adjust Exposure, save settings again, and re-place if the layout needs the updated grade.
 
-Copy a look only when you mean to. **Copy adjustments** is `Ctrl+Shift+C`. Select other photos. **Paste adjustments** is `Ctrl+Shift+V`. Crop and rotation stay off unless you turn those categories on. That batch is its own topic. The tool in the hand for one picture is still `C` and the sliders.
+## Why
 
-## The edge
+Embedding raw sensor data inside `.oma` documents would turn every poster into a bloated archive, and mutating a camera file destroys the only negative you have. Splitting non-destructive `.omaphoto` sidecars from undoable 8-bit Design placements—and stating every decoder limit up front—keeps Photo fast, transparent, and safe for real shoots.
 
-The original photograph is never rewritten. There is no RAW writer. JPEG XL-compressed DNG, GPR, EIP packages, and R3D video are outside this build. Only the first image of a multi-image RAW is developed, with a conversion note. Images over 64 megapixels are rejected, and inputs over 512 MiB are rejected. Lens corrections, proprietary camera looks, and unsupported DNG opcodes are not recreated. The render is not trying to match Lightroom, Capture One, or the in-camera JPEG.
-
-Opening settings reports a missing original, a changed original, or invalid settings, and does not replace the photo you currently have open. Opening the original with unusable settings shows default development and a note. A failed save keeps your edits so you can retry. Edits you make while a save is finishing stay marked unsaved.
-
-A Design `.oma` save does not store the RAW source or its settings. If the sidecar and the camera file part ways, the grade does not hide inside the poster. Place in Design already baked an 8-bit layer for the layout. That layer is not the negative.
-
-Press `C`, grade, then **Save settings**. The `.omaphoto` is the grade. The camera file stays the camera file.
+What matters more to you in a Linux RAW developer—exact visual parity with your camera's in-body JPEG, or a clean 16-bit linear starting point you control from scratch?

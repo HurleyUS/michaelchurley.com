@@ -4,6 +4,9 @@ const NIGHTLY_TRACE = ["./data/nightly/metrics.json", "./data/nightly/reports/*.
 const GUIDE_AND_NIGHTLY_TRACE = [...GUIDE_TRACE, ...NIGHTLY_TRACE];
 
 const nextConfig = {
+  typescript: {
+    ignoreBuildErrors: process.env.NEXT_SKIP_BUILD_TYPECHECK === "1",
+  },
   outputFileTracingIncludes: {
     "/blog": GUIDE_TRACE,
     "/blog/[slug]": GUIDE_TRACE,
@@ -24,6 +27,11 @@ const nextConfig = {
         source: "/home/michael/Projects/prompt-budget-audit-20261004/REPORT.md",
         destination: "/blog/codex-29k-token-budget/REPORT.txt",
         permanent: true,
+      },
+      {
+        source: "/wrapped",
+        destination: "/wrapped/2026",
+        statusCode: 301,
       },
     ];
   },

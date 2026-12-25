@@ -8,52 +8,47 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-publish-to-showcase/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-publish-to-showcase/og.png
 ---
 
-## The habit
+## Who
 
-Behance, Instagram, a portfolio page, the "share" button in a cloud document. You know the difference between a file your client can comment on and a file the public can scroll past. The dangerous tools collapse the difference. The first save creates a link. The link is unlisted until it is not. A draft with a client's name in a text layer ends up in a gallery because a checkbox was inherited from the last export.
+I built this separation for designers who have been burned by cloud tools that blur client review links and public galleries. One inherited checkbox or default share toggle should never leak a draft containing a client's legal name, hidden layers, or a frank review thread onto a public page.
 
-The careful habit is a second act. Finish the piece. Export a flat image. Title it. Describe it. Publish that image. The working file, the fonts, the rejected frames, and the review thread where someone said the logo was wrong stay in the project. The public sees the picture you chose.
+When you finish a piece and decide it is ready for public eyes, publishing should be a deliberate second act owned strictly by you.
 
-## The constraint
+## What
 
-Omadesign already separates the local `.oma`, the push, and the public gallery. A push uploads a versioned source and a review PNG for members. That PNG is for the people on the project. It is not `/showcase`. Publication is a separate owner action. The short claim calls it File → Publish to showcase… and calls it a second, explicit opt-in. The cloud guide names the control Publish selected export, in the desktop or the web workspace. You select a finished flat export, add a title and a description, and publish that. The second opt-in is real. The label on the control is Publish selected export.
+Omadesign separates three distinct stages: your local `.oma`, pushing a private snapshot for project members, and publishing a flat image to the public showcase.
 
-The public page has to be the flat image. Source files, assets, and private review threads are excluded. A gallery that serves the `.oma` serves the edit history, the notes, and any layer you only hid. Flat means the pixels you already rendered. `/showcase` is the list. `/showcase/:id` is one published project. A private id stays dark. Guessing a project id does not reveal an unpublished file.
+- **Explicit owner action:** **Publish selected export** (also referenced in the short claim as `File → Publish to showcase…`) is a separate opt-in available in the desktop app or web workspace. Only the owner can trigger it.
+- **Flat image only:** You pick an existing rendered flat export — PNG, JPEG, or WebP up to **20 MB** — attach a title and description, and publish that image alone. Source uploads use a separate **100 MB** pipe and never sneak into the public gallery.
+- **Private work stays private:** Source `.oma` files, `.omabrand/` fonts and assets, hidden layers, and private review threads never appear on the public page. Project members keep whatever role access they already had, and viewers on `/showcase/:id` get no button to download your `.oma`, fonts, or comments.
+- **Early showcase baseline:** The gallery's initial public works were the 0.5.0 Layout starters so the shelf did not launch empty; any publish you run uploads one finished flat export with your title and description, never your `.oma` or starter source.
+- **Competitions stay separate:** Entering `/compete` requires an owned public showcase work, so publishing makes an entry possible without entering any competition automatically (and a competition still requires a real brief and open dates).
+- **Unpublish vs. Archive:** **Unpublish** removes the entry from `/showcase`, competition displays, and the image endpoint while leaving the private project intact for members. **Archive** from the web workspace hides the project from collaborators and unpublishes its public work in one owner action, and can be restored later.
 
-The gallery's early public works were the 0.5.0 Layout starters. They shipped with the site so the shelf was not empty. A publish you do now is still one finished export, with a title and a description. It is not "upload the starter source," and it is not "upload my `.oma`."
+## Where
 
-Unpublishing has to remove the work from the gallery, from competition displays, and from the image endpoint. Copies a viewer already saved cannot be recalled. That is the limit of unpublish everywhere. Say it before you publish, not after.
+- Public gallery index: `/showcase`
+- Single published work: `/showcase/:id` (displays the complete flat image without an unrequested crop or layer stack)
+- Competitions: `/compete`
+- Optional cloud intro film: `/#cloud` (introduces the workspace without auto-opening on every visit or publishing anything)
 
-## What landed
+Private and unpublished project IDs stay dark — guessing an ID never reveals an unpublished file.
 
-You publish as the owner. Select the finished flat export. Add the title and the description. Choose Publish selected export on the desktop or in the web workspace. The showcase entry is that image plus the words you attached. Members of the project still have whatever access their role already gave them. The public does not gain the source, the asset files, or the private threads because the image went up.
+## When
 
-`/showcase` lists public works. Open one and `/showcase/:id` shows the complete flat image. Unpublished files are not on the list. A project you have only pushed is a private project. Its id does not render a public page. Archive, from the web workspace, hides the project from collaborators and unpublishes its public work in the same owner action. The owner can restore the archive. Unpublish alone takes the image down from the gallery, the competition displays, and the image endpoint, and leaves the project itself for the members.
+Follow this sequence whenever a finished piece is ready for public display:
 
-Competition entry consumes an owned public showcase work. If the image is not public, it is not an entry. Publishing is the step that makes the entry possible. It does not enter the competition for you. That decision stays on `/compete`, and a competition still needs a real brief and dates before it is open.
+1. Finish the artwork in your `.oma` and export the flat PNG (for crisp edges) or JPEG/WebP you actually want public.
+2. Push the project first if that export needs to live as a project snapshot for reviewers.
+3. Select that finished flat export, write the exact title and description you want listed, and click **Publish selected export**.
+4. Verify `/showcase` and `/showcase/:id` show only the flat image and text — no `.oma`, no unused project assets, and no private client comments.
+5. Check `/showcase` in a private browser window whenever you push a private draft without publishing to confirm it stays absent.
+6. Use **Unpublish** to pull the public page while keeping collaborator access, or **Archive** when both public display and member access need to stop.
 
-The flat export you select has to already exist as a rendered image. The limits on flat PNG, JPEG, and WebP uploads are 20 MB. If the export is larger than that, it does not sneak into the gallery through the source-file limit of 100 MB. Source and showcase are different pipes. The showcase pipe is the flat one.
+## Why
 
-Viewers of `/showcase/:id` see the image. They do not get a button that downloads your `.oma`, your `.omabrand/` fonts, or the review thread. If someone saves the image from the browser, that copy is theirs. Unpublish removes the endpoint. It does not crawl their disk.
+A flat export pipe and a separate owner opt-in keep accidents out of public view. Pushing for client review should never quietly flip a piece into a public gallery.
 
-The homepage can show a cloud film at `/#cloud`. That film introduces the workspace. It does not open itself on every visit, and it does not publish your file. Publishing remains the owner control.
+One honest boundary applies everywhere on the web: unpublishing kills `/showcase`, competition displays, and the image endpoint, but it cannot recall copies a viewer already saved to their own disk. Decide before you hit publish, not after.
 
-## In the hand
-
-Finish the piece in the `.oma`. Export the flat image you want the public to see. PNG when you need the edges clean. JPEG when you do not. Push the project first if the export has to live with the project as a snapshot. Then select that finished export.
-
-Write the title the way you want it read in a list. Write the description the same way. Choose Publish selected export. Open `/showcase`. The work is on the list. Open `/showcase/:id` for that entry. You should see the flat image, complete, not a crop you did not choose and not the layer stack.
-
-Confirm the private things stayed private. The `.oma` is not the page. A review comment about the client's legal name is not on the page. An unused asset in the project is not linked from the page.
-
-To take it down, unpublish. Reload `/showcase`. The entry is gone. A competition display that was using it drops it. The image endpoint stops serving it. If you archived the whole project, collaborators lose it too, until you restore. Use unpublish when the membership should stay and the public page should not. Use archive when both should stop.
-
-If you never publish, the push can still be there for your editor and your reviewer. Check `/showcase` in a private window. The draft is absent. That is the opt-in holding.
-
-## The edge
-
-Publish selected export sends one finished flat image, with the title and description you wrote. It does not publish the `.oma`, the project assets, or the private review threads. Those stay with the members who already had access.
-
-Unpublish removes the work from the gallery, from competition displays, and from the image endpoint. A copy a viewer already saved is not pulled back. Private ids stay off `/showcase`. They do not become public because someone can spell the id.
-
-Select the finished export, then Publish selected export. `/showcase/:id` should show that image and nothing else you meant to keep in the project.
+What is your personal checklist before you promote a client piece from private review to a public portfolio page?

@@ -8,52 +8,41 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-host-api-surface/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-host-api-surface/og.png
 ---
 
-## The habit
+Exposing an entire application object model to scripts turns every internal refactor into broken plugins and every third-party script into a security gamble. In Omadesign 0.5.8, Plugin API 1 is intentionally small: a tight set of `oma.*` calls executing inside a fresh sandboxed Lua 5.4 VM that emit native, editable document commands.
 
-ExtendScript hands you the application. You can walk the object model, open files, and call almost anything the panel can call, which is why a script from 2011 still reaches into a palette that moved. Photoshop's scripting surface is the same idea with a different dictionary. Affinity's macros record gestures more than they offer a stable set of calls. When the surface is "the whole app," every internal rename is a broken script, and every script is one `require` away from reading a path you did not mean to hand it.
+## Who
 
-What you actually call, job to job, is smaller. Add a shape. Move it. Replace its geometry. Set a fill or a gradient. Set the effect stack. Drop in SVG paths. Read and write pixels. Load a brush. Save a palette. Say something in the status bar. You want those calls to take native values, so the result is editable in the same inspectors as a shape you drew with `R` and `G`.
+I designed API 1 for toolmakers, generative designers, and plugin authors who want to script native vectors, multistop gradients, SVG filter stacks, pixel kernels, brushes, and palettes without worrying about internal UI breakage or filesystem/network leaks.
 
-## The constraint
+## What
 
-The plugin runs on a worker, in a fresh Lua 5.4 VM, against a snapshot. It cannot hold a pointer into the live studio. Persistent memory has to live in the `.oma` or in the preset the host stores, because the VM is thrown away when the action returns. `oma` exists while `run` executes. It does not exist while the host is reading the manifest, so top-level code can only return the table and define functions.
+Plugins declare `api = 1` in their manifest (also reported via `ctx.api`) and implement `run(ctx, params)` on a background worker against a document snapshot:
 
-The calls have to produce native document commands, not a private scene graph. A gradient a plugin builds has to open in the gradient editor. A shadow has to open in FX. A path has to take nodes under `A`. A compound path has to stay a compound path. Pixel writes have to be one undo. The surface stays on that list so a plugin cannot grow a back door into the file system or the network by calling something that looked convenient.
+- **Context (`ctx`)**: Supplies document `width`, `height`, and `name`, active `layer` index (or `nil`), `selection` entries (`layer`, `id`, `name`, `geom`, `style`, `rotation`), `layers` entries (`index`, `name`, `locked`, `visible`, `raster` as `{width, height}` or `nil`), and `gesture` points (`{x, y}` in document coordinates plus `alt`, `shift`, `ctrl`) or `nil`. Lua arrays are 1-based; layer indexes and pixel coordinates are 0-based; shape IDs are integers.
+- **Native geometry and tags**: Geometry and fills use Omadesign's native tagged JSON (matching `src/geom.rs`, `src/document.rs`, and `src/filter.rs`, inspectable via `omadesign --inspect document.oma`, with path anchors carrying `pt`, `h_in`, `h_out`, `smooth`, and `radius`).
+- **The `oma` host calls**:
+  - `oma.add_shape(...)` → returns `layer, id` (kinds: `rect` with `radius`, `ellipse`, `line`, `path` with `points` and optional `closed`, and `geometry` taking a native `geom` table; creates a vector layer automatically when needed).
+  - `oma.translate(layer, id, dx, dy)`, `oma.set_geometry(...)` (supports editable compound paths), and `oma.remove(...)`.
+  - `oma.set_fill(...)` (hex, `"none"`, or native fill table), `oma.gradient(colors, kind)` (`linear`, `radial`, `conic`, or `shape`—editable afterward in the gradient editor), `oma.color(hex)` (returns `{r, g, b, a}` in `0..255`), and `oma.set_effects(...)` (replaces effect stack with tagged tables: `Blur`, `Shadow`, `InnerShadow`, `Offset`, `Morphology`, `Saturate`, `Brightness`, `Contrast`, `Invert`, `HueRotate`, `ColorMatrix`, `Turbulence`, `Displacement`).
+  - `oma.brush(...)` (activates a Raster preset), `oma.palette(name, colors)` (adds a named palette to the personal library), `oma.read_asset(relative_path)` (reads a UTF-8 file strictly inside the plugin folder), `oma.svg(svg_text, x, y, width)` (imports editable vector paths preserving aspect ratio), `oma.pixel(layer, x, y)` (reads stable source `r, g, b, a`, returning transparent black out of bounds), `oma.map_pixels(layer, callback)` (`function(r, g, b, a, x, y)` returning four channels), and `oma.message(text)` (writes to the status bar).
+- **Validated parameters**: Action parameter types are `number` (with optional `min`/`max`), `text`, `color` (`#RRGGBB` or `#RRGGBBAA`), and `boolean`—each with `id`, `label`, and typed `default`. The host validates parameters across both desktop and CLI and rejects unknown parameters.
+- **Strict sandbox boundaries**: Every run starts a fresh Lua 5.4 VM (globals never persist across runs; keep state in the `.oma` or plugin presets). Only `table`, `string`, `math`, `utf8`, and basic functions exist—no `require`, no filesystem handles, no network sockets, so a plugin is a single `main.lua` plus assets read through `oma.read_asset`. `oma` is unavailable during manifest loading (top-level code calling `oma` fails discovery). Hidden, locked, and guide shapes are non-writable, and every run commits as one atomic `Ctrl+Z` undo or not at all.
 
-## What landed
+## Where
 
-API version is 1. The manifest sets `api = 1`. `ctx.api` reports the same number. `run(ctx, params)` receives the document width, height, and name, the active layer index or nil, the selection, the layers, and the gesture or nil.
+Install plugin folders via **Plugins → Manage plugins → Install folder…**, where each folder holds a `main.lua` returning `api = 1`, a stable plugin `id` (letters, digits, dots, hyphens, underscores, no leading dot), `name`, your own `version`, and unique action IDs.
 
-Selection entries carry `layer`, `id`, `name`, `geom`, `style`, and `rotation`. Layer entries carry `index`, `name`, `locked`, `visible`, and `raster` as `{width, height}` or nil. Gesture points are `{x, y}` in document coordinates, plus `alt`, `shift`, and `ctrl`. Lua arrays start at 1. Layer indexes and pixel coordinates start at 0. Shape ids are integers. Geometry and fills use the native tagged JSON. `omadesign --inspect document.oma` prints a real document if you need to see the tags. The source types live in `src/geom.rs`, `src/document.rs`, and `src/filter.rs`.
+## When
 
-The calls:
+Build and verify a plugin loop quickly:
 
-`oma.add_shape` returns `layer, id`. Kinds are `rect`, `ellipse`, `line`, `path`, and `geometry`. Rectangles take `radius`. Paths take `points` and optional `closed`. Geometry takes a native `geom` table, including a path with anchors, handles, `smooth`, and `radius`. The host creates a vector layer when it needs one.
+1. Start from the minimal color-dots pattern: loop in `run`, call `oma.add_shape` with `kind = "ellipse"`, position, `12`-pixel size, color parameter, and name `Dot`, then call `oma.message` to confirm editability. Install the folder, press **Run**, move a dot with `V`, and undo the entire row in one `Ctrl+Z`.
+2. Draw a curve with `P`, save an `.oma`, and run `omadesign --inspect document.oma` whenever you want to inspect the exact native `geom` table tags accepted by `kind = "geometry"`.
+3. Loop `ctx.selection` with `oma.set_fill`, `oma.gradient`, or `oma.set_effects` (`Shadow`), then press `G` or open FX to confirm everything remains native and editable.
+4. For image filters, read neighbors via `oma.pixel` inside `oma.map_pixels`—the source buffer stays immutable across the pass, out-of-bounds reads return transparent black, and you return explicit alpha.
 
-`oma.translate(layer, id, dx, dy)` moves a shape. `oma.set_geometry` replaces geometry, including an editable compound. `oma.remove` deletes a vector shape. `oma.set_fill` takes a hex color, `"none"`, or a native fill table.
+## Why
 
-`oma.gradient(colors, kind)` builds a native multistop fill. Kind is `linear`, `radial`, `conic`, or `shape`. Stops stay editable in the gradient editor. `oma.set_effects` replaces that shape's effect stack with tagged tables: Blur, Shadow, InnerShadow, Offset, Morphology, Saturate, Brightness, Contrast, Invert, HueRotate, ColorMatrix, Turbulence, Displacement. `oma.color(hex)` returns `{r, g, b, a}` with channels 0 to 255, which is what shadow colors want.
+A narrow, native-command API gives you the two properties plugin ecosystems usually lose: safety by default and first-class editable results. Every shape takes nodes under `A`, every gradient opens in `G`, every shadow edits in FX, and every failed or unwanted run rolls back cleanly in a single undo.
 
-`oma.brush` activates a Raster preset. `oma.palette(name, colors)` adds a named palette to the personal library. `oma.read_asset(relative_path)` reads a UTF-8 file inside the plugin folder. `oma.svg(svg_text, x, y, width)` imports paths as editable artwork and keeps the aspect. `oma.pixel(layer, x, y)` returns source `r, g, b, a`, or transparent black out of bounds. `oma.map_pixels(layer, callback)` replaces pixels. The callback is `function(r, g, b, a, x, y)` and returns four channels. `oma.message(text)` sets the status line.
-
-Parameters on the action are `number`, `text`, `color`, and `boolean`, each with `id`, `label`, and a typed `default`. Numbers may set `min` and `max`. Colors are `#RRGGBB` or `#RRGGBBAA`. The host validates them for the desktop and the command line. Unknown parameters are rejected.
-
-Each run is a new VM. Lua globals do not survive. Keep artwork in the document and presets in the plugin. The standard libraries you get are table, string, math, utf8, and the basic functions. `require` is absent, so a plugin is one `main.lua` plus assets read through `oma.read_asset`.
-
-## In the hand
-
-Save a folder with `main.lua` that returns `api = 1`, a stable id, a name, a version, and one action. The id is letters, digits, dots, hyphens, underscores, no leading dot. Action ids are unique inside the plugin. The version is yours, not the app's.
-
-The guide's color-dots example is the smallest pattern. `run` loops and calls `oma.add_shape` with `kind = "ellipse"`, a position, a 12 pixel size, the color parameter, and the name Dot. `oma.message` tells you the circles are editable. Install the folder from **Plugins → Manage plugins → Install folder…**. Press **Run**. Press `V` and move one dot. Press `Ctrl+Z` and the whole row leaves.
-
-To see geometry tags, draw a curve with `P` and run `omadesign --inspect` on a saved `.oma`. The path table you read is the table `kind = "geometry"` accepts. Anchors carry `pt`, `h_in`, `h_out`, `smooth`, and `radius`.
-
-To recolor a selection, loop `ctx.selection` and call `oma.set_fill` or `oma.gradient`. Press `G` afterward. The stops are native. To shadow it, call `oma.set_effects` with a `Shadow` table. The FX studio shows the same shadow.
-
-To read pixels without feedback, call `oma.pixel` from inside `oma.map_pixels`. The source stays stable for the whole pass. Return alpha on purpose. Out-of-bounds reads are transparent black, so an edge kernel does not invent color.
-
-## The edge
-
-`oma` is not available while the manifest is loading. Top-level code that calls it fails discovery. The VM does not keep globals, file handles, or a network socket, because those libraries are not there. `oma.read_asset` stays inside the plugin folder. Hidden, locked, and guide shapes are not writable. A call that builds document edits still commits as one Undo or not at all.
-
-Write the manifest, install the folder, and press **Run**.
+What repetitive geometry, palette, or pixel operation in your own design workflow would you automate first inside a single `main.lua` plugin?

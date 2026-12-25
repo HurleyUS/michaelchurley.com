@@ -8,31 +8,21 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-filter-icon-states/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-filter-icon-states/og.png
 ---
 
-## The habit
+A hidden active filter makes you swear a project vanished from disk. In Omadesign 0.5.8, I stripped the button plate off the welcome screen's filter funnel so three states read at a glance: plain at rest, blue on hover, red when active.
 
-Every file browser you trust has a filter, and every filter you have ever missed has looked like a normal button. Photoshop's bridge-style folders, Illustrator's open dialog, Affinity's document views, the file manager on the desktop: a funnel or a magnifying glass sits in a rounded rectangle. At rest it looks pressed. On hover it looks pressed. When the filter is active it still looks pressed, maybe with a dot you notice after you have scrolled past the file you wanted.
+## Who
 
-The cost shows up when the folder is your whole home directory. Omadesign's welcome browser discovers `.oma` files at any depth under home, newest modification first. Projects discovers directories that contain `.omabrand`. Three columns of masonry, natural aspect ratio, names only on hover. If a filter is on and the icon does not say so, you think the project is missing. You click Refresh. You dig through Trash in your head. The file was excluded because the funnel was set to Photo and the file is a poster.
+I made this change for anyone scanning a busy local file tree in **Your Work → recent**—where Omadesign discovers every `.oma` file at any depth under your home directory, newest modification first, in three masonry columns at natural aspect ratio with filenames shown on hover. If you jump between Vector, Raster, Layout, Photo, and Motion projects all week, you should never waste two minutes wondering where a poster went just because the funnel was still locked to Photo.
 
-You need three readings from one icon, at a glance, while your eyes are on the thumbnails. Rest. Hover. Active. Color has to do that work. A filled button background makes all three look like a chip.
+## What
 
-## The constraint
+In 0.5.8, the Phosphor funnel icon renders with no filled button plate, chip, or toolbar border:
 
-The welcome screen is local. Discovery skips hidden directories, Trash, and symlinks. It does not skip a file because the cloud has not synced it. There is no cloud index. **Refresh** is how you pick up a file you moved in from outside the app. The filter is a view on that local list, not a search service.
+- **Rest**: Plain funnel icon sitting directly on the dark welcome chrome and panel gradient.
+- **Hover**: Turns **blue** under the pointer to show interactivity without implying a filter is turned on.
+- **Active**: Turns **red** whenever the recent list is narrowed to a specific mode.
 
-The funnel's categories are the personas' files: Vector, Raster, Layout, Photo, or Motion. **All modes** clears the filter. Those five are the same five rooms as the studio, so the filter language matches the work. A sixth made-up bucket would send you hunting a label the app does not use when you draw.
-
-The icon has to sit on the 0.5.8 welcome chrome: dark ground, panels fading from the lighter theme color, Phosphor icons, no extra button chrome fighting the gradient. A background plate behind the funnel would read as another segmented control. The funnel is a state indicator beside a browser, so the plate goes. Hover and active have to be readable against that dark ground and against a theme that can be almost any Omarchy palette. Blue for hover. Red for active. Two colors, two meanings, no sentence of UI copy required while you scan.
-
-The filter must not rewrite a file to "tag" it. Mode is a property of the document you already saved. The icon only tells you whether the list is narrowed.
-
-## What landed
-
-0.5.8 draws the welcome filter icon with no button background. The release notes say that directly: render the filter without a background, blue on hover, red when active. Native welcome screenshots covered this screen.
-
-At rest you see the funnel itself. No chip, no filled rectangle, no border pretending to be a toolbar button. Point at it and it turns blue. That is hover. It means the control is under the pointer. It does not mean a filter is applied. Turn a filter on and the icon turns red. Red means the list is narrowed. You can look at the thumbnails and still know the funnel is doing something, which is the whole point of a small piece of chrome.
-
-What the funnel narrows:
+The funnel narrows **Your Work → recent** across the exact five studio modes:
 
 - **Vector**
 - **Raster**
@@ -40,38 +30,36 @@ What the funnel narrows:
 - **Photo**
 - **Motion**
 
-**All modes** clears it. When the filter is clear, the icon is not red. Recent work shows again: every `.oma` under home that discovery is allowed to see, newest first, for **Your Work → recent**. **Recovered** stays its own tab. Crash leftovers do not mix into the mode filter as if they were a sixth kind of finished document. **Projects** is the other browser. A project folder is a directory with `.omabrand`, not a mode of `.oma`.
+Choosing **All modes** clears the filter and clears the red state. The funnel never modifies, moves, deletes, or tags `.oma` files on disk, and it never writes a sidecar to remember mode—mode is already a property of the saved `.oma`.
 
-**Shift-click** the first thumbnail to start a multi-select. Later clicks add or remove. **Open selected** opens the documents. **Recover selected** does that job on the Recovered tab. **Clear** or Escape leaves the selection. The filter sits beside that selection model. A red funnel tells you the masonry is a subset before you shift-click the wrong short list and think the rest of the work is gone.
+Multi-select sits cleanly beside it: **Shift-click** a thumbnail to start selecting, click more thumbnails to add or remove, use **Open selected** (or **Recover selected** on the Recovered tab), and press **Clear** or `Escape` to exit selection. **Refresh** reruns local disk discovery after you add or move files outside Omadesign while preserving the active filter state (red stays red until you pick **All modes**). Startup Config can remember your welcome tab without replacing the funnel.
 
-**Refresh** reruns discovery after you add or move files outside the app. The filter state is still the filter state after a refresh. Red stays red until you clear it. Blue still means hover.
+## Where
 
-Startup Config can remember the welcome tab. It does not replace the funnel. You can land on Recent and still narrow Recent.
+The filter funnel lives in the local welcome browser inside `omadesign`, specifically on **Your Work → recent**. It stays strictly separate from two neighboring tabs and browsers:
 
-## In the hand
+- **Recovered** holds crash leftovers (`.oma.swp` snapshots) on its own tab—saving a document deletes its swap, and recovered snapshots never mix into the mode funnel.
+- **Projects** discovers directories containing `.omabrand`, which are brand project folders rather than `.oma` document modes.
+
+Local discovery itself enforces a harder boundary than the funnel: hidden directories, Trash, and symlinks are always skipped—even when the funnel is set to **All modes** and after clicking **Refresh**.
+
+## When
+
+Launch the app from a terminal or launcher:
 
 ```sh
 omadesign
 ```
 
-Open **Your Work → recent**. Look at the funnel before you read thumbnails. It should sit without a button plate. Pass the pointer over it. Blue. Move the pointer away. The blue leaves. The icon is idle again.
+Open **Your Work → recent** and check the funnel before blaming your filesystem:
 
-Choose **Vector**. The icon turns red. The masonry drops anything that is not a vector document. Hover the names if you need them. If the poster you wanted is a Layout file, it is absent on purpose. Switch the funnel to **Layout**, or choose **All modes**. Red clears when the filter clears. The full recent list comes back, still skipping hidden directories, Trash, and symlinks.
+1. Hover the funnel—it turns blue while pointed at, then returns to idle when you move off.
+2. Pick **Vector**, **Raster**, **Layout**, **Photo**, or **Motion**—the icon turns red and the masonry trims down to matching documents.
+3. Shift-click across a filtered subset and click **Open selected** when you want to open a batch of one mode.
+4. If you moved a new `.oma` under your home directory from a file manager, hit **Refresh**; if the funnel is red and the new file is another mode, pick **All modes** so the full recent list returns.
 
-Try **Photo** when you are hunting graded work, **Raster** for pixel documents, **Motion** for documents that carry a clip. Each choice is the same red icon plus a different subset. The color is the "something is filtered" bit. The menu is the "which mode" bit. You need both. Color without the menu would only tell you that the list is short. The menu without the color is how filters get left on.
+## Why
 
-Select several thumbnails with Shift-click while the icon is red. **Open selected** opens that subset. Come back to welcome. If the icon is still red, you are still looking through the funnel. Choose **All modes** before you decide a file is missing.
+A filled button plate makes rest, hover, and active look nearly identical—especially across variable Omarchy color palettes on a dark welcome ground. Separating meaning cleanly into two signals—color for whether the list is narrowed (red vs. idle, blue for hover) and the menu for which persona mode is active—removes the false "missing file" panic without adding extra chrome or clutter. If your build still shows a filled chip behind the funnel, you are running an older release.
 
-Move a new `.oma` into a folder under home from the file manager. Click **Refresh**. If the funnel is red and the new file is another mode, refresh will not show it. Clear the filter. Refresh again if the new file is outside what discovery already had. Then it shows up, newest modification first.
-
-## The edge
-
-The filter does not delete, move, or rewrite `.oma` files. It does not write a sidecar to remember the mode. Clear it with **All modes** and the browser lists what discovery lists.
-
-Discovery itself has a harder boundary than the funnel. Hidden directories, Trash, and symlinks stay out even when the filter is clear. A red icon is not the reason a trashed file is missing. **Refresh** will not pull Trash back in.
-
-Recovered is not a filter mode. Crash snapshots live on the Recovered tab. A red funnel on Recent does not list `.oma.swp` files as if they were posters. Save deletes the swap for a document you saved. That is a different control, on a different tab.
-
-The icon has no button background in 0.5.8. Hover is blue. Active is red. If the funnel is sitting in a filled chip, you are on an older build.
-
-Launch `omadesign`, set the funnel, and trust red. Choose **All modes** when you want the full recent list back.
+What is the smallest UI state cue in your daily creative tools that saves you from chasing phantom missing files?

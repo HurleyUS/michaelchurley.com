@@ -8,50 +8,43 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-native-dialogs-context/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-native-dialogs-context/og.png
 ---
 
-## The habit
+A native Linux creative tool shouldn't boot a slow embedded web picker when your desktop already has a fast file dialog with your bookmarks and recent folders—and it shouldn't leak a `Ctrl+Z` behind a modal window while you are naming a file. In Omadesign 0.5.8, every file operation opens your native desktop dialog, canvas input locks cleanly until it closes, right-click mirrors the real key table, and the status bar prints exact clipboard counts.
 
-You already know your file manager's dialog. Places in the sidebar, the recent folder, the keyboard focus that types a path. Illustrator's dialog is close to that on the desktop and then grows its own browser. Photoshop's is the same story. A toolkit that embeds a browser to show you files makes you learn a second picker, and it makes every Open pay for a web view you did not ask to start. You want the dialog the rest of the machine uses.
+## Who
 
-You also want the right-click on the canvas to be the edits you were about to reach for in a menu: cut, copy, paste, duplicate, delete, guides, flip, front, back, group, compound, place, trace. And you want the status bar to say what the clipboard did, in numbers, so a paste of nothing is obvious.
+I built this integration for Linux desktop users who want their familiar system file chooser, truthful right-click shortcuts, zero phantom modal key leaks, and clear status-bar feedback instead of noisy pop-up toasts.
 
-## The constraint
+## What
 
-The app is one native binary. The file picker is the desktop's picker. There is no embedded browser supplying Open, Save, Place, or Export. While that dialog is up, the canvas has to go quiet. A `Ctrl+Z` that lands in the document behind a modal is how you undo the wrong thing because the dialog ate the click and the shortcut fell through. The studio disables input for the duration of the dialog and skips the shortcut handler until the dialog returns.
+One native binary drives all desktop dialogs, context actions, and clipboard reporting consistently:
 
-The context menu has to show the same chords the key table uses, including the ones a short cheat sheet folds together. Group is `Ctrl+G`. Ungroup is `Ctrl+Shift+G`. Compound shape is `Ctrl+8`. If the menu printed a different story, the menu would be lying. Right-click on an object that is not selected has to select it first, or the menu would operate on the previous selection while your eye was on the thing under the pointer.
+- **Native desktop dialogs everywhere**: Open (`Ctrl+O`), Save (`Ctrl+S`), Save As, Place, Export (`Ctrl+E`), palette load/export, font and brand pickers, plugin **Install plugin…** / **Install folder…** (filtered to `lua`, `omaplug`, `zip`), and Photo open (**Open a photo or saved settings**, listing RAW extensions in both uppercase and lowercase because desktop portal filters are case-sensitive) all call your system file picker.
+  - **Filters**: Save defaults to `.oma`; Open filters by `All supported`, `omadesign`, `Photo settings`, `Camera RAW`, `Layered documents`, `Images`, and `Vector`; Place filters by `Place`, `Camera RAW`, `Images`, and `Vector`; Export suggests `export` plus the active suffix.
+  - **Modal input lock**: While any file dialog is pending, studio UI input disables and canvas shortcuts do not fire—preventing stray `Ctrl+Z` or tool letters from mutating your document behind the dialog. Finishing or cancelling restores keys immediately.
+- **Right-click canvas context menu**: Right-clicking an unselected shape selects it first so commands apply to what you actually pointed at (right-clicking empty canvas still exposes Place and Trace). Every label matches the real key table:
+  - `Cut` (`Ctrl+X`), `Copy` (`Ctrl+C`), `Paste` (`Ctrl+V`—still inserts into text during live text editing), `Duplicate` (`Super+D`), `Delete`
+  - `Make guides` / `Release guides` (enabled when valid), `Flip horizontal`, `Flip vertical`, `Bring to front`, `Send to back`
+  - `Group` (`Ctrl+G`), `Ungroup` (`Ctrl+Shift+G`), `Compound shape` (`Ctrl+8`—disabled unless two or more objects are selected)
+  - `Place…` (opens file dialog, then click/drag on canvas, `Enter` for center, `Escape` to cancel) and `Trace to vector` (runs on the active raster layer, identical to `U` and `Object → Trace to vector` with threshold, color count, and smoothness controls in one undo step).
+- **Drag-and-drop alternative**: Dropping files directly onto the canvas or welcome screen follows suffix rules—layered documents and `.oma` open, ordinary images place, and Lottie `.json` imports.
+- **Status bar as clipboard receipt**: Reports `copied N object` / `copied N objects`, `cut` (after copy succeeds), `pasted` plus selection count, `Could not copy: <reason>` on failure, `style copied`, Photo adjustment copy notes (crop and rotation excluded), and plugin `oma.message` output—no extra clipboard popup or toast UI needed.
 
-## What landed
+## Where
 
-Open, Save, Save As, Place, and Export call the native file dialog. So do the palette load and export, the font and brand pickers, the plugin install file and folder buttons, and the photo open dialog. Save offers an omadesign filter and a filename ending in `.oma`. Open offers All supported, omadesign, Photo settings, Camera RAW, Layered documents, Images, and Vector. Place offers Place, Camera RAW, Images, and Vector. Export suggests `export` plus the suffix. Photo's dialog title is **Open a photo or saved settings**. RAW extensions are listed in both cases, because camera files show up uppercase and lowercase and the portal filter is case-sensitive.
+Every file picker opens through your Linux desktop's native portal/file dialog (`Ctrl+O`, `Ctrl+S`, `Ctrl+E`, or manager buttons); canvas actions open on right-click anywhere in the viewport; receipts print along the bottom status strip.
 
-While the dialog is pending, the studio UI disables, and shortcuts do not run. You finish the dialog or cancel it. Then the keys mean keys again.
+## When
 
-Right-click the canvas. If the pointer is on a shape that is not in the selection, that shape becomes the selection before the menu draws. The items are:
+Verify modal safety, context selection, and status feedback in one quick pass:
 
-Cut, labeled `Ctrl+X`. Copy, `Ctrl+C`. Paste, `Ctrl+V`. Duplicate, labeled `Super+D`. Delete. Make guides, enabled when the selection can become guides. Release guides, enabled when it can. Flip horizontal and Flip vertical. Bring to front. Send to back. Group, `Ctrl+G`. Ungroup, `Ctrl+Shift+G`. Compound shape, `Ctrl+8`, enabled when two or more objects are selected. Place…. Trace to vector.
+1. Press `Ctrl+O`, confirm the desktop dialog opens and blocks background canvas keys, then click **Cancel** and press `V` to confirm keys resume immediately.
+2. Press `Ctrl+S` on an unsaved document to name your `.oma` in the native dialog.
+3. Select two shapes and right-click one—confirm `Group` (`Ctrl+G`) and `Compound shape` (`Ctrl+8`) are live (`Ctrl+Z` undoes either cleanly). Notice how right-clicking a third unselected shape shifts selection to it before drawing the menu.
+4. Right-click empty canvas, choose **Place…**, pick a PNG, click or drag to drop it, then test `Ctrl+C` (`copied 1 object`), `Ctrl+X` (`cut`), and `Ctrl+V` (`pasted`) while reading the status bar.
+5. On a raster layer, right-click **Trace to vector** (or press `U`) to trace in one undoable step, or open **Install plugin…** to see the same modal lock on `lua`/`omaplug`/`zip` filtering.
 
-Those are the same edits as the Object menu and the key table. Place starts the place operation: the file dialog, then a click or a drag on the canvas, Enter for center, Escape to cancel. Trace to vector runs on the active raster layer, the same job as the Trace tool, `U`, and as **Object → Trace to vector**.
+## Why
 
-The status bar is the clipboard's receipt. A successful copy sets `copied N object` or `copied N objects`. Cut sets `cut` after that copy succeeds. Paste sets `pasted` and the new selection count. A failed copy sets `Could not copy:` and the reason. Style copy says `style copied`. Photo adjustment copy says adjustments were copied and that crop and rotation are excluded. Plugin completion and `oma.message` use the same strip. You do not need a toast.
+Respecting desktop portals, freezing canvas shortcuts while a modal dialog owns focus, keeping right-click labels locked to the real keymap, and printing concrete clipboard receipts in the status bar eliminates the death-by-a-thousand-cuts friction that makes ported creative apps feel alien on Linux.
 
-Dropping files is the other way in. A drop of a layered document on the canvas or the welcome screen opens it. An ordinary image places. A `.oma` opens. Lottie imports. The dialog is for when you want the filters and the sidebar. The drop is for when the file is already in your hand.
-
-## In the hand
-
-Press `Ctrl+O`. The desktop dialog comes up. The studio behind it does not take a tool letter while you are in the dialog. Choose a `.oma` or a PSD or an SVG. Cancel once, on purpose, and press `V`. The Move tool still works, because the cancel released the pause.
-
-Press `Ctrl+S` on an unsaved document. Name it. The filter is `.oma`.
-
-Select two shapes. Right-click one of them. If it was not selected, it is selected now, and the other may have been replaced, because a right-click on an unselected shape takes the selection. Read the menu. Group shows `Ctrl+G`. Compound shape shows `Ctrl+8` and is live because two objects are selected. Choose Group if you want the container. Choose Compound shape if you want the boolean. Press `Ctrl+Z` to put it back.
-
-Right-click empty canvas. Choose **Place…**. Pick a PNG. The cursor waits. Click to drop it, or drag a box. Look at the status behavior on the next copy: select the placed image, `Ctrl+C`, and read `copied 1 object`. `Ctrl+X` and the status says `cut`. `Ctrl+V` and it says `pasted`.
-
-On a raster layer, right-click and choose **Trace to vector**. Or press `U` and click. Threshold, color count, and smoothness are in the Trace controls. Undo is one step.
-
-Install a plugin with **Install plugin…** if you want to see the same dialog family from the manager. The filter is lua, omaplug, and zip. Cancel it. The canvas takes keys again.
-
-## The edge
-
-The picker is the desktop's picker. The studio does not run canvas shortcuts while it is open. The right-click menu will not compound a single object. That item stays disabled until two are selected. Right-click selects the shape under the pointer when it was not selected, so the menu applies to what you hit. Paste during text editing still inserts into the text. The status bar is the report. It does not grow a second clipboard UI.
-
-Right-click the artwork. The chords on the menu are the chords in the key table. Press `Ctrl+O` when you want the desktop dialog.
+Do you reach for `Ctrl+O` and your native file chooser bookmarks first, or drag files straight from your file manager onto the canvas?

@@ -103,8 +103,8 @@ export async function sendBookingEmails(booking: BookingRequest) {
         <hr />
         <p style="color: #666; font-size: 12px;">
           Michael C. Hurley<br />
-          <a href="https://michaelchurley.com">michaelchurley.com</a><br />
-          <a href="tel:+18285931935">+1 (828) 593-1935</a>
+          <a href="https://www.michaelchurley.com">michaelchurley.com</a><br />
+          <a href="tel:+18285931935">828-593-1935</a>
         </p>
       `,
     attachments: [icsAttachment],

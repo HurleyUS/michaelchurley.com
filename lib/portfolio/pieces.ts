@@ -17,7 +17,6 @@ export const CATEGORIES: { id: Category; label: string }[] = [
 ];
 
 const FILES = [
-  "art-barbquewagon.png",
   "art-delaterre.png",
   "art-bestwnc-icon-alive.mp4",
   "art-bestwnc-logo-alive.mp4",
@@ -88,7 +87,6 @@ const LIVE: Record<string, string> = {
   "art-hustle-launch-star-alive": "https://www.hustlelaunch.com",
   "art-hurley-shield-alive": "https://www.hurleyus.com",
   "art-omadesign": "https://www.michaelchurley.com/omadesign",
-  "art-barbquewagon": "https://www.barbquewagon.com",
   "art-delaterre": "https://www.delaterrestore.com",
   "art-kings-lion-alive": "https://kingsroofingnc.com",
   "art-bestwnc-logo-alive": "https://www.bestwnc.com",
@@ -96,7 +94,6 @@ const LIVE: Record<string, string> = {
 };
 
 const TITLES: Record<string, string> = {
-  "art-barbquewagon": "Bar-B-Que Wagon",
   "art-delaterre": "de la Terre",
   "art-bestwnc-icon-alive": "Best of WNC Icon",
   "art-bestwnc-logo-alive": "Best of WNC Logo",

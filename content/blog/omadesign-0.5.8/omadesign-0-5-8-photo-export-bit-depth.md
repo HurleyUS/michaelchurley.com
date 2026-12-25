@@ -8,71 +8,46 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-photo-export-bit-depth/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-photo-export-bit-depth/og.png
 ---
 
-## The habit
+## Who
 
-You export when the grade is done. 16-bit TIFF when the file is still going to move. JPEG when it is going to a page. Export writes a new file. The camera file stays.
+When I finish grading a RAW photograph, I want full-sensor resolution with my crop and rotation baked cleanly—16-bit TIFF or PNG when the file still has downstream print or grading stops, 8-bit JPEG for web delivery, or a fast undoable 8-bit pixel layer straight inside my poster—without ever touching the camera original on disk.
 
-The other destination is the layout. The graded picture lands on the artboard as pixels you can mask, with the placement undoable. The master grade remains the RAW plus the sidecar, so next week you can change Exposure and place again.
+## What
 
-Crop and rotation have to be in the export. A TIFF that includes the pixels you cropped out, with a note that says "crop later," is a file you will misprint. The developed size is the cropped, rotated size. Full resolution means the sensor's resolution after that crop, not the 1600 pixel preview you have been staring at.
+Photo export develops full source resolution (never the 1600-pixel working preview) on a background worker so the viewer and sliders stay alive while **`Exporting…`** disables export controls until completion (any write failure reports on the status line and leaves the original untouched).
 
-## The constraint
+Bit depth follows the source and destination deliberately:
 
-Export runs in the background. A full RAW develop is too much work for the frame that also has to track the mouse. The button reads "Exporting…" while that job runs, and you do not start a second one on top of it. The preview stays up. The sliders stay up. The file writes when the develop finishes.
-
-The destination is a new file you pick in the native dialog, or a pixel layer in a Design document you already have. Same-file conversion is refused on the command line for the same reason the desktop will not offer the RAW as the output. The original is protected. JPEG, PNG, and TIFF are the three writers.
-
-Bit depth follows the source and the container. A RAW exported to PNG or TIFF keeps 16-bit channels. JPEG is an 8-bit delivery image. The pixels in all three are display sRGB values. They do not contain the sensor mosaic, the camera's edit history, or every metadata tag from the source. You are exporting a developed picture. You are not cloning the RAW into a friendlier extension.
-
-Place in Design develops the picture and adds an 8-bit pixel layer, with Undo. A new document takes the photo's actual size. The RAW and the `.omaphoto` stay where they were, and they remain the files you reopen to keep grading. The layer in the `.oma` is a rendering. Change the grade later, place again, and you get another 8-bit layer. The first one does not secretly track the sidecar.
-
-Headless convert uses the same pipeline. `--convert` on a RAW or on a RAW's sidecar writes 16-bit PNG or TIFF, or 8-bit JPEG, and applies saved settings automatically. Converting to a document format, `.oma` included, renders an 8-bit pixel layer. That matches Place in Design. The depth is a property of the destination, chosen on purpose, not an accident of whichever buffer was handy.
-
-Crop and rotation are included. The export does not add a transparent fringe where a crop used to confuse the bounds. You get the developed rectangle.
-
-## What landed
-
-In the Photo persona the File menu's export block is Export PNG… with `Ctrl+E`, Export TIFF…, and Export JPEG…. The document exporters for SVG and PSD are out of the way while Photo is active. The develop panel repeats the choice: a menu of JPEG, PNG, TIFF, and an Export… button. The hover says "Full resolution. RAW PNG and TIFF retain 16-bit precision."
-
-Pick PNG or TIFF for a RAW when the next stop needs the channels. Pick JPEG when the next stop is a page, a slide, or a preview someone will not grade again. The develop runs at the full resolution of the source, then crop and rotation, then the writer. A JPEG from a RAW is 8-bit sRGB. A PNG or TIFF from a RAW is 16-bit. A PNG from a file that was already 8-bit is not a magic promotion. The 16-bit promise is the RAW path.
-
-Place in Design is the button under Export. It builds the 8-bit developed layer in the background and puts it in the design document, preserving the artwork already there. Undo removes that placement. The photo's RAW is not embedded as RAW. If you need the grade again, it is the sidecar beside the original, not a buried copy inside the poster.
-
-The command line, for a file you already saved settings on:
-
+```text
+PNG or TIFF       16-bit on a RAW
+JPEG              8-bit delivery
+Place in Design   8-bit pixel layer, one undo
 ```
+
+- **16-bit RAW PNG and TIFF:** Exporting a RAW to PNG or TIFF preserves **16-bit display sRGB channels** at the exact cropped and rotated dimensions, with no transparent edge fringe. (An input that was already 8-bit stays 8-bit—there is no fake bit-depth promotion.)
+- **8-bit JPEG delivery:** Exports the same full-resolution cropped/rotated grade as compact 8-bit display sRGB—never carrying the sensor mosaic, camera edit history, or every source tag.
+- **Place in Design:** Develops an **8-bit** pixel layer in the background and drops it into your active Design document (preserving existing layers, or sizing a new document to the photo's actual dimensions) in a single `Ctrl+Z` undo step. The RAW and `.omaphoto` sidecar stay on disk as the editable master—the placed layer does not auto-sync to later grade changes; if you tweak Exposure next week, save the sidecar, Place in Design again, and delete the stale layer.
+- **Verified pipeline:** Tested on real cropped sidecars producing 16-bit TIFFs matching an independent develop and 8-bit JPEGs at identical dimensions.
+
+## Where
+
+In the Photo persona, use the `File` menu—`Export PNG…` (`Ctrl+E`), `Export TIFF…`, and `Export JPEG…` (document SVG/PSD exporters stay hidden while in Photo)—or pick JPEG, PNG, or TIFF right in the Develop panel next to **Export…** (hover hint: *"Full resolution. RAW PNG and TIFF retain 16-bit precision."*) and **Place in Design** directly underneath.
+
+Watch the persona scope on `Ctrl+E`: in Photo it runs full-resolution photo PNG export; in Design `Ctrl+E` rasterizes your `.oma` document at `1×`, `2×`, or `3×`.
+
+From the CLI, headless `--convert` runs the exact same develop pipeline, applies `.omaphoto` sidecars automatically, renders 8-bit pixel layers when targeting `.oma`, and refuses same-file overwrite:
+
+```sh
 omadesign --convert photograph.NEF.omaphoto --output developed.tif
 omadesign --convert photograph.dng --output photograph.jpg
 ```
 
-The TIFF is 16-bit developed, crop and rotation included. The JPEG is 8-bit. Neither path is allowed to use the source path as the output. Inspect first if you want the metadata without writing.
+## When
 
-While Exporting… is showing, the export controls disable. Let the worker finish. A failure reports on the status line. The original is still untouched, because it was never opened for write. Retry after you have disk space, or after you pick a directory you can write.
+Zoom to 100% tiles to judge sharpness before exporting (don't judge fine grain solely on the 1600-pixel preview). Commit your crop with `C` and `Enter` and set any rotation (like 90° in Detail) before hitting Export. Export 16-bit TIFF or PNG whenever a printer or second editor needs extra headroom, 8-bit JPEG for slides or web pages, and **Place in Design** the moment you are ready to mask the shot and set type over it inside your `.oma`.
 
-Design's own File → Export PNG at 1×, 2×, or 3× is a different command. It rasterizes the `.oma`. Use it for the poster. Use Photo's export for the photograph at its developed resolution. Place in Design when the photograph should become a layer of the poster, 8-bit, undoable, and done.
+## Why
 
-Verified behavior on a real sidecar included a cropped TIFF at 16-bit that matched an independent develop, and a JPEG at the same dimensions. Your file's support still depends on the decoder. The depth rule does not. If the RAW opened, PNG and TIFF export keep 16-bit channels, JPEG does not.
+Exporting an uncropped sensor frame with a "crop later" note invites print mistakes, and silently cramming a 16-bit RAW inside a design project bloats `.oma` files while obscuring where the real negative lives. Giving PNG/TIFF honest 16-bit RAW channels, keeping JPEG and Place in Design strictly 8-bit, and keeping every write off the original camera file makes delivery predictable.
 
-## In the hand
-
-Finish the grade. Crop with `C`. Enter applies the crop. Rotate to 90 in Detail if the camera orientation was wrong and the decoder's honor of the tag was not what you wanted, or leave rotation alone if it was. The export will include whichever crop and rotation are set.
-
-Open the format menu. Choose TIFF. Export…. Pick a new name. Wait out "Exporting…". Open the TIFF in a tool that shows bit depth. 16-bit channels. The dimensions match the crop, not the uncropped sensor, and not the 1600 preview.
-
-```
-PNG or TIFF   16-bit on a RAW
-JPEG          8-bit delivery
-Place in Design   8-bit pixel layer, one undo
-```
-
-Choose JPEG and export again, new name, when you need the small file. It is the same grade, 8-bit, sRGB, no mosaic. Send that. Keep the TIFF if a printer asks. Keep the RAW and the `.omaphoto` if you are the printer.
-
-Click Place in Design. Switch to the Design tab. The layer is there, developed, 8-bit. `Ctrl+Z` removes it. Place again if the position was wrong. Mask it, set type over it, save the `.oma`. Tomorrow, change Exposure on the RAW, save the sidecar, Place in Design again. You now have a new 8-bit layer. The old one does not update by itself. Delete it if it is stale. The master grade never lived inside it.
-
-`Ctrl+E` in Photo starts the PNG export. Same full-resolution path as the button. Do not confuse it with `Ctrl+E` in Design, which exports the document PNG at the Scale you set, 1×, 2×, or 3×. Persona decides which export you invoked.
-
-## The edge
-
-Photo export refuses to write the camera file, and it refuses to hand Design a 16-bit RAW pretending to be a layer. PNG and TIFF from a RAW keep 16-bit developed channels, crop and rotation included, in a new file. JPEG is 8-bit. Place in Design is 8-bit, one undo, and the RAW plus `.omaphoto` remain the files you grade next week.
-
-The preview's 1600 pixel edge is not the export size. Export develops the full resolution. If you judged sharpness only on the preview, zoom the tiles first, then export. The file you write is the developed picture, display sRGB, mosaic and camera history left in the original where they belong.
+For client handoffs and print prep, do you still archive 16-bit TIFFs, or are 16-bit PNGs covering more of your pipeline now?

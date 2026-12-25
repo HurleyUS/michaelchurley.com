@@ -19,6 +19,8 @@ export function FooterAgentLinks() {
       <a href="/aeo">How this site is built for AI search</a>
       {" · "}
       <a href="/nightly">Nightly</a>
+      {" · "}
+      <a href="/wrapped/2026">2026 Wrapped</a>
     </p>
   );
 }

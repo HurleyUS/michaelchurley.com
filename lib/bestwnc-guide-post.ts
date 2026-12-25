@@ -1,11 +1,27 @@
 import { PROFILE } from "./site-profile";
 import type { StaticPost } from "./static-posts";
 
-const CONTENT = `## TL;DR
+const CONTENT = `## Who
 
-BestWNC ([bestwnc.com](https://www.bestwnc.com/)) is a production Western North Carolina local business directory built on Next.js 16.2.6, React 19, Convex 1.38.0, Clerk, Stripe, Resend, PostHog, and Sentry. This engineering guide documents seven reusable architectural patterns verified against the codebase: explicit \`proxy.ts\` route boundaries, identity-bound ownership claims, a server-authoritative Stripe-to-Convex capability bridge, honest \`null\`-typed owner analytics, quiet-success honeypots with conversion guards, crawlable directory SEO, and Bun/Vercel release hygiene.
+I built BestWNC ([bestwnc.com](https://www.bestwnc.com/)) for Western North Carolina business owners and residents who want a local directory without scraped listings, invented analytics, or broken claim flows. This engineering guide is written for full-stack engineers building production directories and multi-tenant SaaS apps on Next.js 16, Convex, Clerk, and Stripe.
+
+## What
+
+This walkthrough documents seven production architecture patterns I verified directly inside the BestWNC codebase (Next.js 16.2.6, React 19, Convex 1.38.0, Clerk, Stripe, Resend, PostHog, and Sentry): explicit \`proxy.ts\` route boundaries, identity-bound ownership claims, a server-authoritative Stripe-to-Convex capability bridge, honest \`null\`-typed owner analytics, quiet-success honeypots with conversion guards, crawlable directory SEO, and Bun/Vercel release hygiene.
 
 If you want the short September 8 launch build log instead of the deep architecture walkthrough, read [BestWNC: I built a WNC directory that returns null instead of fake analytics](/blog/bestwnc-honest-analytics-local-directory).
+
+## Where
+
+The production app serves Western North Carolina at [bestwnc.com](https://www.bestwnc.com/) on Vercel and Convex, backed by the patterns in \`proxy.ts\`, \`convex/claims.ts\`, \`lib/server/billing-sync.ts\`, \`convex/http.ts\`, and \`app/api/dashboard/analytics/route.ts\`.
+
+## When
+
+I built BestWNC across 2026 and compiled this architectural audit in December 2026 directly from production commits, security fixes, and regression tests.
+
+## Why
+
+Most local directory codebases cut corners in the exact same places: catch-all auth middleware that breaks webhooks, email-spoofable claim forms, client-trusted billing state, and fabricated analytics charts. I wrote these seven patterns down so every boundary is concrete and verifiable against real code.
 
 ## At a Glance: Architecture Map
 
@@ -280,7 +296,7 @@ Inspecting BestWNC's search surfaces highlights three concrete technical SEO les
 - **Static-only sitemap gap:** \`app/sitemap.ts\` currently enumerates 13 static routes, 10 categories, and 12 WNC city pages, with a code comment noting that dynamic \`/business/[slug]\` URLs still need server-side Convex enumeration. Until individual listing URLs join the sitemap, discovery of long-tail listings depends solely on internal link depth.
 - **Accidental \`noindex\` on sponsored listings:** \`app/business/[slug]/page.tsx\` computes metadata robots as \`index: business.isActive && !business.isSponsored\`. Because paid featured tiers set \`isSponsored: true\`, upgrading a listing inadvertently tells search engines to drop that business page from the index—an exact example of why verifying rendered metadata against billing state matters.
 
-If you want a repeatable methodology for catching crawl-policy, rendered-HTML, structured-data, and inquiry-delivery bugs like these before launch, see Michael's [Technical SEO in the Age of Agentic AI field guide](${PROFILE.fieldGuideUrl}).
+I documented the same crawl-policy, rendered-HTML, structured-data, and inquiry-delivery inspection workflow in my [Technical SEO in the Age of Agentic AI field guide](${PROFILE.fieldGuideUrl}).
 
 ### Pattern: Bun and Vercel production release hygiene
 
@@ -295,7 +311,7 @@ Know the exact scope of your build-time environment validator. In \`lib/env.ts\`
 - Run \`bun install --production --frozen-lockfile\` in a clean container or CI runner before relying on prebuilt Vercel deploys.
 - Inspect rendered \`<meta name="robots">\` tags on both free and featured/sponsored listing fixtures.
 
-## 7. Reusable Audit Checklist, FAQ, and Next Steps
+## 7. Reusable Audit Checklist, FAQ, and Reference Notes
 
 ### Production engineering audit checklist
 
@@ -321,11 +337,11 @@ Returning \`0\` claims that click tracking ran and measured zero clicks. Returni
 
 When a server returns HTTP 200 for a trapped bot submission to avoid tipping off scrapers, any client form that triggers analytics on \`response.ok\` will count blocked spam as real leads unless it checks for a persisted non-sentinel inquiry ID.
 
-### Go deeper with the Field Guide
+### Reference notes
 
-Want a complete, repeatable inspection playbook for crawl directives, pre-JavaScript HTML, structured data, inquiry-path verification, and release evidence ledgers? Explore the [Technical SEO in the Age of Agentic AI field guide](${PROFILE.fieldGuideUrl})—a 68-page reading edition with an eight-page free sample, editable workbook templates, diagrams, and a tested local Python page-inspector toolkit.
+The crawl directives, pre-JavaScript HTML checks, structured-data validation, and inquiry-path verification used in this audit match the checklist I keep in my [Technical SEO in the Age of Agentic AI field guide](${PROFILE.fieldGuideUrl}).
 
-Building a Next.js, Convex, or local SEO product and want an architecture or technical SEO review? [Schedule a 30-minute call with Michael](/book).
+Which production directory boundary has tripped you up most often—keeping webhooks outside auth middleware, enforcing verified ownership claims, or stopping bot honeypots from polluting conversion analytics?
 `;
 
 const WORDS = CONTENT.split(/\s+/).filter(Boolean).length;

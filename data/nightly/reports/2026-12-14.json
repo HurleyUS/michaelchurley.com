@@ -23,7 +23,10 @@
       "summary": "Nightly reports now recover per report, archived audience snapshots are validated, and a generator prompt draft was added.",
       "when": "Dec 15 · 12:08 AM EST",
       "links": [
-        { "label": "Commit 2f67c36", "href": "https://github.com/HurleyUS/michaelchurley.com/commit/2f67c36" }
+        {
+          "label": "Commit 2f67c36",
+          "href": "https://github.com/HurleyUS/michaelchurley.com/commit/2f67c36"
+        }
       ]
     },
     {
@@ -32,7 +35,10 @@
       "summary": "Fixed the --from-source hint in install.sh and tightened the README quickstart.",
       "when": "Dec 15 · 1:58 AM EST",
       "links": [
-        { "label": "Commit dd88c7c", "href": "https://github.com/michaelmonetized/omatainer/commit/dd88c7c" }
+        {
+          "label": "Commit dd88c7c",
+          "href": "https://github.com/michaelmonetized/omatainer/commit/dd88c7c"
+        }
       ]
     }
   ],

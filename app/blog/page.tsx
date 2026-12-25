@@ -8,7 +8,8 @@ import { getStaticPosts, getStaticTags, versionedCoverUrl } from "@/lib/static-p
 
 export const metadata: Metadata = {
   title: "Blog",
-  description: "Thoughts, tutorials, and insights from Michael C. Hurley.",
+  description:
+    "Field notes, build logs, and production guides from Michael C. Hurley on technical SEO, AEO/GEO, Rust desktop apps, Next.js, and AI agents.",
   alternates: { canonical: "/blog" },
 };
 
@@ -111,7 +112,9 @@ export default async function BlogPage({
       >
         <div className="text-center">
           <h1 className="text-2xl font-black">Blog</h1>
-          <p className="text-lg text-muted-foreground">Thoughts, tutorials, and insights</p>
+          <p className="text-lg text-muted-foreground">
+            Build logs, field notes, and shipped code from Western North Carolina
+          </p>
         </div>
 
         {tagsWithCounts.length > 0 && <TagFilter tags={tagsWithCounts} selectedTag={selectedTag} />}

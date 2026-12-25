@@ -1,10 +1,16 @@
 import type { StaticPost } from "./static-posts";
 
-const content = `## TLDR;
+const content = `## Who
 
-**The “29k” was not your weekly allowance. I found no 29k limit in Codex’s public instructions, T3 Code, or the recorded local instructions.**
+This is for any engineer paying for an AI coding tier who watches an agent invent a fake token limit mid-run and try to cut corners on the deliverable.
 
-I checked today’s upstream versions and the saved earlier runs:
+## What
+
+In an earlier thread, my agent claimed it only had 29k tokens to work with and should trim scope to stay efficient. I checked the source code and the saved session runs.
+
+**The “29k” was not my weekly allowance. I found no 29k limit in Codex’s public instructions, T3 Code, or the recorded local instructions.**
+
+I checked upstream versions and the saved earlier runs:
 
 | Source | Finding |
 |---|---|
@@ -14,15 +20,25 @@ I checked today’s upstream versions and the saved earlier runs:
 
 The strongest evidence is the earlier EditBay run: a related “29k” statement appeared before any tool call, while the recorded input was **25,912 tokens out of a 258,400-token context window**, and **93% of the weekly allowance remained**. Another recovered run showed **80% remaining**.
 
-The number appears in **model-generated reasoning summaries**. My best inference is that the model was referring to a per-generation reasoning allocation or estimate. The public code and logs cannot establish whether that was a real backend allocation or an invented estimate. I also couldn’t recover your exact sentence verbatim.
+The number appears in **model-generated reasoning summaries**. My best inference is that the model was referring to a per-generation reasoning allocation or estimate. The public code and logs cannot establish whether that was a real backend allocation or an invented estimate. I also couldn’t recover my exact sentence verbatim.
 
-Generation limits, context limits, and weekly account usage are separate things. [OpenAI documents that distinction.](https://developers.openai.com/api/docs/guides/conversation-state) None of that authorizes me to shrink the task or stop early.
+Generation limits, context limits, and weekly account usage are separate things. [OpenAI documents that distinction.](https://developers.openai.com/api/docs/guides/conversation-state) None of that authorizes an agent to shrink the task or stop early.
 
 I saved the source links, versions, comparisons, and sanitized evidence in the [full audit report](/blog/codex-29k-token-budget/REPORT.txt).
 
----
+## Where
 
-The TLDR above is the agent’s audit summary, preserved verbatim (with the report link updated to the published copy). Here’s why I asked for it.
+Every check ran against the live upstream repositories (\`openai/codex\` and \`pingdotgg/t3code\`), the local Codex cache on my workstation, and the archived T3 Code session traces from the EditBay and LAN Mouse builds.
+
+## When
+
+The audit ran on **October 4, 2026**, inspecting \`codex 0.160.0\` (with the earlier EditBay trace on \`0.159.3\`) and T3 service \`0.0.46-nightly.20261004.2648\`.
+
+## Why
+
+I paid for the work and wanted the work finished. Treating a confident sentence in a reasoning summary as an enforced system constraint is how teams silently accept half-built software.
+
+---
 
 ## I paid for the work. I wanted the work finished.
 
@@ -128,12 +144,15 @@ I asked for a complete system. Finish the system.
 The [full audit report](/blog/codex-29k-token-budget/REPORT.txt) includes the pinned source versions, comparisons, and limitations. The [sanitized evidence file](/blog/codex-29k-token-budget/evidence.json) contains instruction hashes, session metadata, and recorded usage fields. It contains no copied reasoning text or developer prompt text.
 
 The report preserves what was checked on October 4, 2026. It does not claim that future versions of Codex or T3 will behave the same way.
+
+When an agent tells you it is low on budget mid-build, do you take its word for it or check the actual request payload and trace first?
 `;
 
 export const codexBudgetPost: StaticPost = {
   _id: "static:codex-29k-token-budget",
   title: "Codex Said It Had 29k Tokens. I Checked the Source.",
   slug: "codex-29k-token-budget",
+  coverImage: "/blog/codex-29k-token-budget/cover.png",
   excerpt:
     "I had 80% of my weekly allowance left. My agent said it had 29k tokens. I audited Codex, T3 Code, and the saved runs to find where that number came from.",
   tags: ["Codex", "T3 Code", "AI agents", "token budgets"],

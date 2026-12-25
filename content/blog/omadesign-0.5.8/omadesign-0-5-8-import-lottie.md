@@ -8,58 +8,44 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-import-lottie/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-import-lottie/og.png
 ---
 
-## The habit
+A Lottie JSON is a delivery format, not an After Effects project file—and pretending otherwise leads to silent substitutions and broken client promises. In Omadesign 0.5.8, **Import Lottie…** brings basic shape-layer Lotties directly onto your Motion timeline as editable shapes and keyframes while staying upfront about the subset boundary.
 
-Somebody sends a Lottie. A Bodymovin JSON from After Effects, or a file you exported last week and now need back on a timeline. The AE habit is to open the comp, if you still have the comp. The JSON is a delivery format. Round-tripping it back into editable shapes is a partial trick at best. You get shapes, some transforms, some trim paths, and a list of features that became a single baked group or vanished. Illustrator will not open the JSON as a timeline. You drop the JSON into a preview site, nod, and ask for the AEP.
+## Who
 
-The hand still wants the JSON on the canvas when the AEP is gone. A logo animation arrives as a file. You need it in the same document as the poster, on a timeline you can scrub, with Space to play it. You also need to know the ceiling before you promise a client you can "just tweak the Lottie." Basic shape layers can come in. The full editable show is the `.oma` if you made it here, and it is not hiding inside a JSON that was only ever a subset.
+I built Lottie import for motion designers, brand operators, and front-end builders who receive a Bodymovin shape-layer JSON with no source comp attached and need it on a local timeline beside their poster artwork—with zero cloud library links or After Effects dependency.
 
-Dropping a file on the canvas is the other habit. Images place. An `.oma` opens. A Lottie should import. You should not need a different door for a file the app already knows how to write.
+## What
 
-## The constraint
+**Import Lottie…** parses a basic shape-layer Lottie JSON into native objects and animation tracks inside your current `.oma` document:
 
-One `.oma` holds the clip. An import has to become objects and tracks in that document, on the timeline under the canvas, or it is a preview window and not an import. The rest pose rule still applies after the import. The artwork that lands is the artwork. The keys are the clip. A still PNG, JPEG, or static SVG export of this document remains the rest pose. Importing a Lottie does not switch the still exporters over to "current frame." You keep one rule for stills, whether the clip was authored here or brought in.
+- **What imports**: Basic shape layers and the timeline tracks Omadesign understands, landing right on the Motion timeline where `Space` plays, `Home` and `End` jump, the repeat icon loops, dragging a diamond retimes a key, clicking a diamond and pressing `Delete` removes that key, and `K` keys transforms on a selection.
+- **Honest subset ceiling**: Bodymovin JSON carries far more dialect features than a basic shape importer promises to rebuild. Lotties packed with unsupported effects, images, or non-shape layer types will not magically reconstruct a full After Effects comp—what fits arrives cleanly as editable shapes and keys; what sits outside the subset does not pretend to fit.
+- **Keep `.oma` as the working master**: **Export Lottie…** writes Bodymovin 5.x shape animation with trim paths and fill masks. If you authored the motion in Omadesign, always reopen your `.oma` rather than round-tripping through JSON (export → import → export never increases fidelity). The imported JSON stays untouched on disk as your delivery original.
+- **Rest pose rule holds for stills**: Importing a Lottie never switches still exporters to "current frame." PNG, JPEG, and static SVG exports always render the document's rest pose regardless of playhead position. Use **Export animated SVG…** or **Export Lottie…** from the File menu to ship motion out again.
 
-The importer's ceiling is a basic shape subset. Bodymovin files carry more than this studio promises to rebuild as editable objects. Promising the whole dialect would mean silent substitutions, the kind of import that looks open and is not the animation. The subset is the contract. Shape layers. The tracks this timeline knows. What does not fit does not pretend to fit.
+## Where
 
-Because the subset is basic, the `.oma` remains the file you keep when you want the complete editable animation. Export Lottie for delivery. Import Lottie to bring a shape-layer file onto the timeline. Save `.oma` if this document is now the working copy. The JSON you imported can stay in the folder as the delivery original. It is not a live link back to a cloud library. There is no Creative Cloud dependency in the import. The file is a file. The native dialog, or a drop, is the way in.
+Two entry points bring a Lottie onto the canvas—no external plugins or cloud services required:
 
-The document you saved before the import is the way back if the file was wrong and you do not want to keep the result. Save the poster first. Import second. A bad JSON does not get to be the only copy of the job.
-
-## What landed
-
-**Import Lottie…** brings a shape-layer Lottie onto the timeline. The shapes become artwork in the document. The animation they carry becomes the clip you scrub in Motion. Space plays it. Home and End jump. The repeat icon loops the preview. You are in the same persona you use for a preset you made yourself.
-
-The subset is basic shapes. **Export Lottie…** writes Bodymovin 5.x shape animation with trim paths and fill masks. **Import Lottie…** brings a shape-layer file back onto the timeline, and the manual is plain that this import is a basic subset. Keep the `.oma` when you need the complete editable animation. A JSON full of effects, images, and layer types outside that subset will not rebuild the comp you remember. Plan on the shapes that arrive. Author the rest here, or go get the original document.
-
-Dropping a Lottie on the canvas imports it, the same way the file rules treat a drop: layered documents open, ordinary images place, `.oma` opens, Lottie imports. **Import Lottie…** is the menu when you want the dialog. The drop is the menu when the file is already in your hand.
-
-PNG, JPEG, and static SVG export stay the rest pose after the import, as they do for any other clip. The playhead can sit mid-animation. The still is the rest pose of the document. Animated SVG and Lottie remain the exports that carry motion out again. If you imported a JSON, edited what the subset gave you, and need to deliver, export again from the File menu. The `.oma` is the version that still has the editable result.
-
-If this studio authored the animation, prefer the `.oma` over a round trip through JSON. Export, import, export will not grow fidelity. The document already has the complete clip. The import path is for a Lottie that arrived from outside, or for a shape JSON you need to place into a document and keep.
-
-## In the hand
-
-Save the poster you are adding the mark to. Then:
-
-```
+```text
 Import Lottie…
 ```
 
-Pick the JSON in the native file dialog. A shape-layer file lands on the timeline. Switch to Motion if you are not already there. Press Space. Scrub. Look at the rows. The keys you can see are the keys you can edit: drag a diamond to retime, click a diamond and Delete to remove that key, press `K` to key transforms on a selection.
+- Use **Import Lottie…** from the menu to choose a `.json` file via the native file dialog.
+- Or drag and drop a Lottie `.json` directly onto the canvas (file suffix decides drop behavior: layered documents open, ordinary images place, `.oma` opens, Lottie `.json` imports).
 
-If the file was the wrong one, close it out of the document before you save, or go back to the `.oma` you saved before the import. Choose the other JSON.
+## When
 
-Drop a `.json` Lottie on the canvas when you do not want the menu. It imports. Drop a PNG and you place an image. Drop an `.oma` and you open that document. The suffix is the decision.
+Follow a safe save-first workflow whenever importing external motion JSON:
 
-Edit what came in. Save the `.oma`. That save is the working animation. The original JSON is still the original JSON on disk, unchanged by your edit, because you edited the document. Export Lottie again if the outside world needs a new delivery file. Export a PNG if they need the still, and know you are handing them the rest pose.
+1. Save your `.oma` poster first so you have a clean rollback point if the JSON is the wrong file.
+2. Run **Import Lottie…** (or drop the `.json` onto the canvas), switch to **Motion**, and press `Space` to preview and scrub the tracks that arrived.
+3. Retime keyframes by dragging diamonds, remove stray keys with `Delete`, or press `K` to add transform keys on selected shapes.
+4. If half an After Effects comp is missing, stop there—the basic shape subset ended, so either request the source comp or rebuild the remaining motion natively with presets and keys.
+5. Save your `.oma` (`Ctrl+S`) to preserve the editable result, then re-export Lottie or animated SVG for delivery (knowing any PNG export remains the rest pose).
 
-When the imported file is only half the motion you remember from AE, stop. The subset ended. Ask for the source comp, or rebuild the missing move here with presets and keys. The timeline will not invent the tracks the JSON did not give you as shapes.
+## Why
 
-## The edge
+Stating the basic shape-subset ceiling plainly prevents the worst trap in motion handoffs: telling a client you can tweak a compiled JSON before checking what actually survives import. Putting shape-layer Lotties directly onto the same `.oma` timeline—while keeping still exports locked to the rest pose and leaving the original JSON untouched—gives you a fast, honest local path when a JSON is all you were handed.
 
-Import refuses to promise more than a basic shape subset. A shape-layer Lottie can land on the timeline and be edited as objects and keys. The rest of the Bodymovin dialect is not reconstructed into a complete comp. The `.oma` you save afterward is as complete as the subset that arrived, plus whatever you author on top.
-
-Still export refuses to follow the playhead. PNG, JPEG, and static SVG stay the rest pose. The imported clip leaves again only through animated SVG or Lottie.
-
-Choose Import Lottie…, press Space, and save the `.oma` if this timeline is now the one you will edit.
+When a client sends you a Lottie JSON without the source project file, how often is it simple shape animation versus something you end up rebuilding from scratch?

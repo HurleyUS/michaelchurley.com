@@ -8,60 +8,37 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-templates-offline-editable/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-templates-offline-editable/og.png
 ---
 
-## The habit
+## Who
 
-You have opened a template and discovered it was a picture. The headline was outlined, or it was a JPEG, or it was a text frame linked to a font the template downloaded only while you were online. Illustrator's stock templates and Photoshop's cloud documents train that disappointment. You wanted to change the date. You got a flatten, or a missing-font dialog, or a spinner because the machine was on a train.
+I built offline editable templates for designers who have opened a "template" in a cloud suite on a train only to hit a spinner, a missing-font wall, or a flattened graphic where you cannot even fix the event date. When I grab a starter to borrow a poster structure mid-job, I want live type, real vector paths, local system fonts, and a fresh unsaved tab that never overwrites the document I am already editing.
 
-Affinity's templates are closer to real documents when they are local files you already saved. The habit you want is that, from the first open. Paper you can resize the content on. Shapes you can recolor one by one. Words you can rewrite with the Type tool. No account. No request out to a font server. The file is unsaved until you decide it is a job, so browsing a start does not litter your disk with fifty-two "Untitled" files you never meant to keep.
+## What
 
-The other habit is the tab. You are mid-poster. You want to steal a structure from the gallery. The gallery must not eat the poster. New tab. Old tab still dirty, still there, still undoable.
+Every one of the **52 built-in starters** (13 artwork families, 52 compositions — from **Palm House** to **Local Network** in community) ships inside the Omadesign binary and opens as a normal, **unsaved** `.oma` tab with zero network calls and zero account gates:
 
-## The constraint
+- **Fully editable layers:** You get editable **paper**, **artwork** (individual vector shapes you can select, recolor, duplicate, delete, or double-click into groups — never a flattened bitmap), and live **copy** (click with `T`, where the first keystroke replaces placeholder text; press `Esc` or click away to finish). Placeholder dates, venues, and business lines are clearly creative placeholders meant to be rewritten before shipping.
+- **Strictly local fonts:** Templates render using faces already installed on your machine. The bank never downloads fonts from a CDN and never redistributes font files (for custom project TTF/OTF faces, add them later through a project typography kit).
+- **Real proportional compositions:** Portrait, square, and landscape sizes use distinct artwork and layouts rather than blindly stretching one poster. Choosing a built-in size or custom width, height, and DPI updates the preview before you open — and at **very small sizes**, unreadable secondary copy is deliberately omitted rather than shrunk into illegible grit (larger sizes retain the full wording).
+- **Non-destructive tab workflow:** Opening a template leaves your currently open document untouched in its own tab with its own Undo history. Browse freely; close and discard the new tab if you pass, with zero "Untitled" litter written to disk. Edits never alter the template gallery copy.
+- **All 52 available immediately:** The weekly drop sequence in the editorial plan is a reading list and remix prompt, never a release lock (Week 40 is already open today).
 
-The 52 ship inside the app. Fonts come from the local system. The bank does not download fonts and it does not redistribute fonts. If a face is not installed on this machine, the template cannot conjure it from a CDN. That is the offline rule, and it is also the license rule. You work with the faces the computer already has. Project fonts in a brand kit are a different feature, for a job that has already decided to carry its own TTF and OTF files. The gallery itself does not reach for them over the network. There is no network step in opening a card.
+## Where
 
-One `.oma` per document, unsaved until you save. A template is not a linked smart object back to the gallery. Edits stay in the new document. The gallery's copy of Palm House stays the gallery's copy. Undo in the new tab is that tab's undo. It does not rewind someone else's open file.
-
-The layouts cannot be one design scaled blindly. Portrait, square, and landscape pages have distinct artwork and distinct arrangements. A wide page is composed as a wide page. A tall page is composed as a tall page. A square is composed as a square. Custom sizes reflow into that system. Very tiny sizes omit secondary copy that would be unreadable. Keeping a line that has collapsed into grit is not a usable page. The omission is the layout decision for that size.
-
-Existing work stays in its tab because the studio is a document app, not a single canvas. You can hold the job and the candidate start at the same time. Save the one you mean. Close the one you do not.
-
-## What landed
-
-A template opens as an unsaved document. The layers you get are the layers you edit: paper, artwork, and copy. Paper is the page. Artwork is the vector construction, shapes you can select, recolor, duplicate, and delete. Copy is live type. Double-click it and type. The first keystroke replaces a placeholder the way type works everywhere else in Design. Dates, venues, and sample business lines are creative placeholders. Change them before you publish. They were written for the bank. They are not your event.
-
-The document you already had open stays in its tab. The template does not replace it, does not merge into it, and does not force a save dialog on it. You can look at a start, decide it is wrong, close the new tab, and land back on the job. If you never saved the template tab, nothing was written.
-
-Fonts are the local fonts. Open the file on a train, on a machine with no network, in a room that blocks the obvious ports. The card still opens. The type still uses faces this computer can draw. The bank does not fetch a family to complete the look. If you need a face that is not installed, install it on the system, or bring it in later through a project typography kit as a file you copied yourself. The template open does not do that for you.
-
-Portrait, square, and landscape are separate compositions across the 52. Pick a built-in size or a custom width, height, and DPI in the gallery, and the preview adapts before you commit. The file you then get matches that preview, including the decision to drop unreadable secondary copy at very small sizes. You are not handed a full text stack shrunk until it turns to grit. The primary lines remain. The lines that cannot survive the size are gone, on purpose.
-
-Thirteen artwork families, 52 compositions, all local. The weekly sequence in the drop plan is an editorial order and a remix prompt per design. It does not delay a file. Week 40 is not a release gate. Local Network is in the gallery today if the category is community and the idea is a group of businesses.
-
-Everything in the new tab is ordinary document content. Recolor a leaf on its own. Duplicate a petal and move it. Rewrite a two-word manifesto. The pathfinder, the type panel, the swatches, the undo stack: they are the same tools as any `.oma` you drew from scratch. Save and you have a normal project file. The template gallery has no claim on it.
-
-## In the hand
-
-Open **Templates · 52** from **+ Vector** or from **File → Template library**. Choose the proportions. Double-click the card.
-
-Look at the tab bar. The old document is still named there. The new tab has no filename yet. Click a word.
+Launch from **+ Vector** on Welcome or **File → Template library** inside an active session (**Templates · 52**). Once opened, every standard Design tool — Type (`T`), pathfinder, swatches, inspector, and `Ctrl+Z` — works identically to a blank `.oma`, and `Ctrl+S` saves it wherever you choose on disk.
 
 ```
 T
 ```
 
-Type the real headline. Press Esc or click away to finish the text edit. Select a shape. Change its fill from the swatch or the inspector. Select another shape and change that one alone. The construction is not a single flattened group you have to release before you can recolor a part. Where a group exists, it behaves like any group: double-click in to edit a child.
+## When
 
-Try this on a machine with the network off. The document is already open. No font fetch starts. No "sign in to load this template" appears. The faces are the local faces.
+1. Disconnect from the network if you want to test the offline promise, then open **Templates · 52** from **+ Vector** or **File → Template library**.
+2. Pick portrait, square, landscape, or a custom width/height/DPI (try a very small custom size too to see secondary lines cleanly dropped in the preview), then double-click a card.
+3. Verify your previous document tab is still open and dirty as you left it.
+4. Click into placeholder text with `T`, type your real headline, recolor individual vector shapes, and press `Ctrl+S` when it earns a filename — or close the tab and discard with nothing left on disk.
 
-Make the size small on a second try. Open the gallery again, enter a tiny width and height, and watch the preview. Secondary copy that would not read is omitted. Create that document only if the remaining type is the type you want. The full wording still exists on the larger sizes. Pick the size that matches the slot.
+## Why
 
-When the tab is good, Ctrl+S and name the `.oma`. When it is not, close the tab and discard. The gallery is unchanged. The other document is unchanged. Its undo stack is its own.
+A template gallery should accelerate real local work, not force an account login, phone home for fonts, or dump fifty stray Untitled files onto your drive. Shipping distinct aspect compositions, refusing to render unreadable micro-copy at tiny dimensions, and keeping every starter 100% live vectors and text makes the 52-card bank genuinely useful offline.
 
-## The edge
-
-A template refuses the network. No font download, no account, no remote card. Local faces only. It refuses to overwrite the gallery when you edit, and it refuses to touch the tab you already had open.
-
-At very small sizes it refuses to keep secondary copy you could not read. The preview shows that omission. Choose a larger size if you need those lines.
-
-Double-click the card. The unsaved tab is editable paper, artwork, and type, and the job you were in is still the other tab.
+When you pull a starter template on a tight deadline, do you keep the layout grid and swap colors first, or rewrite all the copy before touching shapes?

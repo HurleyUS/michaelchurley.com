@@ -8,64 +8,37 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-copy-paste-adjustments/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-copy-paste-adjustments/og.png
 ---
 
-## The habit
+## Who
 
-You finish one frame. Exposure sits on the linear file. White balance comes off the card, or off a wall you trust. The tone curve puts the shoulder where the print needs it. Color grading takes the shadow one way and the highlight another. Then you look at the rest of the table, the rest of the room, the rest of the hour, and your hand goes looking for Sync.
+I built my batch photo-grading flow around selective copy and paste because when you shoot a product set or a room under consistent light, you want the hero grade copied across the whole roll—without accidentally pasting the hero's horizontal crop onto every vertical frame.
 
-In Lightroom that sync is a stack of checkboxes. Crop lives in the stack. Leave the box warm and every vertical inherits the horizontal crop from the hero. In Photoshop you open the next RAW through Camera Raw and paste the recipe. The paste is the whole recipe. Framing comes with it unless you cleared the crop before you copied. Affinity Photo's develop persona trains the same reach: one good grade, then the roll should match the frame you already decided.
+## What
 
-The job is the roll. A product set on one sweep of light. Three heights of the same room. A contact sheet you will still crop one frame at a time because the subject moved. The hand wants one copy and one paste. The hand also wants the frame you already drew on each photo to stay there.
-
-## The constraint
-
-Omadesign is one binary. Photo is a persona in that binary, beside Design, Layout, Pixel, and Motion. There is no second app to launch for the grade, and no Creative Cloud hop between the slider and the file.
-
-The camera file stays the camera file. Development is a small `.omaphoto` sidecar beside the original. `table.RAF` stays `table.RAF`. The sidecar holds adjustments. It does not hold the image. A paste that "applies the look" by rewriting the RAW is the wrong shape. The paste has to move development values onto other photos, and the pixels on disk have to stay the pixels the camera wrote.
-
-Undo is one step. Pasting a look onto a selection cannot leave one history entry per frame, or you will spend the afternoon walking backwards through a wedding. Photo's keys stay in Photo. Copying a grade must not reach into a Design tab and restyle artwork you cannot see. The system clipboard has to survive as well. A logo you copied an hour ago is still a logo. An empty system clipboard must not block the grade copy. The adjustment snapshot is Photo's, and the chord has to fire on the key press you actually made.
-
-## What landed
-
-Develop the source photo. **Copy adjustments**, or **Ctrl+Shift+C**, takes the settings as they stand at that moment. Edit the hero afterward and the snapshot stays where you left it. The copy is a frozen look, taken when you pressed the chord. It is not a live link back to the sliders.
-
-In the Library, choose who receives it. **Ctrl-click** toggles one photo. **Shift-click** selects a range. **Ctrl+A** selects every photo loaded in the library. The active photo remains the one in the viewer. The selection count tells you how many photos will receive the look. Those are different marks on purpose. Grading the frame in front of you and choosing the batch are different jobs. You can keep the hero on screen while the selection runs down the filmstrip.
-
-**Ctrl+Shift+V** opens **Paste…**. The boxes are **Light / tone**, **Tone curve**, **Color**, **Effects**, **Color mixer**, **Color grading**, **Crop**, and **Rotation**. Effects is the detail group from the Develop panel. Those boxes can travel on their own. Send Light / tone and leave the mixer. Send the grade and leave Effects, because the clarity, grain, or vignette that flattered the hero is wrong on the wide frame. Light, Color, and Detail are the groups you live in while grading. Tone curve, color mixer, and color grading are the sections you expand when the group sliders are not enough. The paste list uses those names, with Detail labeled Effects.
-
-**Crop and Rotation start off.** The status after the copy says so: crop and rotation are excluded. Each photo keeps its framing until you tick those two boxes. A look is tone and color. A frame is the picture. They stay apart until you say they travel together.
-
-The chord is a Photo command. It fires when you press it. It does not need the system clipboard to be holding anything, and it leaves that clipboard alone. Design artwork on another tab stays out of the operation. Photo selection, Delete, ordinary copy and paste, and stacking shortcuts stay inside Photo while you are grading. Typing into a field still uses the normal clipboard. The grade chords are for the pictures.
-
-Samples and images you pasted into the persona can wear the adjustments. They need an original on disk before a settings file can be saved. The paste puts the values on the loaded photos. It does not write the sidecars. That write is **Ctrl+S**, and it belongs to the save that follows.
-
-Apply the same values again and Photo adds no extra undo entry. History records a change. A second paste of an identical snapshot is the same grade sitting where it already sat.
-
-## In the hand
-
-Open the folder, or drop the files. Imports run in the background, so you can start on the frame you trust while the rest land. Grade it. Press **Before** if you need the default development in front of you, then come back to the sliders. **Auto light** is there when exposure and contrast only need a first balance. RAW exposure and white balance are working on the 16-bit linear source. When the frame sits, copy it.
+In the **Photo** persona, two chords copy a frozen snapshot of your current grade and selectively paste it onto any Library selection:
 
 ```
-Ctrl+Shift+C
+Ctrl+Shift+C   Copy adjustments (frozen snapshot at press time)
+Ctrl+Shift+V   Paste… (opens category checkboxes)
 ```
 
-The copied look is the settings at that press. Nudge the hero again if you want a different direction for yourself. The frames you are about to choose will get the copy, not the nudge, until you copy again.
+Here is how the mechanics stay safe and predictable:
 
-Click the first target in the Library. Shift-click the last photo in the run, or Ctrl-click the frames that share the light and skip the one you already finished by hand. Read the selection count before you paste. Leave the viewer on the hero if that is the reference you still want to see.
+- **Frozen snapshot:** **Copy adjustments** (`Ctrl+Shift+C`) captures the hero's settings at that exact press—tweaking the hero afterward does not mutate the copied snapshot until you copy again.
+- **Viewer vs. Library batch selection:** In the Library, `Ctrl`-click toggles individual frames, `Shift`-click selects a range, and `Ctrl+A` selects every loaded photo. The active viewer can stay on your reference hero while the selection count shows exactly how many photos will receive the paste.
+- **Selective categories with Crop and Rotation OFF by default:** **Paste…** (`Ctrl+Shift+V`) lets you pick **Light / tone**, **Tone curve**, **Color**, **Effects** (the **Detail** group from the Develop panel—clarity, dehaze, grain, vignette), **Color mixer**, **Color grading**, **Crop**, and **Rotation**. **Crop** and **Rotation** start unchecked (and status confirms they are excluded) so each frame keeps its own framing unless you explicitly opt in.
+- **Single-step Undo and Photo-scoped clipboard:** Pasting onto the entire selection creates a single Undo step, and re-applying identical values adds no duplicate undo entry. The chord runs exclusively inside Photo—it works even when the system clipboard is empty, leaves copied Design logos or text on your system clipboard untouched, and never reaches into Design artwork on another tab (typing inside text fields still uses normal copy/paste).
+- **Non-destructive session vs. sidecar save:** Paste applies settings in Photo's session history without rewriting camera originals (`table.RAF` stays untouched) and without auto-saving sidecars. When photos have originals on disk, pressing `Ctrl+S` writes `.omaphoto` sidecars beside each selected file (`photo.png` and `photo.png.omaphoto`). Samples or pasted images without an original file on disk can wear adjustments in-session, though they cannot write a sidecar.
 
-```
-Ctrl+Shift+V
-```
+## Where
 
-The category list is the decision. Leave Crop and Rotation off. Leave Effects off when the noise floors do not match. Leave Color mixer off when only one frame needed a pulled green. Light / tone, Color, Tone curve, and Color grading can stay on. Apply.
+Everything happens inside the **Photo** persona of the single Omadesign binary—using the **Develop** panel (where **Before** shows default development, **Auto light** offers a quick initial balance, and RAW exposure and white balance run on the 16-bit linear source) alongside the **Library** filmstrip.
 
-The selected photos take those categories. Their crops stay. Their rotations stay. One undo puts the whole paste back. You do not reverse the roll one frame at a time.
+## When
 
-When the photos already have originals on disk, **Ctrl+S** writes each selected `.omaphoto` beside its file. The pair is named together: `photo.png` and `photo.png.omaphoto`. The camera file's bytes do not move.
+Drop a folder of images (imports run in the background so you can grade immediately), finish your hero frame, press `Ctrl+Shift+C`, select the matching frames in the Library (`Shift`-click or `Ctrl`-click to skip frames you graded by hand), confirm the selection count, press `Ctrl+Shift+V`, leave **Crop** and **Rotation** unchecked (and uncheck **Effects** or **Color mixer** if noise floors or specific hue shifts don't match), apply, and press `Ctrl+S` once you are ready to write `.omaphoto` sidecars to disk.
 
-## The edge
+## Why
 
-The paste refuses to treat framing as part of the look. Crop and rotation stay off until you turn them on in the category list. It also refuses to write the camera file, and it refuses to save itself. A loaded selection holds the new values in Photo's own history until you save settings. A sample with no original on disk can wear the look for the session and still cannot grow a sidecar. There is no file to stand beside.
+Bundling framing into a tone-and-color paste ruins half a shoot in one click, and writing one undo entry per frame makes reversing a bad batch paste miserable. Keeping the copied look frozen, defaulting Crop and Rotation off, preserving your system clipboard, and grouping the entire paste into one undo step lets you grade rolls fast with zero collateral damage.
 
-The snapshot stays frozen at the moment of **Ctrl+Shift+C**. Later moves on the hero do not push themselves onto the frames you already chose.
-
-Select the roll, press Ctrl+Shift+V, and leave crop off so each photo keeps the frame you gave it.
+Which develop category do you exclude most often when syncing a grade across a shoot—Crop, Effects/Detail, or Color mixer?

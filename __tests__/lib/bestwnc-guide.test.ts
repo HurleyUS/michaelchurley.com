@@ -180,12 +180,12 @@ describe("BestWNC engineering guide integration", () => {
     expect(tw?.title).toBe(bestwncGuidePost.title);
     expect(tw?.images?.[0]).toBe("/blog/bestwnc-com-engineering-guide/cover.png");
 
-    // Fallback cover check for a post without coverImage
-    const fallbackMeta = await generateMetadata({
+    // Dedicated cover check for codex-29k-token-budget
+    const codexMeta = await generateMetadata({
       params: Promise.resolve({ slug: "codex-29k-token-budget" }),
     });
-    const fallbackTw = fallbackMeta.twitter as { images?: string[] };
-    expect(fallbackTw?.images?.[0]).toBe("/og-image.png");
+    const codexTw = codexMeta.twitter as { images?: string[] };
+    expect(codexTw?.images?.[0]).toBe("/blog/codex-29k-token-budget/cover.png");
 
     const posting = blogPostingSchema(bestwncGuidePost);
     expect(posting.url).toBe(`${SITE_URL}/blog/${SLUG}`);

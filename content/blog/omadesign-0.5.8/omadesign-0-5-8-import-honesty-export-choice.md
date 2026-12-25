@@ -8,41 +8,27 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-import-honesty-export-choice/film.m
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-import-honesty-export-choice/og.png
 ---
 
-## The habit
+An import that succeeds silently and drops an effect you only catch during a client review is worse than an error. In Omadesign 0.5.8, every importer leaves your source file untouched, writes conversion notes permanently inside the `.oma`, and hands you real compiled exporters—never a fake `.ai` or `.af` writer.
 
-You open a PSD and you know the live text may arrive as pixels. You open an AI file and you know the private Illustrator data may not be in the PDF-compatible stream. You open an Affinity document and you know the adjustments and the history are not a promise. The honest apps tell you what changed. The other kind of import succeeds silently and you discover the missing effect at the client review.
+## Who
 
-Export is the other half. You want PNG at 1×, 2×, and 3×, an SVG, a Lottie, a layered PSD, a PDF, an OpenRaster. You want to pick the one the next person can open. You do not want a button that claims to write a native `.ai` or `.af` when the writer does not exist. You keep the `.oma` as the editable file and you keep the source you imported when the notes say something was lost.
+I built this file-exchange contract for designers and Linux operators who inherit client PSDs, multi-page PDFs, Illustrator files, SVGs, GIMP XCFs, Affinity documents, and camera RAWs, and need clear visibility into what stayed editable and what converted before they ship.
 
-## The constraint
+## What
 
-One document format is the master. Importers have to land in the native layer tree, record what they could not carry, and leave the source file untouched. **Save** writes `.oma`. If an importer rewrote the PSD or the RAW in place, the round trip would be a destructive save with a friendly name.
+`File → Open` (or `Ctrl+O`) opens each foreign file in its own tab at original dimensions without modifying the source on disk. Every unsupported or converted feature is saved right inside the `.oma` and inspectable anytime via **View → Document conversion notes**:
 
-Notes have to live in the `.oma`, not only in a dialog you dismiss. **View → Document conversion notes** shows them again later. A format that appears in the Open dialog is not a promise of complete compatibility. The format guide says that in the first paragraph, and the exporters have to obey it. Where a feature cannot travel, the note says so. PDF export's rule is that effects are not silently dropped or replaced with a single gradient color. Fallback images are capped. Same-file conversion is refused so a headless `--convert` cannot clobber the path you passed as input.
+- **PSD and PSB**: Import preserves groups, names, placement, visibility, opacity, blends, pixel masks, and supported Normal color overlays; text and smart objects arrive as their saved pixels, while unsupported effects, fills, and adjustments write notes. Export writes RGB 8-bit layered PSD/PSB (vectors and live text render into pixel layers).
+- **PDF, AI, EPS, and PostScript**: PDF import builds artboards per page, paths, supported text, images, and optional-content groups (complex text can become editable outlines). `.ai` reads the PDF-compatible stream (or older PostScript via Ghostscript, which also handles EPS/PostScript if installed); Illustrator private data, symbols, and live effects are not reconstructed. PDF export writes pages, paths, images, opacity, and optional-content layers (text becomes outlines while `.oma` keeps live text; effects are never silently dropped or collapsed into a single gradient color, fallback images are capped, and backdrop-dependent blending can rasterize a page with a note).
+- **SVG and SVGZ**: Import keeps objects, hierarchy, names, transforms, text, images, and supported masks (scripts, animation, and foreign content are skipped). Export keeps vectors, linear and radial stops, and outlines project fonts while `.oma` keeps live text; shape and conic gradients export as image patterns capped at `4096` pixels per side.
+- **OpenRaster (`.ora`) and GIMP (`.xcf`)**: ORA round-trips pixel layers and groups (vectors/text render per layer on export; unsupported Porter-Duff modes are rejected rather than quietly mapped to Normal). `.xcf` imports pixels, groups, masks, and supported blends (high bit depth becomes 8-bit RGBA with a note; live text, effects, and paths are not reconstructed). There is no `.xcf` writer—send GIMP an ORA or PSD.
+- **Affinity bridge**: Requires running `./scripts/setup-affinity-import.sh` once on a machine with the pinned converter's dependencies (never downloads during import). Legacy and newer containers are partial; adjustments, live effects, publishing structure, and history do not come across as native edits. There is no `.afdesign`, `.afphoto`, or `.af` writer—hand Affinity a PDF, SVG, or PSD.
+- **Camera RAW**: Opens in Photo with `.omaphoto` sidecars beside the camera original; Photo exports JPEG, PNG, or TIFF, and Place into Design drops an 8-bit layer.
+- **Export matrix (`File` menu / `Ctrl+E`)**: PNG at `1×`, `2×`, and `3×`, JPEG, SVG, animated SVG, Lottie JSON, layered PSD/PSB, PDF, and OpenRaster. Lottie targets shape animation and errors out on pixel layers, masks, and effects (use animated SVG to keep them); static PNG, JPEG, and SVG export the rest pose while the clip stays in `.oma`. There is **no native `.ai` or `.af` writer**.
 
-There is no native `.ai` writer and no native `.af` writer. Interchange for those sources is PDF, SVG, PSD, or ORA, plus the `.oma` you actually continue in.
+## Where
 
-## What landed
-
-**File → Open** reads layered PSD and PSB, GIMP `.xcf`, every page of PDF and PDF-compatible AI, OpenRaster, SVG and SVGZ, and supported Affinity documents through the optional bridge. EPS and PostScript go through Ghostscript if it is installed, then through the PDF importer. Each import opens in its own tab at the original dimensions. The source file stays where it was.
-
-PSD and PSB keep groups, names, placement, visibility, opacity, blends, pixel masks, and supported Normal color overlays. Text and smart objects arrive as their saved pixels. Other effects, fills, and adjustments produce notes. Export writes RGB 8-bit layered PSD or PSB. Vectors and live text render into pixel layers on the way out.
-
-PDF import builds artboards per page, paths, supported text, images, and optional-content groups. Complex text can become editable outlines. Illustrator's private data, symbols, and live effects are not reconstructed. `.ai` means the PDF-compatible part, or older PostScript via Ghostscript. PDF export writes pages, paths, images, opacity, and optional-content layers. Text becomes outlines in the PDF. The `.oma` still has the live text. Backdrop-dependent blending can rasterize a page, with a note.
-
-SVG import keeps objects, hierarchy, names, transforms, text, images, and supported masks. Scripts, animation, and foreign content do not come in. SVG export keeps vectors. Shape and conic gradients become image patterns, capped at 4096 pixels on a side. Linear and radial gradients keep stops. Project fonts export as outlines. The source text stays editable in the `.oma`.
-
-OpenRaster round-trips pixel layers and groups. Vectors and text become pixels per layer on export. Unsupported Porter-Duff modes are rejected rather than quietly mapped to Normal. GIMP `.xcf` imports pixels, groups, masks, and supported blends. Live text, effects, and paths are not reconstructed. There is no XCF writer. Send GIMP an ORA or a PSD. High bit depth becomes 8-bit RGBA, with a note.
-
-Affinity import is the optional bridge, `./scripts/setup-affinity-import.sh`, run once. It does not download during import. Legacy and newer containers are partial. Adjustments, live effects, publishing structure, and history do not come across as native edits. There is no `.afdesign` or `.afphoto` writer.
-
-RAW opens in Photo. `.omaphoto` is settings beside the camera file. Export from Photo is JPEG, PNG, or TIFF. Placement into Design is 8-bit.
-
-**View → Document conversion notes** lists the unsupported and converted features. The same notes stay in the `.oma`.
-
-Export from the File menu and from `Ctrl+E`: PNG at 1×, 2×, and 3×, JPEG, SVG, animated SVG, Lottie JSON, layered PSD and PSB, PDF, and OpenRaster. Layers a format cannot carry may become individual pixel layers. The notes describe that. Lottie wants shape animation. Pixel layers, masks, and effects error out of Lottie. Use animated SVG when you need them. Static PNG, JPEG, and SVG are the rest pose. The clip stays in the `.oma`.
-
-Headless, the same readers:
+Open files interactively via `Ctrl+O`, drag-and-drop onto the welcome screen (layered documents open, ordinary images place, `.oma` opens), and inspect logs under **View → Document conversion notes**. Run the exact same codecs headlessly from the terminal (writing `.oma`, `.svg`, `.png`, `.jpg`, `.psd`, `.psb`, `.pdf`, or `.ora` with notes on `stderr` and refusing same-file overwrite):
 
 ```sh
 omadesign --inspect artwork.psd
@@ -50,24 +36,18 @@ omadesign --convert artwork.oma --output artwork.pdf
 omadesign --convert artwork.oma --output artwork.ora
 ```
 
-Output suffixes include `.oma`, `.svg`, `.png`, `.jpg`, `.psd`, `.psb`, `.pdf`, and `.ora`. Notes go to stderr. The destination is a different path.
+## When
 
-## In the hand
+Make reading conversion notes a reflex on every foreign import:
 
-Press `Ctrl+O`. Choose a PSD you know has live type. It opens at its pixel size. Read **View → Document conversion notes**. The type layers that arrived as pixels are named there. Save a `.oma`. The PSD on disk is unchanged. Edit what you can edit. `Ctrl+E` and write a PDF or an ORA for the next tool. Open the `.oma` tomorrow. The notes are still in the file.
+1. Press `Ctrl+O` on a layered PSD, open **View → Document conversion notes** to see which type layers arrived as pixels, save your `.oma` (leaving the original PSD untouched), and export PDF or ORA when handing off.
+2. Open a multi-page PDF to get one artboard per page, check which text stayed live versus outlined paths, and export SVG or `2×` PNG as needed.
+3. Open an SVG, tweak nodes with `A`, export again, and check notes if any mask had to rasterize.
+4. For Affinity files, run `./scripts/setup-affinity-import.sh` once, open the `.afdesign`, read notes, save `.oma`, and hand back PDF or SVG.
+5. For camera RAWs, stay in Photo (or run `omadesign --inspect photograph.NEF` to read metadata without writing a sibling file), and place or export only when you need pixels.
 
-Open a PDF with several pages. You get an artboard per page. Text you can edit is text. Text that had to be outlined is paths, and the note says so. Export SVG for the logo page. Export PNG at 2× for a preview.
+## Why
 
-Open an SVG. Drag a node with `A`. Export SVG again. Compare. If a mask became pixels, the note told you before the client did.
+A file format listed in an Open dialog is never a magic guarantee that another vendor's private data survived intact. Storing conversion notes permanently inside `.oma`, refusing same-file CLI overwrites, never rewriting imported originals, and refusing to ship fake `.ai`, `.af`, or `.xcf` writers keeps your working master honest from first open to final handoff.
 
-For Affinity, run the setup script once on a machine that has the pinned converter's dependencies. Open the `.afdesign`. Read the notes. Save `.oma`. Export PDF or SVG. Leave the Affinity file as the Affinity file.
-
-For a camera file, stay in Photo. Do not expect **Save** to produce a layered document. Place or export when you need pixels. `--inspect photograph.NEF` prints metadata without writing a sibling unless you convert on purpose.
-
-Drop a file on the welcome screen if you do not want the dialog. Layered documents open. Ordinary images place. `.oma` opens.
-
-## The edge
-
-Open does not mean the proprietary effect survived. There is no writer for native Illustrator or native Affinity. GIMP does not get an XCF back. Conversion notes stay in the `.oma` because the dialog is easy to close. Same-file conversion is refused. The source you opened is still the source. The file you continue in is the `.oma`.
-
-Open the PSD, then open **View → Document conversion notes** before you trust the layer list.
+Which incoming client format—layered PSD, PDF-backed AI, Affinity, or SVG—gives you the most surprises when moving files into a new studio?

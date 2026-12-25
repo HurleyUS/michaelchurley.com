@@ -8,46 +8,37 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-plugin-categories/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-plugin-categories/og.png
 ---
 
-## The habit
+## Who
 
-Photoshop puts filters in one menu, actions in another, brushes in a panel, and swatches in a third. Illustrator splits effects, graphic styles, symbols, and scripts. Affinity splits macros, assets, and brushes. You learn the menu by the damage it does. A filter burns pixels. An effect stays live. A symbol is a master. A brush is a preset you paint with after the menu closes. When a plugin system collapses all of that into "run script," you stop trusting the menu, because you cannot tell whether Run will stamp geometry, bake pixels, or start listening to every selection change for the rest of the day.
+When a plugin manager lumps every script into one flat "Run Script" list, you never know whether clicking Run will bake pixels, stamp vectors, change your brush, or register a background hook. I designed Omadesign's plugin categories so every action declares its precondition up front—and so the host API enforces what each kind of action is actually allowed to do.
 
-You also learn the precondition the hard way. A drop shadow on an empty selection does nothing or errors. A pixel filter on a vector layer does something you did not mean. A brush preset fired with no raster layer selected becomes a support ticket. The category should tell you the precondition before you press the button.
+## What
 
-## The constraint
+The plugin manager's dropdown groups actions into ten fixed categories (**Filters**, **Effects**, **Icons**, **Brushes**, **Tools**, **Behaviors**, **Batch**, **Patterns**, **Gradients**, and **Swatches**), prefixed as `Category · Name` (custom `category` strings remain legal and appear under **All categories**). Studio starter ships twelve actions spanning all ten categories (including two brushes and two behaviors) as a live working map:
 
-One binary has one plugin manager. It cannot grow a private panel per category without turning Plugins into a second application. The document is still one `.oma`, so a category is not a file format. It is a label on an action, plus the host call that action is allowed to make, plus the studio state that call requires.
+- **Filters** (`oma.map_pixels`, `oma.pixel`): Requires a Raster document and active raster layer (e.g. *Midnight duotone*). Callbacks receive straight RGBA `0–255` (return alpha to preserve transparency); `oma.pixel` reads cleanly from the source image across the whole pass so neighborhood filters never feed back on newly written pixels. One Undo step.
+- **Effects** (`oma.set_effects`): Targets selected non-hidden, unlocked, non-guide vectors (e.g. *Soft offset shadow*). Replaces the native FX stack using the same effects as the FX studio—blur (max `512`), shadow, inner shadow, offset (max `4096`), morphology (max radius `64`), saturate, brightness, contrast, invert, hue rotate, color matrix, turbulence (max `8` octaves, base frequency `1`), and displacement (max `4096`)—up to `32` effects.
+- **Icons** (`oma.read_asset` + `oma.svg`): Imports editable vector artwork preserving aspect ratio in one Undo (e.g. *Orbit icon*). Supports paths, presentation attributes, and local `url(#gradient)` fragments; rejects external references, stylesheets, and CSS escapes (icon fonts must be outlined paths).
+- **Brushes** (`oma.brush`): Configures a Pixel Brush preset (*Soft ink*, *Dry marker*)—size `1–2048`, hardness/opacity/flow `0–1`, spacing `0.05–4`, hex color—and switches to Pixel + Brush (still requires a raster layer to paint; does not push a document Undo step). Desktop Plugins menu only.
+- **Tools** (`tool = true`, reads `ctx.gesture`): Interactive canvas tools activated via **Activate tool** (e.g. *Ribbon path*). Requires a pointer gesture, so it cannot run headless from the CLI.
+- **Patterns** (`oma.add_shape`): Adds `rect`, `ellipse`, `line`, `path`, or `geometry` (alongside `oma.translate`, `oma.set_geometry` for editable compound paths, `oma.remove`, and status-only `oma.message`).
+- **Gradients** (`oma.gradient` + `oma.set_fill`): Builds native multistop `linear`, `radial`, `conic`, or `shape` gradients on selected vectors.
+- **Swatches** (`oma.palette`): Writes colors directly to your personal palette library (desktop Plugins menu only—not a CLI batch command).
+- **Batch:** Document-editing actions exposing a command ID (e.g. *Translate selection* with ID `nudge`) runnable across folders from the CLI via `--command`.
+- **Behaviors:** Actions declaring `event` (`selection_changed` or `document_opened`), staying silent until the manager's behavior checkbox is explicitly enabled.
 
-API 1 keeps the label honest by keeping the calls narrow. A filter maps pixels on a layer index. An effect replaces a shape's native effect stack. An icon imports SVG paths. A brush sets the Raster preset and stops there. A tool consumes a gesture. A behavior names an event and stays off until the manager's behavior checkbox is on. A batch command edits documents and is the one you can point at a folder from the shell. A pattern adds shapes. A gradient builds a native multistop fill. A swatch writes the personal palette library. If the action needs a different kind of power, it does not get it by picking a friendlier category name.
+Parameters validate on both desktop and CLI before execution: numeric `min`/`max`, `#RRGGBB`/`#RRGGBBAA` colors, booleans, and text. Unknown parameters are rejected outright so a typo never mutates half a document.
 
-## What landed
+## Where
 
-The manager's category menu is fixed: **Filters, Effects, Icons, Brushes, Tools, Behaviors, Batch, Patterns, Gradients, Swatches**. An action's `category` string picks one of those. Any other string is still legal. It shows up when the menu is on **All categories**, and it does not get a private slot in the dropdown. The button in the list reads `Category · Name`. The search box hint is **Find a plugin or action…**.
+Open **Plugins → Manage plugins**, narrow the list via the category dropdown or the **Find a plugin or action…** search field, verify the plugin's enable checkbox is checked (disabled plugins hide their buttons), set any action parameters, and click **Run** (or **Activate tool** for canvas tools).
 
-Studio starter is the map, one action per job.
+## When
 
-Filters run `oma.map_pixels` or `oma.pixel` on a raster layer. Midnight duotone is the example. You need a Raster document and a raster layer selected. The callback sees straight RGBA, 0 to 255, and it has to return alpha if you want the transparency kept. `oma.pixel` reads the source image for the whole pass, so a neighborhood filter does not feedback on pixels it already wrote. The pass is one Undo.
+Match the category to what you have selected before clicking Run: selected vectors on one unlocked visible layer for **Effects**, **Gradients**, or **Batch**; an active raster layer in a Raster document for **Filters** (and before painting with **Brushes**); empty selection for new **Icons** or **Patterns**; **Tools** before dragging on canvas; and **Batch** from the terminal with `--command` when processing folders of `.oma` files.
 
-Effects call `oma.set_effects` on selected vector objects. Soft offset shadow replaces that shape's stack with a native Shadow. The stacks the host understands are the same ones the FX studio writes: blur, shadow, inner shadow, offset, morphology, saturate, brightness, contrast, invert, hue rotate, color matrix, turbulence, displacement. Up to 32 effects. Blur stops at 512. Morphology radius stops at 64. Offsets and displacement stop at 4096. Turbulence stops at 8 octaves and a base frequency of 1. Hidden, locked, and guide shapes are not targets.
+## Why
 
-Icons call `oma.svg` after `oma.read_asset`. Orbit icon is the example. Paths and presentation attributes come through. A local `url(#gradient)` fragment is allowed. External references, stylesheets, and CSS escapes are rejected. Icon fonts need to be outlined paths. The result is editable vector artwork, aspect preserved, one Undo.
+A category label should never be decorative marketing—and it must never relax host preconditions. By binding narrow Lua host calls to honest categories, validating parameters up front, and refusing impossible contexts (like running a gesture tool or brush preset from a headless CLI), you always know what a plugin can touch before you press Run.
 
-Brushes call `oma.brush`. Size is 1 to 2048. Hardness, opacity, and flow are 0 to 1. Spacing is 0.05 to 4. Color is hex. The studio switches to Pixel and the Brush tool. You still need a raster layer under the brush when you paint. The preset is not a document undo step.
-
-Tools set `tool = true` and read `ctx.gesture`. Ribbon path is that action. Patterns call `oma.add_shape`. Gradients call `oma.gradient` with `linear`, `radial`, `conic`, or `shape`, then `oma.set_fill`. Swatches call `oma.palette` and the colors persist as an ordinary personal palette. Batch actions are ordinary document edits with a command id. Translate selection's id is `nudge`. Behaviors set `event` to `selection_changed` or `document_opened` and do not run from the Run button's habit. They run when the behavior checkbox is on.
-
-`oma.add_shape` accepts `rect`, `ellipse`, `line`, `path`, and `geometry`. `oma.translate`, `oma.set_geometry`, and `oma.remove` address a shape by layer and id. `set_geometry` can write an editable compound path. `oma.message` is a status line, not a document edit.
-
-## In the hand
-
-Open **Plugins → Manage plugins**. Leave the dropdown on **All categories** and scroll Studio starter. You should see ten rows if you count the two brushes and the two behaviors inside the twelve, each prefixed with its category. Switch the dropdown to **Filters**. Only Midnight duotone remains. Switch to **Brushes**. Soft ink and Dry marker remain. Switch to **Behaviors**. Selection count and Document dimensions remain. The enable checkbox on the plugin is above those rows. A disabled plugin does not offer its buttons.
-
-Pick the row that matches the artwork you have. Vector objects selected, same layer, neither hidden nor locked: Effects, Gradients, or Batch. A raster layer active in a Raster document: Filters, then paint after Brushes. Nothing selected and you want new artwork: Icons or Patterns. A drag you have not made yet: Tools, then **Activate tool**. A folder of files later: Batch, from the shell, with `--command` set to the action id.
-
-Parameters sit on the action before Run. Numbers have min and max. Colors are `#RRGGBB` or `#RRGGBBAA`. Booleans and text are the other kinds. The host checks them for the desktop and for the command line. An unknown parameter is rejected. You do not discover a typo by watching half the document change.
-
-## The edge
-
-The category string does not grant a power the action forgot to call, and it does not relax a precondition. A filter without a raster layer fails the assert. An effect with an empty selection fails the assert. A brush does not become a document command because you filed it under Batch. The command line says so in one line: brush and palette actions run in the desktop Plugins menu, and batch commands have to edit documents. Canvas tools need a gesture. The shell has no gesture to give them.
-
-Set the category dropdown, select the artwork that category expects, and press **Run**.
+Which plugin category would save you the most repetitive clicks in a normal design week—batch transforms, custom vector effects, or procedural patterns?

@@ -13,7 +13,7 @@ const siteUrl = "https://www.michaelchurley.com";
 const siteName = "Michael C. Hurley";
 const siteTitle = `Michael C. Hurley | ${PROFILE.headline}`;
 const siteDescription =
-  "Michael C. Hurley: 20 years of SEO, now focused on AEO and GEO. Director at Hustle Launch; builds production Next.js, Convex, and Stripe sites plus AI agent tooling in Canton, NC.";
+  "Michael C. Hurley: 20 years of technical SEO, now focused on AEO, GEO, Next.js/Convex platforms, native Rust Linux apps, and AI agent tooling from Canton, NC.";
 
 export const metadata: Metadata = {
   // Basic metadata

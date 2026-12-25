@@ -65,7 +65,7 @@ jobs:
         run: bun install --production --frozen-lockfile
 
       - name: Pull Vercel production environment
-        run: bunx --bun vercel pull --yes --environment="${{ github.event.inputs.environment || 'production' }}" --token="$VERCEL_TOKEN"
+        run: bunx vercel pull --yes --environment="${{ github.event.inputs.environment || 'production' }}" --token="$VERCEL_TOKEN"
 
       - name: Build Vercel output
         env:
@@ -75,10 +75,10 @@ jobs:
         run: |
           export GZ_OPT="-9"
           if [ -n "${CONVEX_DEPLOYMENT:-}" ] && [ -n "${CONVEX_DEPLOY_KEY:-}" ]; then
-            bunx convex deploy --yes --cmd 'bunx --bun vercel build --prod --token="$VERCEL_TOKEN"'
+            bunx convex deploy --yes --cmd 'bunx vercel build --prod --token="$VERCEL_TOKEN"'
           else
             unset CONVEX_DEPLOYMENT CONVEX_DEPLOY_KEY
-            bunx --bun vercel build --prod --token="$VERCEL_TOKEN"
+            bunx vercel build --prod --token="$VERCEL_TOKEN"
           fi
 
       - name: Archive Vercel output

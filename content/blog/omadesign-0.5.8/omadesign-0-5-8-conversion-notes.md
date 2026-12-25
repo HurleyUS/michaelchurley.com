@@ -8,50 +8,30 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-conversion-notes/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-conversion-notes/og.png
 ---
 
-## The habit
+## Who
 
-Every serious import has a confession screen, and most of them are bad at it. Photoshop’s compatibility dialog, Illustrator’s missing-font and unknown-effect warnings, Affinity’s "this feature isn’t supported" line. You click through because the artboard looks close enough. A week later the shadow is gone, the smart object is a bitmap, and nobody can say whether the loss happened at open or during an edit. The honest tools write the confession down. The dishonest ones flatten and smile.
+I rely on **Document conversion notes** every time I open a foreign PSD, `.ai`, `.xcf`, OpenRaster, or Affinity file from a client or archive—because clicking through a one-time modal and discovering a week later that a shadow vanished or live type flattened into a bitmap is how production mistakes happen.
 
-You already know which features travel badly. Live type in a PSD. A smart object that is really another PSD. A layer style with bevel and satin. Illustrator’s private data that never made it into the PDF-compatible part of the `.ai`. Affinity adjustments, live filters, and history. You want those named, next to the document, still there after you save.
+## What
 
-## The constraint
+**View → Document conversion notes** maintains a persistent, per-document record inside the `.oma` listing every feature an import (or export fallback) converted, approximated, or dropped. It does not magically rebuild proprietary features—it documents the exact gap for the specific file in front of you:
 
-The working file is one `.oma`. A warning that exists only in a modal, or only in a log you will not reopen, dies at the end of the session. The note has to live in the document. Save the `.oma` and the note saves. Open it on another machine and the note is still the account of what the reader did.
+- **Affinity (via optional bridge):** Vectors, text, pixels, groups, visibility, opacity, masks, and artboards can import via SVG, while most adjustments, live effects, publishing structures, custom profiles, and edit history are not retained and multi-spread files can fail.
+- **Photoshop (`.psd` / `.psb`):** Live text and smart objects import as the pixel layers already stored in the file. A supported Normal color overlay can become an editable native color effect, while other adjustments, fills, and effects are not recreated. Mask feathering is unsupported, and clipping is baked into an editable pixel mask so base edits no longer propagate through a live clip.
+- **Illustrator (`.ai`):** Reads PDF-compatible artwork (or older PostScript via Ghostscript). Live effects, symbols, and appearance stacks that exist only in Illustrator's private editing data are not reconstructed. If an `.ai` file has blank PDF-compatible pages (verified blank in independent PDF renderers too), it opens blank with a note—export a PDF or SVG containing the artwork from Illustrator first.
+- **Other readers and export fallbacks:** High bit depth reducing to 8-bit RGBA, unmapped blend modes displaying as Normal, GIMP live text and layer effects importing as pixels, and OpenRaster vectors and text importing as per-layer pixels all record notes instead of silently substituting. PDF export fallbacks also write notes whenever editability is reduced (such as a rasterized group), rather than quietly dropping effects or collapsing gradients to flat color.
+- **Headless parity:** `omadesign --inspect` includes import notes in its JSON output, and `omadesign --convert artwork.psd --output artwork.oma` writes a separate `.oma` while printing the exact same notes to `stderr`.
 
-The reader will not invent a feature it does not have. Rebuilding Photoshop’s live text engine, Illustrator’s appearance stack, or Affinity’s history inside this binary is a different application. The constraint is one studio with one layer tree. Where a feature can become something native and editable, it should. A Normal color overlay that can become a native color effect should become one. Where it cannot, the pixels that were already saved can come across, and the note has to say the live object did not. Silent substitution, a gradient replaced by one flat color, a blend mode flipped to Normal with no sentence anywhere, is the failure this list exists to stop.
+## Where
 
-Headless conversion prints the same notes to stderr. The desktop and the command line share readers. A note you can see in the terminal is the same note View will show after you open the `.oma`.
+Notes are stored right inside the `.oma` file—accessible anytime through **View → Document conversion notes** even after saving (`Ctrl+S` / `Ctrl+Shift+S`), quitting, reopening, or moving the `.oma` to another machine. Opening never overwrites the original PSD, `.ai`, `.xcf`, or Affinity source on disk.
 
-## What landed
+## When
 
-View → Document conversion notes lists unsupported or converted features. The list is per document. Notes stay in the `.oma`. They are not a session toast. Save, quit, reopen. The notes are still in the file. Keep the source file when a note reports a loss. The `.oma` is the editable Omadesign document plus the confession. The PSD, the `.ai`, the Affinity file, the `.xcf` are still the originals, because Open does not rewrite them.
+Press `Ctrl+O` to open any foreign file and check **View → Document conversion notes** before making your first edit. If a note says text arrived as pixels, don't hunt for a caret—retype on a fresh `T` layer (using your project font kit if you have one). If an effect wasn't recreated, don't stack another effect assuming the first is live. When batch-converting from a script, read `stderr` and keep `artwork.psd` whenever `stderr` is non-empty. Before sending an exported PDF to press, check export fallback notes too so you know the `.oma` remains your master.
 
-A format that appears in File → Open is not a promise of complete compatibility with that application. The notes are how you see the gap for this file, not as a generic manual chapter you might remember to read.
+## Why
 
-Affinity native features are not universally supported. The optional bridge can bring vectors, text, pixels, groups, visibility, opacity, masks, and artboards across via SVG. Most adjustments, live effects, publishing structures, custom profiles, and edit history are not retained. Multi-spread documents can fail. The note is the list of what this file lost, which is more useful than the general sentence, and the general sentence is why you look.
+A file extension showing up in **File → Open** is never a promise of 100% parity with another vendor's private data model. Recording every loss permanently inside the `.oma`—and matching that exact output on CLI `stderr`—eliminates silent flattens and tells you immediately when to hang onto the original source file.
 
-Photoshop live text, smart objects, and effects are not universally supported. Text and smart objects import as the pixel layers already saved in the PSD or PSB. A supported Normal color overlay can become an editable native color effect. Other adjustments, fills, and effects are not recreated. Their notes explain the limit. Feathering on a mask is not supported. Clipping is baked into an editable pixel mask, so later edits to the base do not keep flowing through a live clip. The note stops you from expecting that live relationship.
-
-Illustrator private editing data is not reconstructed. `.ai` support means the PDF-compatible artwork, or older PostScript artwork converted through Ghostscript. Live effects, symbols, and appearance stacks that exist only in the private data do not come back. A real Illustrator file with blank PDF-compatible pages stays blank here, and an independent PDF renderer showed those pages blank too. The note tells you the artwork was never in the PDF part. Export from Illustrator to a PDF or SVG that actually contains the art, then open that.
-
-Other readers write notes for their own reductions. High bit depth becomes 8-bit RGBA and says so. Unmapped blend modes display as Normal and the note exists so you do not think the blend survived. PDF export fallbacks write a note for every reduction in editability. Effects are not silently dropped or replaced with a single gradient color. GIMP live text and layer effects import as pixels. OpenRaster vectors and text become pixels per layer. Each of those is a note you can open from the same menu.
-
-`--inspect` includes the import notes in its JSON. `--convert` prints notes to stderr and writes a separate destination. The note is part of the result, in the file and on the stream.
-
-## In the hand
-
-Press Ctrl+O and open the foreign file. Before you edit, open View → Document conversion notes. Read the lines. A line that says text arrived as pixels means the type tool will not find a caret in that layer. Retype with T if the words have to change, on a new text object, in a project font if you have a kit. A line that says an effect was not recreated means the look you see is whatever pixels or approximation the reader kept. Do not stack a second effect on the assumption that the first one is still live.
-
-Press Ctrl+S or Ctrl+Shift+S and write a `.oma`. Quit. Open the `.oma` again. View → Document conversion notes shows the same list. The notes survived because they are in the file.
-
-If you are converting a folder from a script, run `omadesign --convert artwork.psd --output artwork.oma` and read stderr. Then open the `.oma` and use the View menu. The two reports are the same conversion. Keep `artwork.psd` when stderr is not empty.
-
-When you export later, fallbacks write notes too. A PDF that had to rasterize a group will say so. The `.oma` still has the live objects. The PDF is the delivery. Check the notes before you send the delivery to a press and call it the master.
-
-## The edge
-
-The notes do not repair the missing feature. They record it. Affinity history, Photoshop live type and smart objects, and private Illustrator data stay unrebuilt. The list will not quietly turn a pixel layer back into a text object because you opened the menu.
-
-The notes also do not vanish when you save. They stay in the `.oma`. If a note reports a loss, keep the source file. The `.oma` is honest about what it holds. It is not a full copy of the other application’s private model.
-
-Open View → Document conversion notes before you trust the import.
+When you inherit a complex PSD or `.ai` from another studio, what silent conversion loss has bitten you hardest in the past?

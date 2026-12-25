@@ -8,58 +8,51 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-export-matrix/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-export-matrix/og.png
 ---
 
-## The habit
+Your `.oma` file is the master. Everything else is a compiled export target, and I refuse to ship fake native writers that slap an `.ai` or `.afdesign` extension onto a partial fallback and hope nobody notices.
 
-Export in Illustrator is a long menu and a longer PDF preset. You pick SVG for the web, PDF/X for the press, and you still save the `.ai` because the export is not the file you will edit tomorrow. Photoshop’s Export As and Save a Copy split the same way: PNG and JPEG for delivery, PSD for the layers. Affinity exports PDF, SVG, PSD, and its own package. The habit is a matrix. You already know which box you need. You also know the lie a matrix tells when it offers a native format it cannot write faithfully. A "save as AI" that is really a PDF with an `.ai` extension has burned people. A "save as AFDESIGN" from a tool that does not know Affinity’s current structure will burn them again.
+## Who
 
-You want the writers that exist, named, with the scale factors for PNG, and a straight sentence about the formats this app will not emit.
+I built this export matrix for working designers, front-end engineers, and local-first Linux operators who hand files off to Photoshop, Illustrator, Affinity, GIMP, print shops, and motion players without running Creative Cloud or an Affinity runtime in the background. If you have ever been burned by a "save as AI" option that quietly wrote a PDF with a lying extension, you know why every writer here is named straight up—along with what this binary will not emit.
 
-## The constraint
+## What
 
-The master is the `.oma`. Export is a second file, produced by a writer compiled into the same binary. There is no Creative Cloud export service and no Affinity runtime hiding behind the menu. If a writer is not in the binary, the format is not in the menu. PSD, PDF, and OpenRaster are in the binary. Illustrator’s private `.ai` structure is not. Affinity’s `.af`, `.afdesign`, `.afphoto`, and `.afpub` structures are not. Interchange with those applications is PDF, SVG, or PSD. They can open those. They can also open the files they themselves wrote, which you still have, because import never overwrote them.
+Omadesign 0.5.8 compiles every export writer directly into the same local binary:
 
-A layer the destination cannot represent has to become something visible. The rule here is a pixel layer, with a conversion note. The note is the same idea as import notes. Effects are not silently dropped. A group that had to rasterize becomes one named layer in the PDF, and the `.oma` still has the objects inside the group. You edit the `.oma`. You re-export when the delivery has to change.
+- **PNG at 1×, 2×, and 3×**: Flat raster delivery, including scaled variants for high-DPI screens. `Ctrl+E` triggers the PNG export path across studios; in Photo, `Ctrl+E` writes the developed PNG from the photo pipeline at full resolution with crop and rotation applied.
+- **JPEG**: Flat raster delivery when file size matters and you do not need transparency.
+- **SVG**: Vector delivery for the web. Project-font text is drawn as vector outlines so typography survives machines that lack your font kit, while your `.oma` keeps live editable text.
+- **Animated SVG and Lottie JSON**: Motion deliveries beside the static list. `File → Lottie` brings Lottie motion back in; Lottie JSON takes it out to a player.
+- **Layered PSD and PSB**: RGB, 8-bit, with separate layers. Vectors, native text, transformations, and effects that the PSD writer cannot preserve as live objects render into individual pixel layers. A supported color overlay can stay editable, and opaque canvas paper exports as a background layer.
+- **PDF**: Writes pages, paths, raster images with alpha, opacity and blending, and optional-content layer metadata (names, order, visibility, and locks). Text becomes vector outlines. Gradients, masks, effects, and complex compositing render at document resolution into the affected layer or group, while unaffected vector layers remain editable paths. A rendered group becomes one named PDF layer, hidden layers keep their visibility state, and backdrop-dependent pass-through can force a whole page to render. Every fallback writes a conversion note. Fallback images are bounded at 64 megapixels each and a 512 MiB total pixel budget.
+- **OpenRaster (`.ora`)**: Follows the public 0.0.6 layout with layers, `stack.xml`, a merged preview, and a thumbnail no larger than 256×256. Vector artwork renders per layer, and a masked or effected group becomes one pixel layer for round-tripping to GIMP or any other ORA reader.
+- **Layout frame export**: `File → Export frame PNG / SVG / HTML` exports the selected frame as PNG, SVG, or an HTML snapshot of that frame (not a full website and not a print format).
 
-Ctrl+E is the export chord. In the shortcut table it is Export. In Photo, that chord exports the developed image as PNG, because Photo’s job is the developed picture. In the other studios the chord takes the PNG path. The rest of the matrix is there for the deliveries PNG is not. Headless `--convert` writes `.oma`, `.svg`, `.png`, `.jpg` or `.jpeg`, `.psd`, `.psb`, `.pdf`, and `.ora`. Animated SVG and Lottie JSON are export writers beside that list. Layout can also export the selected frame as PNG, SVG, or HTML. HTML is a snapshot of the frame, not a website. It sits next to the matrix. It is not a secret eighth print format.
+There is **no native writer** for `.af`, `.afdesign`, `.afphoto`, `.afpub`, `.ai`, or `.xcf`. Installing the optional Affinity bridge only adds an importer; it never turns into an exporter.
 
-## What landed
+## Where
 
-The export set is PNG at 1×, 2×, and 3×, JPEG, SVG, animated SVG, Lottie JSON, layered PSD and PSB, PDF, and OpenRaster.
+Every interactive export runs from the active studio via `Ctrl+E` or the `File` menu, while Layout's single-screen snapshots live under `File → Export frame PNG / SVG / HTML`. You inspect rasterization fallbacks in `View → Document conversion notes`.
 
-PNG is the raster delivery, including the scaled variants when a screen needs 2× or 3×. JPEG is the other flat raster. SVG is the vector delivery. Project-font text in an SVG is drawn as outlines so the appearance survives a machine that does not have the kit. The `.oma` keeps the editable text. Animated SVG and Lottie JSON are the motion deliveries. File → Lottie is how motion comes back in. The JSON is how a Lottie player takes it out.
+From the terminal, headless conversion writes `.oma`, `.svg`, `.png`, `.jpg` or `.jpeg`, `.psd`, `.psb`, `.pdf`, and `.ora`:
 
-Layered PSD and PSB export is RGB, 8-bit, with separate layers. Vectors, native text, transformations, and effects the PSD writer cannot keep as live objects are rendered into their individual pixel layers. A supported color overlay can stay editable. Opaque canvas paper exports as a background layer. You can open that PSD in Photoshop and see layers. You edit the master in the `.oma` if the type has to change as type.
+```sh
+omadesign --convert poster.oma --output poster.pdf
+```
 
-PDF export writes pages, paths, raster images with alpha, opacity and blending, and optional-content layer metadata: names, order, visibility, and locks. Text becomes vector outlines. Gradients, masks, effects, and complex compositing render at document resolution into the affected layer or group. Unaffected vector layers stay editable paths. A rendered group becomes one named PDF layer. Hidden layers keep their visibility state. Backdrop-dependent pass-through can force a whole page to render. Every fallback writes a note. Fallback images are bounded: 64 megapixels each, 512 MiB total pixel budget.
+Same-file headless conversion is refused on purpose, so `--output` cannot overwrite the `.oma` master you still need.
 
-OpenRaster export follows the public 0.0.6 layout. Layers, `stack.xml`, a merged preview, and a thumbnail no larger than 256×256. Vector artwork renders per layer. A masked or effected group becomes one pixel layer. That archive is a way back to GIMP and to anything else that reads ORA. There is no `.xcf` writer.
+## When
 
-Layers a destination cannot carry may become individual pixel layers. The conversion notes describe those changes. Read them before you call the export the master.
+Finish your edits in the `.oma` and hit `Ctrl+S` first, then export only the delivery file the downstream tool actually opens:
 
-There is no native writer for `.af`, `.afdesign`, `.afphoto`, `.afpub`, or `.ai`. Hand Affinity a PDF, an SVG, or a PSD. Hand Illustrator a PDF or an SVG. Keep the `.oma`. The optional Affinity bridge is an importer. It does not grow an exporter because you installed it.
+- Hit `Ctrl+E` for a 1× PNG at document pixels (or developed full-res PNG in Photo), and use 2× or 3× PNG for Retina/HiDPI targets or JPEG when transparency is unnecessary.
+- Export SVG for web logos and verify project-font text converted to paths; edit copy back in `.oma` and re-export when wording changes.
+- Export PDF for press or Illustrator, then check `View → Document conversion notes` so you know which layers stayed live paths and which fell back to pixels.
+- Export PSD or PSB for Photoshop (knowing text becomes pixels in the output, as noted), OpenRaster or PSD for GIMP, and Lottie JSON or animated SVG to match your motion player.
+- Hand Affinity a PDF, SVG, or PSD, and hand Illustrator a PDF or SVG—never overwrite the original files you imported, because import never touched them.
 
-Layout’s frame export is File → Export frame PNG / SVG / HTML for the selected frame. Use it when the delivery is one screen, not the whole document matrix.
+## Why
 
-## In the hand
+Silent data loss wrecks production handoffs. When a destination format cannot natively represent a layer, group, or effect, Omadesign renders that layer into pixels and logs a conversion note rather than quietly dropping the effect and handing you a broken file that looks clean on the surface. Keeping `.oma` as the single editable source of truth and sticking to real compiled interchange writers—PDF, SVG, PSD, PSB, OpenRaster, Lottie, PNG, JPEG—means you always know what stayed live, what rasterized, and where to reopen tomorrow.
 
-Finish the edit in the `.oma`. Press Ctrl+S.
-
-For a bitmap at the document’s pixel size, press Ctrl+E. That is the PNG export. In Photo, Ctrl+E writes the developed PNG from the photo pipeline, full resolution, with crop and rotation. For a screen that needs a double-resolution asset, use the 2× PNG export. 3× is there for the same reason. JPEG when the channel has to be small and the image has no transparency to keep.
-
-For a logo on the web, export SVG. Open the SVG and confirm project-font words are paths. Edit the words in the `.oma`, then export again.
-
-For a press or for Illustrator, export PDF. Open View → Document conversion notes and read any fallback. The PDF page you rasterized on purpose is still a page. The live vectors that could stay vectors stayed. Send the PDF. Keep the `.oma`.
-
-For Photoshop, export PSD or PSB. You get RGB, 8-bit, layered. Text will be pixels in that file. The note says so. For GIMP, export OpenRaster or PSD. GIMP can open both. It will not receive a `.xcf` from this app.
-
-For motion, export Lottie JSON or animated SVG, matching the player you are handing it to.
-
-Same-file headless conversion is refused. `omadesign --convert poster.oma --output poster.pdf` writes a new path. Do not point `--output` at the `.oma` you still need.
-
-## The edge
-
-There is no native `.af*` writer and no native `.ai` writer. The matrix will not emit an Affinity document or an Illustrator document and call it interchangeable. PDF, SVG, and PSD are the interchange. The `.oma` is the file you reopen tomorrow.
-
-A layer the export format cannot keep becomes pixels, with a note. The writer will not drop the effect and leave you a clean file that lies about it.
-
-Press Ctrl+E for the PNG. Export PDF, SVG, or PSD when that is the file the other application can actually open.
+Which interchange format in your own handoff pipeline—PDF, layered PSD, SVG, or OpenRaster—causes the most silent surprises today?

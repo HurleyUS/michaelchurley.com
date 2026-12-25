@@ -83,6 +83,8 @@ describe("Home Page", () => {
     expect(html).toContain('href="mailto:');
     expect(html).toContain('href="tel:');
     expect(html).toContain('href="/book"');
+    expect(html).toContain('href="/wrapped/2026"');
+    expect(html).toContain("Replay 2026 Wrapped");
     expect(html).toContain('aria-label="Naarchy counts"');
     expect(html).toContain('alt=""');
     expect(html).toContain('aria-label="Book a meeting"');

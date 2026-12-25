@@ -1,19 +1,20 @@
 export const dynamic = "force-dynamic";
 
-import { ContainerBoxedCenter } from "@/components/layout/containers";
-import { Button } from "@/components/ui/button";
-import HeroABTest from "@/components/hero/hero-ab-test";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PiCalendarPlusLight } from "react-icons/pi";
 import BookingForm from "@/components/booking/booking-form";
 import BookingModal from "@/components/booking/booking-modal";
+import HeroABTest from "@/components/hero/hero-ab-test";
+import { ContainerBoxedCenter } from "@/components/layout/containers";
 import ProductHuntNaarchyBanner from "@/components/product-hunt-naarchy-banner";
 import ProductHuntOmadesignEmbed from "@/components/product-hunt-omadesign-embed";
+import { JsonLd } from "@/components/seo/json-ld";
+import { Button } from "@/components/ui/button";
+import { HomeWrappedTakeover } from "@/components/wrapped/home-wrapped-takeover";
 import { formatWorkDates, RESUME } from "@/lib/resume";
 import { PROFILE } from "@/lib/site-profile";
-import type { Metadata } from "next";
-import { JsonLd } from "@/components/seo/json-ld";
 import { profilePageSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -21,6 +22,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <>
+      <HomeWrappedTakeover />
       <JsonLd data={profilePageSchema()} />
       <section className="flex flex-col bg-gradient-to-b from-Base to-Crust static">
         <Image
@@ -76,6 +78,37 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </ContainerBoxedCenter>
+      </section>
+
+      <section
+        aria-labelledby="wrapped-replay-heading"
+        className="bg-gradient-to-r from-[#160a24] via-[#241016] to-[#0a1d1a] text-white border-y border-white/10"
+      >
+        <ContainerBoxedCenter
+          propsInner={{
+            className:
+              "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-md py-md w-full",
+          }}
+        >
+          <div className="space-y-1">
+            <h2
+              id="wrapped-replay-heading"
+              className="text-sm sm:text-base font-black tracking-tight text-white"
+            >
+              Michael C. Hurley 2026 Wrapped
+            </h2>
+            <p className="text-xs text-white/80">
+              7,517 local commits across 4 workstations, 9,758 GitHub contributions, 45+ releases,
+              553 X posts, and 2026 photos in a vertical scroll recap.
+            </p>
+          </div>
+          <Link
+            href="/wrapped/2026"
+            className="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-black no-underline hover:no-underline bg-[#1ed760] text-[#07110a] hover:bg-[#3be477] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Replay 2026 Wrapped →
+          </Link>
         </ContainerBoxedCenter>
       </section>
 
@@ -224,10 +257,10 @@ export default function Home() {
             <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary/10">
               <PiCalendarPlusLight className="w-8 h-8 text-primary" />
             </div>
-            <h2 className="font-black">Book a Meeting</h2>
+            <h2 className="font-black">Book a 30-Minute Call</h2>
             <p className="text-muted-foreground max-w-[32rem]">
-              Schedule a 30-minute call to discuss business opportunities, technology projects, or
-              collaboration ideas.
+              Pick a slot for technical SEO, AEO/GEO, web architecture, or local-first software
+              work. No sales deck, just the problem and how to ship past it.
             </p>
           </div>
           <div className="w-full bg-background rounded-lg p-lg border border-border shadow-sm">
@@ -249,10 +282,10 @@ export default function Home() {
           }}
         >
           <div className="flex flex-col items-center justify-start text-xs sm:text-center gap-md grow w-full">
-            <h2 className="font-black">Work with Michael</h2>
+            <h2 className="font-black">Work with Michael C. Hurley</h2>
             <p className="text-muted-foreground max-w-[32rem]">
-              Schedule a 30-minute call to discuss your project, business needs, or collaboration
-              opportunities.
+              Need search architecture that answer engines actually cite, or production software
+              that ships without agency drag? Book directly or text 828-593-1935.
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center p-md text-xs w-full max-w-[42rem] mx-auto gap-md">
               <Link href="/book" className="block border-gradient-animated">
@@ -264,7 +297,7 @@ export default function Home() {
               <Link href="tel:+18285931935" className="block border-gradient-animated">
                 <Button variant="secondary">Call or Text Me</Button>
               </Link>
-              <Link href="#contact" className="block">
+              <Link href="#book" className="block">
                 <Button variant="outline">Send a Message</Button>
               </Link>
             </div>

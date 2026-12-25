@@ -96,6 +96,6 @@ Private - All rights reserved
 
 ## Contact
 
-- Email: michaelhurley.pj@gmail.com
-- Phone: 828-307-3591
-- Website: https://michaelchurley.com
+- Email: michaelmonetized@gmail.com
+- Phone: 828-593-1935
+- Website: https://www.michaelchurley.com

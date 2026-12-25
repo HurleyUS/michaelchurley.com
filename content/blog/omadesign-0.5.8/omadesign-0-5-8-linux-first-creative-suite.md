@@ -8,61 +8,53 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-linux-first-creative-suite/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-linux-first-creative-suite/og.png
 ---
 
-## The habit
+Running a serious creative suite on Linux shouldn't require a Windows VM, a browser subscription, or polluting `/usr` on an immutable distro. Omadesign 0.5.8 installs cleanly into `~/.local` with one `curl` command, reads your desktop colors and fonts automatically, and bundles all five studios, offline templates, RAW decoding, and Lua 5.4.9 in one binary.
 
-The creative suite you already know how to use is a set of applications that, on Linux, has usually meant a VM, a second machine, or a web app in a browser tab. Illustrator, Photoshop, and InDesign are the muscle memory: pen, brush, frames, type, export. Affinity is the other suite people install when they want those jobs without that subscription, and its desktop builds have not been the thing you apt-get on the machine you actually work on. You want the letters, the layer stack, the RAW develop, and the timeline in a binary that installs into your home directory and runs on the glibc you already have.
+## Who
 
-You also want the chrome to look like the rest of the desktop. A creative tool with its own theme, fighting the colors you set this morning, is a second set of preferences you will never maintain.
+I built Omadesign for Linux builders, designers, photographers, and operators on Arch, Ubuntu 22.04+, Asahi Omarchy, Silverblue, Bazzite, NixOS, and SteamOS desktop who want Adobe-familiar muscle memory (`V`, `P`, `T`, `B`, `F1`) in a local-first native binary that respects home-directory installs and works offline.
 
-## The constraint
+## What
 
-The install target is `~/.local`. The public installer and `scripts/install.sh` put the binary in `~/.local/bin`, the desktop entry and MIME XML under `~/.local/share`, and the docs, skill, licenses, and plugin examples under `~/.local/share/omadesign`. Nothing is written to `/usr`. That is what makes the same line usable on Silverblue, Bazzite, NixOS, and SteamOS desktop, and on Omarchy, where `/usr` is not the place you drop a vendor tree. `$XDG_DATA_HOME` replaces `~/.local/share` when it is set. An isolated prefix exists for people packaging a copy. The default is home.
+The 0.5.8 release packages ship for both **ARM64** and **x86_64** with a **glibc 2.35** ceiling (honest validation note: the x86_64 binary was verified via QEMU against Ubuntu 22.04's glibc 2.35 rather than across every physical x86_64 GPU; machines below glibc 2.35 cannot run it):
 
-The binary has to run on glibc 2.35, which covers Ubuntu 22.04, current Arch, and Asahi Omarchy. ARM64 and x86_64 are both release archives. Lua, RAW, JPEG, and the C++ runtime pieces ship inside the package so Photo and plugins do not wait on a distro package name. Templates and the plugin guide have to work with the network cable unplugged, because a first launch that needs a CDN is not an install. It is a download with extra steps.
+- **Home-only install (`~/.local`)**: The public installer and `scripts/install.sh` place the binary in `~/.local/bin`, the single `omadesign.desktop` launcher and MIME XML (for `.oma` and `.omaphoto`) under `~/.local/share`, and offline docs, creation skill, Lua/Phosphor licenses, and plugin examples under `~/.local/share/omadesign` (`$XDG_DATA_HOME` overrides `~/.local/share`; preferences live in `~/.config/omadesign` or `$XDG_CONFIG_HOME`; recovery swaps live in `~/.local/share/omadesign`; an isolated prefix option exists for packagers). **Zero files are written to `/usr`.**
+- **Self-contained runtime**: Lua 5.4.9, RAW decoding, JPEG, and C++ runtime components ship inside the archive alongside all 52 vector templates, Layout starters, and the `studio-starter` plugin—nothing phones home to a CDN or asks you to `apt-get` an interpreter. Reinstalling preserves any edits you made under `plugins/org.omadesign.studio-starter`.
+- **Native desktop chrome**: Reads colors in order from `~/.local/state/omarchy/current/theme/colors.toml`, then `~/.config/omarchy/themes/<current>/colors.toml`, falling back to the stock Omarchy palette—with no separate in-app light/dark toggle fighting your system. UI font resolves from `omarchy font current`, then fontconfig `sans-serif`, overridable via `OMADESIGN_FONT=/path/to/font.ttf`. Icons use Phosphor Light.
+- **Five personas & local brand kits**: Design, Layout, Pixel, Photo (non-destructive `.omaphoto` sidecars beside camera RAWs), and Motion share one binary, with project brand kits stored locally as `.omacolors`, `.omatype`, and `.omabrand/`. Cloud sign-in is strictly optional.
+- **Title bar & self-update**: The persistent **omadesign** title-bar menu exposes **Config**, **Update**, **About** (`0.5.8`), and **Docs** (opens the website online while offline docs stay in `~/.local/share/omadesign/docs` and `--agent-docs`). Confirmed updates run the official installer, wait for in-flight work, write a local recovery snapshot, and restart restoring your open documents and photo adjustments.
 
-## What landed
+## Where
 
-```sh
-curl -fsSL https://omadesign.app/install | sh
-```
-
-That resolves the current release, checks the archive, and installs. If `omadesign` is not on `PATH`, run `~/.local/bin/omadesign` or add `~/.local/bin` to `PATH`. One `omadesign.desktop` launcher remains. `.oma` and `.omaphoto` can point at it. Preferences live in `~/.config/omadesign`, or `$XDG_CONFIG_HOME`. Recovery swaps live in `~/.local/share/omadesign`.
-
-0.5.8 is the release this package line installs as current. The archives are ARM64 and x86_64. Both report 0.5.8 and need no glibc newer than 2.35. The x86_64 executable was tested through QEMU against Ubuntu 22.04's glibc, not on a physical x86_64 GPU. Lua 5.4.9 is in the binary. Studio starter, the offline docs, the creation skill, and the Lua and Phosphor licenses are in the archive. Reinstalling preserves a plugin you already edited under `plugins/org.omadesign.studio-starter`.
-
-On launch the chrome reads, in order, `~/.local/state/omarchy/current/theme/colors.toml`, then `~/.config/omarchy/themes/<current>/colors.toml`, then the stock Omarchy palette if neither is there. UI type is `omarchy font current`, then fontconfig `sans-serif`. Override with `OMADESIGN_FONT=/path/to/font.ttf`. Icons are Phosphor Light. The welcome screen uses that palette. There is no in-app light/dark switch. The title bar stays visible. **omadesign** in that bar opens Config, Update, About, and Docs. About shows the version. Update checks the channel and, when you confirm, runs the official installer, waits for work in progress, writes a local recovery snapshot, and restarts with the same documents and photo adjustments.
-
-The five personas are the suite. Design, Layout, Pixel, Photo, Motion. `V`, `P`, `T`, and `B` are the letters. `F1` is the rest. Fifty-two vector templates and the Layout starters ship with the app and open offline. Photo decodes RAW without an external converter. Plugins run without a second runtime. The brand kit is `.omacolors`, `.omatype`, and `.omabrand/` in the project folder. Cloud sign-in is there when you push a snapshot, and the file opens without it.
-
-`omadesign --version` prints the build. `omadesign --agent-docs manual` prints the manual baked into it. `omadesign --list-plugins` works with no window.
-
-## In the hand
-
-On a machine that does not have the app:
+Install directly into your home directory and launch:
 
 ```sh
 curl -fsSL https://omadesign.app/install | sh
 ~/.local/bin/omadesign
 ```
 
-The welcome screen is the file browser plus the creation buttons. Click **+ Vector**. Press `R`, `P`, `T`. The colors on the chrome match the Omarchy theme you are already using. The icons are the Phosphor set, not a private metaphor you have to learn.
-
-Open **+ Photo** and a RAW file if you have one. Grade it. `Ctrl+S` writes a `.omaphoto` beside it and leaves the camera file alone. Place into the poster when you want pixels in the `.oma`.
-
-Open **Plugins → Manage plugins**. Studio starter is there on a first install. Run one action. `Ctrl+Z`. If you are on a train, read the API with:
+Add `~/.local/bin` to your `PATH` if it is not already there. From the shell (even offline on a train), inspect version, bundled docs, and plugins headlessly:
 
 ```sh
+omadesign --version
+omadesign --agent-docs manual
 omadesign --agent-docs plugins
+omadesign --list-plugins
 ```
 
-The title-bar Docs item opens the website when you have a network and you want it. The share folder is the copy that installed with you.
+Release archives and checksums for both architectures are also published if you want to inspect before installing.
 
-Click **omadesign → Update** when a newer package exists and you want it. Confirm. The installer runs. Your open documents come back. The plugin folder you edited is still the plugin folder.
+## When
 
-If you are checking a box without installing over your live copy, the archives and checksums are on the release. Both architectures. The installer is the path that puts them in `~/.local` and stops there.
+Go from a fresh Linux machine to working files in under two minutes:
 
-## The edge
+1. Run `curl -fsSL https://omadesign.app/install | sh` and launch `~/.local/bin/omadesign`.
+2. Click **+ Vector** and draw with `R`, `P`, and `T` on chrome that already matches your Omarchy theme.
+3. Click **+ Photo**, open a RAW file, grade it, press `Ctrl+S` to write `.omaphoto` beside the untouched original, and place into your `.oma` poster when ready.
+4. Open **Plugins → Manage plugins** to test Studio starter (`Ctrl+Z` undoes actions cleanly), and later use **omadesign → Update** when a newer build drops without losing open documents or customized plugins.
 
-The installer writes nothing to `/usr`. A machine that cannot run glibc 2.35 cannot run this binary. The x86_64 build's published check is QEMU against glibc 2.35, not a claim about every GPU. Templates do not fetch themselves. Lua does not come from the distro. Docs in the title bar open the site. The offline pages are `--agent-docs` and `~/.local/share/omadesign/docs`. Sign-in is not required to draw, grade, or animate.
+## Why
 
-Run `curl -fsSL https://omadesign.app/install | sh`, then `~/.local/bin/omadesign`.
+A creative suite that demands root writes to `/usr`, breaks on system Lua upgrades, or refuses to open templates without Wi-Fi fails the core promise of Linux ownership. Bundling Lua, RAW codecs, offline docs, and templates into a single `~/.local` glibc-2.35 package puts the whole studio cleanly inside your home directory where you control it.
+
+Which Linux distro and window manager are you running your creative tools on right now, and has immutable `/usr` ever blocked an app you wanted to install?

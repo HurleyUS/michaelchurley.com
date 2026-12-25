@@ -8,66 +8,43 @@ video: /blog/omadesign-0-5-8/omadesign-0-5-8-mask-invert-apply/film.mp4
 coverImage: /blog/omadesign-0-5-8/omadesign-0-5-8-mask-invert-apply/og.png
 ---
 
-## The habit
+Half the time you build a mask off a selection, you selected the background when you meant the subject. In Omadesign 0.5.8, **Invert mask**, **Remove mask**, and **Apply to pixels** give you clean control over mask coverage—with single-step undo even after baking pixels, and placed-image masks that stay locked to your photo through every move, scale, and rotation.
 
-You build the mask the long way, then you need the opposite. Photoshop's Invert on a mask thumbnail flips black and white in place. The hide becomes the show. You use it constantly on a selection you made of the background when you meant the subject. Remove Layer Mask, the one that says "without applying," throws the mask away and leaves the picture whole. Apply Layer Mask commits the coverage into the pixels and deletes the mask thumbnail. You do that when the cutout is done and you want a single buffer.
+## Who
 
-The habit you want from Apply is one undo that restores both the baked pixels and the mask. The bake and the removal of the mask are one edit.
+I built these mask operations for retouchers, product designers, and illustrators refining cutouts on pixel and vector layers who want fast mask inversion, risk-free removal, reversible raster baking, and masks that travel with transformed photographs.
 
-Placed art makes the other demand. You mask a photograph, then you scale it, rotate it, move it. The mask has to stick to the picture. A mask that stays in document space while the photo moves is a hole in the wrong place. The coverage follows position, scale, and rotation.
+## What
 
-## The constraint
+Once a layer carries a mask, the mask menu exposes four commands—**Paint mask**, **Invert mask**, **Apply to pixels**, and **Remove mask**—each enforcing strict non-destructive boundaries:
 
-Until Apply, the color stays intact. That is the whole reason the mask is a second buffer in the `.oma`. Invert flips values in that buffer. It does not touch the picture. Remove drops the buffer. The status line says "Mask removed · pixels preserved." The layer looks fully revealed because nothing is hiding it anymore, and the samples were never deleted.
+- **Invert mask**: Flips coverage in place (`255` minus each pixel's mask value, including previously erased transparent mask samples inverting to white) while leaving underlying color pixels completely untouched (`"Mask inverted"`). One `Ctrl+Z` restores prior coverage.
+- **Remove mask**: Drops the mask buffer and reveals the untouched layer (`"Mask removed · pixels preserved"`). `Ctrl+Z` puts the mask right back.
+- **Apply to pixels (pixel layers only)**: Multiplies pixel alpha by mask coverage and removes the mask as one batched edit, so `Ctrl+Z` restores **both** the pre-bake pixel buffer and the editable mask together (`Redo` bakes again in one step). Useful before running **Trace** when you want Trace to read baked alpha.
+  - **Vector refusal**: Asking Apply on a vector layer refuses to flatten your logo (`"Apply is available for pixel layers; vector masks stay editable"`), with `.oma` format 6 guarding documents that contain object masks from silent stripping in older builds.
+  - **Dimension and lock checks**: Refuses mismatched buffer dimensions (`"Mask size does not match its pixel layer"`) and refuses locked layers until you unlock the row.
+- **Placed-image transform lock**: Masks on placed photographs follow position, scale, and rotation (`V` drag, corner scale, top rotate handle) automatically so cutouts stay glued to the subject instead of drifting in document coordinates. (Note: dragging a masked placed image onto a Layout frame converts it to an image fill and bakes the mask into fill alpha—a separate drop command whose `Ctrl+Z` restores the image layer and editable mask together.)
+- **Tool & export alignment**: Heal (`Shift+J`) and Clone (`J`) still require switching **Paint on** back to **Pixels** after inverting a mask—they never blend color into a mask buffer. SVG export agrees with the canvas across invert, remove, and apply on luminance, alpha, placement, mirroring, and mask-before-effects ordering.
 
-Apply is the bake. It multiplies the pixel alpha by the mask's coverage, then removes the mask, as one batched edit. `Ctrl+Z` restores both the previous pixels and the previous mask. You can bake, hate it, and be back in the paintable mask in one step. You do not reconstruct the mask from memory.
+## Where
 
-Apply is for pixel layers. A vector layer's mask stays editable. Ask Apply there and the status line says "Apply is available for pixel layers; vector masks stay editable." The paths remain paths. The mask remains a mask. Format 6 still protects that file from older builds that would drop object masks on load. You do not bake a logo to pixels as the price of saving.
+Trigger **Invert mask**, **Apply to pixels**, and **Remove mask** from the layer's right-click **Mask** menu or the Pixel inspector's mask actions menu once a mask exists on the selected layer.
 
-A mask that does not match the pixel layer's width, height, or buffer length is refused. "Mask size does not match its pixel layer." No partial bake. A locked layer is refused. You unlock the row, then you bake, if baking is actually what you want.
+## When
 
-Placed image masks follow the image's position, scale, and rotation. Move the photo, the coverage moves. Scale it, the coverage scales. Rotate it, the coverage rotates. The original pixels remain intact until Apply, and Apply itself is undoable. SVG export agrees with the canvas on mask luminance, alpha, placement, mirroring, and the order that puts the mask before effects. What you see is what the SVG carries. The `.oma` still has the live mask if you have not applied it.
+Handle the four most common cutout moments in one sequence:
 
-Healing and clone do not run while Paint on is Mask. Choose Pixels first. Invert and Apply are mask commands. They are not brushes. Invert, switch to Pixels, then heal the revealed image. The tools will not blend color into the mask buffer.
-
-## What landed
-
-The mask menu, once a mask exists, lists Paint mask, Invert mask, Apply to pixels, and Remove mask. Apply to pixels enables for a layer that has pixel data. On a vector layer the item does not run the bake.
-
-Invert mask flips coverage. The amount at each pixel becomes 255 minus that amount, including pixels whose alpha had been erased, so a transparent mask sample inverts to white. The status line says "Mask inverted." The picture's color samples are the same samples. Only the hide flipped. Undo returns the previous coverage.
-
-Remove mask deletes the mask buffer and leaves the layer revealed. "Mask removed · pixels preserved." Undo puts the mask back. Use this when the experiment failed and you want the original layer, not a baked compromise.
-
-Apply to pixels writes the coverage into the pixel alpha and clears the mask in the same history step. The visual result matches what you saw. The difference is structural. There is no mask left to paint. `Ctrl+Z` restores the pre-bake pixels and the mask together. Redo bakes again. One step each way.
-
-Placed images keep that mask glued to the transform. Drag the image with `V`. Rotate the top handle. Scale a corner. The hole stays on the eye, or the product, or whatever you masked. It does not stay behind on the artboard. A frame that then swallows the placed image as an image fill bakes an existing layer mask into the fill's alpha. That is a different command, the drop onto a frame. Undo of that drop restores the image layer and the editable mask. Apply, by contrast, is the explicit menu item. Know which one you fired.
-
-Trace on the pixel layer is how a cutout becomes vectors. Apply first if Trace should see the baked alpha. Leave the mask editable if you still want the coverage as its own buffer. The bake's undo is the way back while that step is the last one.
-
-SVG and the canvas stay in agreement after invert, after remove, and after apply. Save the project after any of them. The `.oma` has the post-edit truth. Format 6 remains the guard when object masks are still in the file. A baked pixel layer with no remaining object mask is ordinary pixels in the project. You can still save, and you can still undo back to the mask while that step is in the session history.
-
-## In the hand
-
-You selected the background by accident and turned it into a mask. The subject is hidden. The room is visible. Open the mask menu.
-
-```
+```text
 Invert mask
 ```
 
-The subject returns. The room drops out. Paint a repair if the edge is messy. You are still on an editable mask. The pixels underneath are still the full photograph.
+1. **Selected background by mistake**: Convert selection to mask, then click **Invert mask** so the subject returns and the room disappears—color pixels stay intact while you touch up edges.
+2. **Bad cutout**: Click **Remove mask** (`"Mask removed · pixels preserved"`) to recover the full untouched frame and build a cleaner selection.
+3. **Final single-buffer bake**: Confirm the edge on a pixel layer, click **Apply to pixels**, and test `Ctrl+Z` to see both original pixels and editable mask come back together before re-applying and saving (`Ctrl+S`).
+4. **Transform a masked photo**: Select the placed product shot with `V`, rotate `30` degrees, scale down, and position—the mask stays locked to the product with zero re-brushing. Switch **Paint on** to **Pixels** before using `Shift+J` or `J`.
 
-Wrong cutout entirely. Remove mask. The status line confirms the pixels were preserved. The whole frame of the photo is back. Make a better selection. From selection. Continue.
+## Why
 
-The cutout is approved and you want one buffer. Paint on: you are looking at the mask, the edge is right. Apply to pixels. The mask item leaves the inspector. The alpha of the layer holds the hole. `Ctrl+Z`. The mask is back, and the pixels are back to the pre-bake buffer. You are certain. Apply to pixels again. Save.
+Baking a mask shouldn't feel like stepping off a cliff, and rotating a masked photograph shouldn't detach the cutout from the subject. Making **Apply to pixels** an atomic, single-undo operation—while refusing to secretly flatten vector masks and preserving color samples on every invert or remove—keeps cutouts fast and reversible inside `.oma`.
 
-A placed product shot, masked, needs to sit at 30 degrees. Select it. Rotate the handle. The mask rotates with it. Scale it down. The mask scales with it. You do not re-brush the silhouette after the transform. Nudge it into the layout. The hole stays on the product.
-
-If Apply is disabled or the status line mentions vector masks, you are on artwork, not on a pixel layer. Leave it editable, or rasterize by a path you intend, on a pixel layer, and mask that. Do not expect Apply to flatten the logo as a favor.
-
-Choose Pixels before Shift+J or `J`. Invert does not change that rule. A mask you inverted is still a mask. Healing still wants the color buffer.
-
-## The edge
-
-Apply to pixels refuses to be a one-way door inside the session. One undo restores the pixels and the mask together. It also refuses vector layers. Those masks stay editable. "Apply is available for pixel layers; vector masks stay editable."
-
-Remove refuses to damage samples. The mask goes away. The layer you had before any hiding is the layer you see. Invert refuses to touch color. It flips coverage only. Placed-image coverage refuses to stay behind when you move, scale, or rotate. It follows the picture.
+When a cutout is finalized, do you usually leave the layer mask live indefinitely or bake it with **Apply to pixels** to keep the layer clean for tracing and export?
