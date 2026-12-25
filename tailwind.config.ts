@@ -334,10 +334,6 @@ const config: Config = {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-    colors: {
-      ...colors,
-      ...Catppuccin,
-    },
     extend: {
       backgroundImage: {
         "gradient-radial": "radial-gradient(closest-side, var(--tw-gradient-stops))",
@@ -346,6 +342,21 @@ const config: Config = {
       },
       spacing: { ...sizes },
       colors: {
+        ...colors,
+        ...Catppuccin,
+        arcade: {
+          bg: "var(--arcade-bg)",
+          surface: "var(--arcade-surface)",
+          surface2: "var(--arcade-surface-2)",
+          ink: "var(--arcade-ink)",
+          muted: "var(--arcade-muted)",
+          border: "var(--arcade-border)",
+          shadow: "var(--arcade-shadow)",
+          amber: "var(--arcade-amber)",
+          magenta: "var(--arcade-magenta)",
+          cyan: "var(--arcade-cyan)",
+          green: "var(--arcade-green)",
+        },
         Rosewater: "var(--Rosewater)",
         Flamingo: "var(--Flamingo)",
         Pink: "var(--Pink)",
@@ -418,7 +429,10 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-max)"],
+        sans: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        pixel: ["var(--font-pixel)", "var(--font-mono)", "monospace"],
+        arcade: ["var(--font-arcade)", "var(--font-pixel)", "monospace"],
       },
       fontSize: {
         xs: [sizes.xs, { lineHeight: "1.382em" }],
@@ -493,9 +507,9 @@ const config: Config = {
         ],
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "0px",
+        md: "0px",
+        sm: "0px",
       },
     },
   },

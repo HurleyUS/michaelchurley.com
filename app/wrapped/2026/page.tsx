@@ -7,12 +7,12 @@ import { breadcrumbSchema } from "@/lib/structured-data";
 export const metadata: Metadata = {
   title: { absolute: "Michael C. Hurley 2026 Wrapped" },
   description:
-    "Michael C. Hurley's 2026 Wrapped: 7,517 local commits across 4 machines, 9,758 GitHub contributions, 45+ releases, 249 blog posts in 2026, 113 nightlies, 553 X posts, and 2026 photos.",
+    "Michael C. Hurley's chronological 2026 Wrapped timeline: 14 family & personal milestones from Canton, NC to Venice Beach, 20 family photos, 7,517 local commits across 4 machines, 9,758 GitHub contributions, 45+ releases, and 553 X posts.",
   alternates: { canonical: "/wrapped/2026" },
   openGraph: {
     title: "Michael C. Hurley 2026 Wrapped",
     description:
-      "The Fleet Builder's 2026 year in review — 4 workstations, native Rust suites, web platforms, AI orchestration, X highlights, and 2026 photos.",
+      "Jan to Dec 2026 in 8-bit timeline form — China, Lilu, Easton, Eli, Venice FL anniversary, 20 family photos, 7,517 local commits across 4 workstations, and 45+ releases.",
     url: `${SITE_URL}/wrapped/2026`,
     siteName: PROFILE.name,
     type: "website",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Michael C. Hurley 2026 Wrapped",
     description:
-      "7,517 local commits across 4 machines, 9,758 GitHub contributions, 45+ releases, 249 blog posts in 2026, 553 X posts.",
+      "Jan–Dec 2026 timeline: 14 family milestones, 20 family photos, 7,517 local commits across 4 machines, 9,758 GitHub contributions, 45+ releases.",
     site: "@michaelh_rley",
     creator: "@michaelh_rley",
     images: ["/wrapped-2026/og.png"],

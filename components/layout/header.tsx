@@ -1,18 +1,43 @@
-import Logo from "@/components/ui/logo";
+import Link from "next/link";
 import MenuTop from "@/components/ui/menu-top";
-import { ContainerBoxed } from "./containers";
 
 export default async function Header() {
   return (
-    <div className="w-full z-50 sticky top-0 left-0 right-0 pointer-events-none">
-      <ContainerBoxed>
-        <header className="pointer-events-auto flex flex-col items-stretch justify-center text-foreground m-xs md:-mx-md rounded-md shadow-2xl backdrop-blur-md bg-Latte-Base/90 dark:bg-Mocha-Base/80">
-          <div className="flex items-center justify-between gap-md p-xs w-full grow rounded-md bg-gradient-to-b from-Latte-Base/95 dark:from-Mocha-Base/90 to-Latte-Crust/95 dark:to-Mocha-Crust/90 shadow-inner shadow-white-600/30">
-            <Logo multiplier={0.5} />
-            <MenuTop />
-          </div>
-        </header>
-      </ContainerBoxed>
+    <div className="sticky top-0 left-0 right-0 z-50 w-full border-b-2 border-[var(--arcade-border)] bg-[var(--arcade-bg)]/95 backdrop-blur-sm">
+      <header className="mx-auto flex w-full max-w-[1170px] items-center justify-between gap-4 px-4 py-3 text-foreground">
+        <Link
+          href="/"
+          className="group inline-flex items-center gap-2.5 no-underline hover:no-underline shrink-0"
+          aria-label="Michael C. Hurley — Home"
+        >
+          {/* Crisp 8-bit Blue Ridge Arcade emblem */}
+          <span
+            aria-hidden="true"
+            className="grid h-8 w-8 grid-cols-4 grid-rows-4 border-2 border-[var(--arcade-amber)] bg-[#0a0914] p-1 shadow-[2px_2px_0_var(--arcade-shadow)] transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5"
+          >
+            <span className="bg-[#ffb000]" />
+            <span className="bg-transparent" />
+            <span className="bg-transparent" />
+            <span className="bg-[#ffb000]" />
+            <span className="bg-[#ff7b29]" />
+            <span className="bg-[#ff7b29]" />
+            <span className="bg-[#ff7b29]" />
+            <span className="bg-[#ff7b29]" />
+            <span className="bg-[#ff2e88]" />
+            <span className="bg-transparent" />
+            <span className="bg-transparent" />
+            <span className="bg-[#ff2e88]" />
+            <span className="bg-[#00e5ff]" />
+            <span className="bg-transparent" />
+            <span className="bg-transparent" />
+            <span className="bg-[#00e5ff]" />
+          </span>
+          <span className="font-pixel text-sm sm:text-base font-bold tracking-wider text-foreground group-hover:text-[var(--arcade-amber)] transition-colors">
+            M.C. HURLEY
+          </span>
+        </Link>
+        <MenuTop />
+      </header>
     </div>
   );
 }

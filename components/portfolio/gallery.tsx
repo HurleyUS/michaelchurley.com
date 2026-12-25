@@ -188,15 +188,15 @@ export default function Gallery({ pieces, kind }: { pieces: Piece[]; kind?: stri
           data-kind="all"
           onClick={() => setKind("all")}
           className={cn(
-            "rounded-full px-3 py-1 text-sm transition-colors",
+            "border-2 px-3 py-1.5 font-pixel text-xs uppercase tracking-wider shadow-[3px_3px_0_var(--arcade-shadow)] transition-colors",
             selected === "all"
-              ? "bg-primary text-primary-foreground"
-              : "bg-muted text-muted-foreground hover:text-foreground",
+              ? "border-[var(--arcade-amber)] bg-[var(--arcade-amber)] text-[var(--arcade-amber-ink)] font-bold"
+              : "border-[var(--arcade-border)] bg-[var(--arcade-surface)] text-foreground hover:border-[var(--arcade-amber)] hover:text-[var(--arcade-amber)]",
           )}
           aria-pressed={selected === "all"}
         >
           All
-          <span className="ml-1 text-xs opacity-70">{pieces.length}</span>
+          <span className="ml-1.5 text-[10px] opacity-80">{pieces.length}</span>
         </button>
         {CATEGORIES.map((category) => {
           const count = pieces.filter((p) => p.category === category.id).length;
@@ -208,15 +208,15 @@ export default function Gallery({ pieces, kind }: { pieces: Piece[]; kind?: stri
               data-kind={category.id}
               onClick={() => setKind(category.id)}
               className={cn(
-                "rounded-full px-3 py-1 text-sm transition-colors",
+                "border-2 px-3 py-1.5 font-pixel text-xs uppercase tracking-wider shadow-[3px_3px_0_var(--arcade-shadow)] transition-colors",
                 selected === category.id
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:text-foreground",
+                  ? "border-[var(--arcade-amber)] bg-[var(--arcade-amber)] text-[var(--arcade-amber-ink)] font-bold"
+                  : "border-[var(--arcade-border)] bg-[var(--arcade-surface)] text-foreground hover:border-[var(--arcade-amber)] hover:text-[var(--arcade-amber)]",
               )}
               aria-pressed={selected === category.id}
             >
               {category.label}
-              <span className="ml-1 text-xs opacity-70">{count}</span>
+              <span className="ml-1.5 text-[10px] opacity-80">{count}</span>
             </button>
           );
         })}
@@ -228,8 +228,10 @@ export default function Gallery({ pieces, kind }: { pieces: Piece[]; kind?: stri
         </div>
       ) : (
         sections.map((section) => (
-          <section key={section.id} className="flex flex-col gap-md">
-            <h2 className="text-lg font-bold">{section.label}</h2>
+          <section key={section.id} className="flex w-full flex-col gap-md">
+            <h2 className="font-pixel text-lg font-bold text-[var(--arcade-amber)]">
+              {section.label}
+            </h2>
             <div className={gridFor(section.id)}>
               {section.items.map((piece) => (
                 <button
@@ -240,7 +242,7 @@ export default function Gallery({ pieces, kind }: { pieces: Piece[]; kind?: stri
                   onMouseLeave={() => setHoverId((id) => (id === piece.id ? null : id))}
                   onFocus={() => setHoverId(piece.id)}
                   onBlur={() => setHoverId((id) => (id === piece.id ? null : id))}
-                  className="group relative overflow-hidden rounded-lg border bg-card text-left transition-shadow hover:shadow-lg"
+                  className="group arcade-card arcade-card-interactive relative overflow-hidden text-left"
                 >
                   <Media
                     piece={piece}
@@ -261,7 +263,7 @@ export default function Gallery({ pieces, kind }: { pieces: Piece[]; kind?: stri
       )}
 
       <Dialog open={picked !== null} onOpenChange={(open) => !open && setPicked(null)}>
-        <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden rounded-none p-0 sm:h-auto sm:max-h-[92dvh] sm:w-[min(96vw,80rem)] sm:rounded-lg">
+        <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-2 border-[var(--arcade-amber)] bg-[var(--arcade-bg)] p-0 shadow-[8px_8px_0_var(--arcade-shadow)] sm:h-auto sm:max-h-[92dvh] sm:w-[min(96vw,80rem)]">
           {picked ? (
             <>
               <div className="flex items-start justify-between gap-4 px-6 pb-2 pr-14 pt-6">
@@ -323,7 +325,7 @@ export default function Gallery({ pieces, kind }: { pieces: Piece[]; kind?: stri
                     <button
                       type="button"
                       aria-label="Previous"
-                      className="absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border bg-background/80 text-lg backdrop-blur-sm"
+                      className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center border-2 border-[var(--arcade-border)] bg-[var(--arcade-surface)]/92 text-lg text-foreground shadow-[3px_3px_0_var(--arcade-shadow)] hover:border-[var(--arcade-amber)] hover:text-[var(--arcade-amber)]"
                       onClick={() => go(-1)}
                     >
                       <PiCaretLeftLight />
@@ -331,7 +333,7 @@ export default function Gallery({ pieces, kind }: { pieces: Piece[]; kind?: stri
                     <button
                       type="button"
                       aria-label="Next"
-                      className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border bg-background/80 text-lg backdrop-blur-sm"
+                      className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center border-2 border-[var(--arcade-border)] bg-[var(--arcade-surface)]/92 text-lg text-foreground shadow-[3px_3px_0_var(--arcade-shadow)] hover:border-[var(--arcade-amber)] hover:text-[var(--arcade-amber)]"
                       onClick={() => go(1)}
                     >
                       <PiCaretRightLight />

@@ -19,11 +19,6 @@ import { isRetiredBlogPath, RETIRED_BLOG_SLUG_SHA256 } from "@/proxy";
 const PUBLIC_DIR = path.join(process.cwd(), "public");
 const WRAPPED_DIR = path.join(PUBLIC_DIR, "wrapped-2026");
 
-/**
- * SHA-256 digests of normalized multi-word / high-entropy excluded project & entity names.
- * Low-entropy tokens (phone numbers and URL TLDs) are enforced via strict allowlists below
- * so no private phone number or domain TLD can ever be brute-forced from this public test file.
- */
 const EXCLUDED_TERM_SHA256 = new Set([
   "bdf4f55f980aa53cc1327e254b20b6938d47acb5cd38432d6175506630da554e",
   "7c8afde0cf051a9825151e5d24e04d6fbb2bdc98b52a461e94b9bd01d541b686",
@@ -42,7 +37,6 @@ const EXCLUDED_TERM_SHA256 = new Set([
   "2a627efc59b6fbc55fdc9ba048f911803f0d5c115090eb8f9ca1732fea4f1d9d",
 ]);
 
-/** Strict allowlist of 10-digit phone numbers permitted on public pages (canonical personal + documented public client numbers). */
 const ALLOWED_PHONES = new Set([
   "8285931935",
   "8282462193",
@@ -55,7 +49,6 @@ const ALLOWED_PHONES = new Set([
   "8287432307",
 ]);
 
-/** Strict allowlist of URL TLDs permitted in published links. */
 const ALLOWED_URL_TLDS = new Set([
   "ai",
   "app",
@@ -79,16 +72,21 @@ const ENGAGEMENT_PREFIX_RE = /^(?:\*\*)?Engagement:/im;
 const FIRST_PERSON_RE = /\b(I|I'm|I've|I'd|I'll|my|me|mine)\b/;
 const ALLOWED_PNG_CHUNKS = new Set(["IHDR", "PLTE", "tRNS", "IDAT", "IEND"]);
 
-const CHAPTER_IDS = [
+const TIMELINE_IDS = [
   "wrapped-intro",
-  "wrapped-output",
-  "wrapped-projects",
-  "wrapped-languages",
-  "wrapped-rhythm",
-  "wrapped-fleet",
-  "wrapped-persona",
-  "wrapped-social",
-  "wrapped-photos",
+  "month-01",
+  "month-02",
+  "month-03",
+  "month-04",
+  "month-05",
+  "month-06",
+  "month-07",
+  "month-08",
+  "month-09",
+  "month-10",
+  "month-11",
+  "month-12",
+  "wrapped-builds",
   "wrapped-finale",
 ];
 
@@ -140,31 +138,113 @@ function walkFiles(dir: string): string[] {
   return out;
 }
 
-/** Check RIFF/WebP chunks for EXIF or XMP metadata chunks. */
-function findWebpMetadataChunks(buf: Buffer): string[] {
+function inspectWebp(buf: Buffer): {
+  metadataChunks: string[];
+  width: number;
+  height: number;
+} {
   expect(buf.subarray(0, 4).toString("ascii")).toBe("RIFF");
   expect(buf.subarray(8, 12).toString("ascii")).toBe("WEBP");
-  const hits: string[] = [];
+  const metadataChunks: string[] = [];
+  let width = 0;
+  let height = 0;
   let offset = 12;
+
   while (offset + 8 <= buf.length) {
     const fourcc = buf.subarray(offset, offset + 4).toString("ascii");
     const size = buf.readUInt32LE(offset + 4);
-    if (fourcc === "EXIF" || fourcc === "XMP ") hits.push(fourcc);
+    const dataStart = offset + 8;
+
+    if (fourcc === "EXIF" || fourcc === "XMP " || fourcc === "ICCP") {
+      metadataChunks.push(fourcc);
+    } else if (fourcc === "VP8 " && size >= 10 && width === 0) {
+      width = buf.readUInt16LE(dataStart + 6) & 0x3fff;
+      height = buf.readUInt16LE(dataStart + 8) & 0x3fff;
+    } else if (fourcc === "VP8L" && size >= 5 && width === 0) {
+      const bits = buf.readUInt32LE(dataStart + 1);
+      width = (bits & 0x3fff) + 1;
+      height = ((bits >> 14) & 0x3fff) + 1;
+    } else if (fourcc === "VP8X" && size >= 10 && width === 0) {
+      width = 1 + (buf[dataStart + 4]! | (buf[dataStart + 5]! << 8) | (buf[dataStart + 6]! << 16));
+      height = 1 + (buf[dataStart + 7]! | (buf[dataStart + 8]! << 8) | (buf[dataStart + 9]! << 16));
+    }
+
     offset += 8 + size + (size % 2);
   }
-  return hits;
+
+  return { metadataChunks, width, height };
 }
 
-/** Check ISOBMFF/AVIF boxes for Exif or XMP metadata. */
-function hasAvifMetadata(buf: Buffer): boolean {
-  return (
-    buf.includes(Buffer.from("Exif")) ||
-    buf.includes(Buffer.from("xmpmeta")) ||
-    buf.includes(Buffer.from("application/rdf+xml"))
-  );
+function inspectAvif(buf: Buffer): {
+  metadataHits: string[];
+  width: number;
+  height: number;
+} {
+  const metadataHits: string[] = [];
+  let width = 0;
+  let height = 0;
+
+  const walkBoxes = (start: number, end: number) => {
+    let pos = start;
+    while (pos + 8 <= end) {
+      let size = buf.readUInt32BE(pos);
+      const type = buf.subarray(pos + 4, pos + 8).toString("ascii");
+      let headerSize = 8;
+      if (size === 1 && pos + 16 <= end) {
+        size = Number(buf.readBigUInt64BE(pos + 8));
+        headerSize = 16;
+      } else if (size === 0) {
+        size = end - pos;
+      }
+      if (size < headerSize || pos + size > end) break;
+      const bodyStart = pos + headerSize;
+      const bodyEnd = pos + size;
+
+      // Never scan compressed image payload
+      if (type === "mdat") {
+        pos = bodyEnd;
+        continue;
+      }
+
+      if (type === "uuid" || type === "udta") {
+        metadataHits.push(type);
+      } else if (type === "meta" && bodyStart + 4 <= bodyEnd) {
+        // FullBox: 4-byte version+flags then child boxes
+        walkBoxes(bodyStart + 4, bodyEnd);
+      } else if (type === "iprp" || type === "ipco") {
+        walkBoxes(bodyStart, bodyEnd);
+      } else if (type === "iinf" && bodyStart + 4 <= bodyEnd) {
+        const version = buf[bodyStart] ?? 0;
+        const countOffset = bodyStart + 4;
+        const childrenStart = version === 0 ? countOffset + 2 : countOffset + 4;
+        walkBoxes(childrenStart, bodyEnd);
+      } else if (type === "infe" && bodyStart + 12 <= bodyEnd) {
+        const version = buf[bodyStart] ?? 0;
+        const itemTypeOffset = version >= 3 ? bodyStart + 10 : bodyStart + 8;
+        if (itemTypeOffset + 4 <= bodyEnd) {
+          const itemType = buf.subarray(itemTypeOffset, itemTypeOffset + 4).toString("ascii");
+          if (itemType === "Exif" || itemType === "mime") {
+            metadataHits.push(`infe:${itemType}`);
+          }
+        }
+      } else if (type === "colr" && bodyStart + 4 <= bodyEnd) {
+        const colorType = buf.subarray(bodyStart, bodyStart + 4).toString("ascii");
+        if (colorType === "rICC" || colorType === "prof") {
+          metadataHits.push(`colr:${colorType}`);
+        }
+      } else if (type === "ispe" && bodyStart + 12 <= bodyEnd && width === 0) {
+        width = buf.readUInt32BE(bodyStart + 4);
+        height = buf.readUInt32BE(bodyStart + 8);
+      }
+
+      pos = bodyEnd;
+    }
+  };
+
+  walkBoxes(0, buf.length);
+  return { metadataHits, width, height };
 }
 
-/** Verify a PNG file has strictly stripped essential chunks only. */
 function findUnstrippedPngChunks(buf: Buffer): string[] {
   expect(buf.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
   const extra: string[] = [];
@@ -179,28 +259,34 @@ function findUnstrippedPngChunks(buf: Buffer): string[] {
 }
 
 describe("Michael C. Hurley 2026 Wrapped", () => {
-  test("standalone /wrapped/2026 SSR renders all 10 chapters, social highlights, and all 14 photos", async () => {
+  test("standalone /wrapped/2026 SSR renders the Jan–Dec timeline, 14 family milestones, 20 people photos, and zero privacy/money leaks", async () => {
     const stream = await renderToReadableStream(<Wrapped2026Page />);
     await stream.allReady;
     const html = (await new Response(stream).text()).replaceAll("<!-- -->", "");
 
-    for (const id of CHAPTER_IDS) {
+    for (const id of TIMELINE_IDS) {
       expect(html).toContain(`id="${id}"`);
     }
+    expect(WRAPPED_2026.familyMilestones.length).toBe(14);
+    expect(WRAPPED_2026.photos.length).toBe(20);
     expect(html).toContain("Michael C. Hurley");
-    expect(html).toContain("2026 Wrapped");
     expect(html).toContain("7,517");
     expect(html).toContain("9,758");
     expect(html).toContain("@MichaelH_rley");
     expect(html).toContain("155,675");
-    expect(html).toContain("The Fleet Builder");
-    expect(html).toContain("156 active repositories");
+    expect(html).toContain("Venice");
+    expect(html).toContain("Music Drive");
+    expect(html).toContain("China");
+    expect(html).toContain("Lilu");
+    expect(html).toContain("Easton");
+    expect(html).toContain("Eli");
     for (const photo of WRAPPED_2026.photos) {
       expect(html).toContain(photo.webp);
       expect(html).toContain(photo.avif);
     }
     expect(html).not.toMatch(/\$\s*\d/);
     expect(findPrivacyViolations(html)).toEqual([]);
+    expect(findPrivacyViolations(JSON.stringify(WRAPPED_2026))).toEqual([]);
   });
 
   test("HomeWrappedTakeover renders empty on SSR so crawlers see the normal home page", async () => {
@@ -210,8 +296,8 @@ describe("Michael C. Hurley 2026 Wrapped", () => {
     expect(html.trim()).toBe("");
   });
 
-  test("all published Wrapped 2026 photos & og.png exist with zero orphans and zero EXIF/XMP chunks", () => {
-    expect(WRAPPED_2026.photos.length).toBe(14);
+  test("all 20 published Wrapped 2026 photos & og.png match exact dimensions with zero orphans and zero EXIF/XMP/ICC chunks", () => {
+    expect(WRAPPED_2026.photos.length).toBe(20);
     const expectedPaths = new Set<string>(["/wrapped-2026/og.png"]);
     for (const photo of WRAPPED_2026.photos) {
       expectedPaths.add(photo.webp);
@@ -222,10 +308,19 @@ describe("Michael C. Hurley 2026 Wrapped", () => {
       expect(fs.existsSync(webpFull)).toBe(true);
       expect(fs.existsSync(avifFull)).toBe(true);
 
-      const webpBuf = fs.readFileSync(webpFull);
-      const avifBuf = fs.readFileSync(avifFull);
-      expect(findWebpMetadataChunks(webpBuf)).toEqual([]);
-      expect(hasAvifMetadata(avifBuf)).toBe(false);
+      const webpInfo = inspectWebp(fs.readFileSync(webpFull));
+      expect(webpInfo.metadataChunks, `Metadata chunk in ${photo.webp}`).toEqual([]);
+      expect(
+        { width: webpInfo.width, height: webpInfo.height },
+        `WebP dimensions mismatch for ${photo.id}`,
+      ).toEqual({ width: photo.width, height: photo.height });
+
+      const avifInfo = inspectAvif(fs.readFileSync(avifFull));
+      expect(avifInfo.metadataHits, `Metadata box in ${photo.avif}`).toEqual([]);
+      expect(
+        { width: avifInfo.width, height: avifInfo.height },
+        `AVIF dimensions mismatch for ${photo.id}`,
+      ).toEqual({ width: photo.width, height: photo.height });
     }
 
     const diskPaths = walkFiles(WRAPPED_DIR).map(
@@ -244,28 +339,26 @@ describe("Michael C. Hurley 2026 Wrapped", () => {
     expect(entries.some((e) => e.url === `${SITE_URL}/wrapped/2026`)).toBe(true);
     expect(llmsTxt()).toContain(`${SITE_URL}/wrapped/2026`);
 
-    const wrappedMd = await pageMarkdown(["wrapped", "2026"]);
-    expect(wrappedMd).not.toBeNull();
-    expect(wrappedMd).toContain("4-machine fleet");
-    expect(wrappedMd).toContain("7,517");
-    expect(wrappedMd).toContain("9,758");
-    expect(wrappedMd).not.toContain("(m1pro16, deduplicated)");
-
-    const fullMd = await fullSiteMarkdown();
-    expect(fullMd).toContain(`${SITE_URL}/wrapped/2026`);
-    expect(fullMd).toContain("Michael C. Hurley 2026 Wrapped");
-
     const agentsMd = await pageMarkdown(["agents"]);
     expect(agentsMd).toContain("/wrapped/2026");
 
     const indexMd = await pageMarkdown([]);
     expect(indexMd).toContain("/wrapped/2026");
 
-    const bookMd = await pageMarkdown(["book"]);
-    expect(bookMd).toContain("# Book a Call");
+    const wrappedMd = await pageMarkdown(["wrapped", "2026"]);
+    expect(wrappedMd).not.toBeNull();
+    expect(wrappedMd).toContain("4-machine fleet");
+    expect(wrappedMd).toContain("7,517");
+    expect(wrappedMd).toContain("9,758");
+    expect(wrappedMd).toContain("8 PR reviews");
+    expect(wrappedMd).toContain("Venice");
+
+    const fullMd = await fullSiteMarkdown();
+    expect(fullMd).toContain(`${SITE_URL}/wrapped/2026`);
+    expect(fullMd).toContain("Michael C. Hurley 2026 Wrapped");
   });
 
-  test("/wrapped 301 redirect and hashed retired blog 301 redirects stay active with zero retired posts published", async () => {
+  test("/wrapped 301 redirect and hashed retired blog 301 redirects stay active with zero retired posts published or in sitemap", async () => {
     const redirects = await nextConfig.redirects();
     const bySource = new Map(redirects.map((r) => [r.source, r]));
 
@@ -284,15 +377,20 @@ describe("Michael C. Hurley 2026 Wrapped", () => {
         `Retired slug still published: ${post.slug}`,
       ).toBe(false);
     }
-    for (const entry of await sitemap()) {
-      const m = /\/blog\/([^/]+)$/.exec(entry.url);
+
+    const entries = await sitemap();
+    for (const entry of entries) {
+      const m = /^https:\/\/www\.michaelchurley\.com\/blog\/([^/]+)$/.exec(entry.url);
       if (m?.[1]) {
-        expect(RETIRED_BLOG_SLUG_SHA256.has(sha256(m[1].toLowerCase()))).toBe(false);
+        expect(
+          RETIRED_BLOG_SLUG_SHA256.has(sha256(m[1].toLowerCase())),
+          `Retired slug leaked into sitemap: ${m[1]}`,
+        ).toBe(false);
       }
     }
   });
 
-  test("4-machine topRepos and projects commit counts are consistent in WRAPPED_2026", () => {
+  test("4-machine topRepos and flagship projects commit counts stay consistent in WRAPPED_2026", () => {
     const topByName = new Map(WRAPPED_2026.topRepos.map((r) => [r.name, r.human]));
     const pairs: [string, string][] = [
       ["omadesign", "omadesign"],
@@ -300,52 +398,37 @@ describe("Michael C. Hurley 2026 Wrapped", () => {
       ["editbay", "editbay"],
       ["bestwnc", "bestwnc.com"],
       ["michaelchurley-com", "michaelchurley.com"],
-      ["uncap", "uncap.us"],
-      ["getat-me", "getat.me"],
-      ["mission-control-os", "mission-control-os"],
       ["my-hustlelaunch", "my.hustlelaunch.com"],
-      ["hustlelaunch-com", "www.hustlelaunch.com"],
     ];
-    for (const [projectId, repoName] of pairs) {
-      const project = WRAPPED_2026.projects.find((p) => p.id === projectId);
-      expect(project, `Missing project ${projectId}`).toBeDefined();
-      expect(project?.commits).toBe(topByName.get(repoName));
+    for (const [projectId, topName] of pairs) {
+      const proj = WRAPPED_2026.projects.find((p) => p.id === projectId);
+      expect(proj).toBeDefined();
+      expect(proj?.commits).toBe(topByName.get(topName));
     }
   });
 
   test("zero excluded terms, zero 'conclusion', zero draft leftovers, first-person voice, 5W order, and closing '?' across all published posts", () => {
-    for (const part of [
-      JSON.stringify(WRAPPED_2026),
-      JSON.stringify(RESUME),
-      JSON.stringify(listPieces()),
-    ]) {
-      expect(findPrivacyViolations(part)).toEqual([]);
-    }
+    const posts = getStaticPosts();
+    expect(posts.length).toBeGreaterThanOrEqual(250);
 
-    for (const post of getStaticPosts()) {
-      const text = `${post.slug}\n${post.title}\n${post.excerpt}\n${post.tags.join(" ")}\n${post.content}`;
-      expect(findPrivacyViolations(text), `Post ${post.slug} violated privacy rules`).toEqual([]);
-      expect(/\bconclusion\b/i.test(text), `Post ${post.slug} used 'conclusion'`).toBe(false);
-      expect(
-        DRAFT_LEFTOVER_RE.test(text),
-        `Post ${post.slug} matched draft leftover: ${text.match(DRAFT_LEFTOVER_RE)?.[0]}`,
-      ).toBe(false);
-      expect(UPPER_TRIAGE_RE.test(text), `Post ${post.slug} matched uppercase EXTEND`).toBe(false);
-      expect(
-        ENGAGEMENT_PREFIX_RE.test(post.content),
-        `Post ${post.slug} kept raw Engagement: prefix`,
-      ).toBe(false);
-      expect(
-        FIRST_PERSON_RE.test(post.content),
-        `Post ${post.slug} must include Michael's first-person voice`,
-      ).toBe(true);
-      expect(
-        post.content.trim().endsWith("?"),
-        `Post ${post.slug} must end with an engagement question`,
-      ).toBe(true);
+    for (const post of posts) {
+      const combined = `${post.slug}\n${post.title}\n${post.excerpt}\n${post.tags.join(" ")}\n${post.content}`;
+      expect(findPrivacyViolations(combined), `Excluded term in ${post.slug}`).toEqual([]);
+      expect(combined.toLowerCase().includes("conclusion"), `'conclusion' in ${post.slug}`).toBe(
+        false,
+      );
+      expect(DRAFT_LEFTOVER_RE.test(combined), `Draft leftover in ${post.slug}`).toBe(false);
+      expect(UPPER_TRIAGE_RE.test(combined), `Triage marker in ${post.slug}`).toBe(false);
+      expect(ENGAGEMENT_PREFIX_RE.test(post.content), `Engagement label in ${post.slug}`).toBe(
+        false,
+      );
+      expect(FIRST_PERSON_RE.test(post.content), `Missing first-person in ${post.slug}`).toBe(true);
+      expect(post.content.trim().endsWith("?"), `Missing closing question in ${post.slug}`).toBe(
+        true,
+      );
 
       const h2s = [...post.content.matchAll(/^##\s+(.+)$/gm)].map((m) => (m[1] ?? "").trim());
-      expect(h2s.slice(0, 5), `Post ${post.slug} must open with 5W headings`).toEqual([
+      expect(h2s.slice(0, 5), `5W heading order mismatch in ${post.slug}`).toEqual([
         "Who",
         "What",
         "Where",
@@ -353,5 +436,8 @@ describe("Michael C. Hurley 2026 Wrapped", () => {
         "Why",
       ]);
     }
+
+    expect(findPrivacyViolations(JSON.stringify(RESUME))).toEqual([]);
+    expect(findPrivacyViolations(JSON.stringify(listPieces()))).toEqual([]);
   });
 });

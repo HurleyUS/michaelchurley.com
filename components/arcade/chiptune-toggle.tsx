@@ -1,0 +1,92 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const MELODY_HZ = [
+  523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46, 587.33, 493.88,
+  523.25, 659.25, 783.99, 659.25,
+];
+
+/**
+ * Optional zero-asset Web Audio API 8-bit chiptune square-wave synth toggle.
+ * Starts muted by default; plays a soft retro arpeggio only when the user clicks ON.
+ */
+export function ChiptuneToggle({ className = "" }: { className?: string }) {
+  const [playing, setPlaying] = useState(false);
+  const ctxRef = useRef<AudioContext | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const stepRef = useRef(0);
+
+  const stop = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (ctxRef.current) {
+      ctxRef.current.close().catch(() => {});
+      ctxRef.current = null;
+    }
+    setPlaying(false);
+  }, []);
+
+  const toggle = useCallback(() => {
+    if (playing) {
+      stop();
+      return;
+    }
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      ctxRef.current = ctx;
+      stepRef.current = 0;
+
+      const playNote = () => {
+        if (!ctxRef.current || ctxRef.current.state === "closed") return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const freq = MELODY_HZ[stepRef.current % MELODY_HZ.length] ?? 523.25;
+        stepRef.current += 1;
+
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.032, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      };
+
+      playNote();
+      timerRef.current = window.setInterval(playNote, 210);
+      setPlaying(true);
+    } catch {
+      stop();
+    }
+  }, [playing, stop]);
+
+  useEffect(() => () => stop(), [stop]);
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={playing}
+      aria-label={playing ? "Mute 8-bit chiptune audio" : "Play 8-bit chiptune audio"}
+      className={`inline-flex items-center gap-2 border-2 border-[#62569e] bg-[#131024]/92 px-3 py-1.5 font-pixel text-[11px] uppercase tracking-wider text-[#f5efe6] shadow-[3px_3px_0_#241d47] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#ffb000] hover:text-[#ffb000] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000] ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`inline-block h-2 w-2 ${playing ? "bg-[#38f285] motion-safe:animate-pulse" : "bg-[#8f84b3]"}`}
+      />
+      <span>{playing ? "SFX ON" : "SFX OFF"}</span>
+    </button>
+  );
+}

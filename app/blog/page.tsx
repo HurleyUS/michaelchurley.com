@@ -17,7 +17,7 @@ function formatDate(timestamp: number | undefined) {
   if (!timestamp) return "";
   return new Date(timestamp).toLocaleDateString("en-US", {
     year: "numeric",
-    month: "long",
+    month: "short",
     day: "numeric",
   });
 }
@@ -104,23 +104,24 @@ export default async function BlogPage({
   const tagsWithCounts = buildTagsWithCounts([...allStaticPosts, ...remoteAllForCounts]);
 
   return (
-    <section className="flex flex-col py-4xl bg-gradient-to-b from-Base to-Crust">
+    <section className="flex flex-col py-12 sm:py-16 bg-[var(--arcade-bg)] arcade-pixel-grid">
       <ContainerBoxedCenter
         propsInner={{
-          className: "flex flex-col items-stretch justify-start gap-lg grow w-full",
+          className: "flex flex-col items-stretch justify-start gap-8 grow w-full",
         }}
       >
-        <div className="text-center">
-          <h1 className="text-2xl font-black">Blog</h1>
-          <p className="text-lg text-muted-foreground">
-            Build logs, field notes, and shipped code from Western North Carolina
+        <div className="text-center space-y-2">
+          <h1 className="font-pixel text-2xl sm:text-4xl font-bold text-foreground">Blog</h1>
+          <p className="text-sm text-muted-foreground max-w-[38rem] mx-auto">
+            Build logs, field notes, and shipped code from Western North Carolina (
+            {blogPosts.length} posts)
           </p>
         </div>
 
         {tagsWithCounts.length > 0 && <TagFilter tags={tagsWithCounts} selectedTag={selectedTag} />}
 
         {blogPosts.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">
+          <div className="arcade-card text-center py-12 px-6 text-muted-foreground">
             {selectedTag ? (
               <p>No posts found with tag &quot;{selectedTag}&quot;.</p>
             ) : (
@@ -133,10 +134,10 @@ export default async function BlogPage({
               <Link
                 key={post._id}
                 href={`/blog/${post.slug}`}
-                className="group rounded-lg border bg-card text-card-foreground hover:text-card-foreground overflow-hidden hover:shadow-lg transition-shadow"
+                className="group arcade-card arcade-card-interactive flex flex-col overflow-hidden text-card-foreground no-underline hover:text-card-foreground hover:no-underline"
               >
                 {post.coverImage && (
-                  <div className="aspect-video relative overflow-hidden">
+                  <div className="aspect-video relative overflow-hidden border-b-2 border-[var(--arcade-border)] bg-[#080711]">
                     <img
                       src={versionedCoverUrl(post.coverImage, post.coverVersion)}
                       alt=""
@@ -145,39 +146,36 @@ export default async function BlogPage({
                       loading={index < 3 ? "eager" : "lazy"}
                       fetchPriority={index === 0 ? "high" : undefined}
                       decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     />
                   </div>
                 )}
-                <div className="p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="p-4 flex flex-1 flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-2 font-pixel text-[10px] uppercase tracking-wider text-muted-foreground">
                     <span>{formatDate(post.publishedAt)}</span>
-                    {post.readingTime && (
-                      <>
-                        <span>•</span>
-                        <span>{post.readingTime} min read</span>
-                      </>
-                    )}
+                    {post.readingTime && <span>{post.readingTime} min</span>}
                   </div>
-                  <h2 className="text-lg font-bold text-card-foreground group-hover:underline dark:group-hover:text-cyan transition-colors">
+                  <h2 className="font-pixel text-sm sm:text-base font-bold leading-snug text-card-foreground group-hover:text-[var(--arcade-amber)] transition-colors">
                     {post.title}
                   </h2>
-                  <p className="text-sm text-muted-foreground line-clamp-2">{post.excerpt}</p>
-                  <div className="flex flex-wrap gap-1">
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                    {post.excerpt}
+                  </p>
+                  <div className="mt-auto pt-2 flex flex-wrap items-center gap-1.5">
                     {post.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="text-xs px-2 py-0.5 bg-Surface0 text-foreground rounded"
+                        className="border border-[var(--arcade-border)] bg-[var(--arcade-surface-2)] px-2 py-0.5 font-mono text-[10px] text-foreground"
                       >
-                        {tag}
+                        #{tag}
                       </span>
                     ))}
+                    {post.featured && (
+                      <span className="border border-[var(--arcade-amber)] bg-[var(--arcade-amber)] px-2 py-0.5 font-pixel text-[10px] font-bold uppercase text-[var(--arcade-amber-ink)]">
+                        1UP
+                      </span>
+                    )}
                   </div>
-                  {post.featured && (
-                    <span className="inline-block text-xs px-2 py-0.5 bg-primary text-primary-foreground rounded">
-                      Featured
-                    </span>
-                  )}
                 </div>
               </Link>
             ))}

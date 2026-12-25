@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ContainerBoxedCenter } from "@/components/layout/containers";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import { bigThree, plans, stackFeatures, testimonials, trustStats } from "@/lib/vizible";
 
 export const metadata: Metadata = {
@@ -22,22 +22,20 @@ export default function ViziblePage() {
   return (
     <>
       {/* ── HERO ── */}
-      <section className="bg-gradient-to-b from-Latte-Base to-Latte-Crust dark:from-Mocha-Base dark:to-Mocha-Crust">
+      <section className="arcade-pixel-grid border-b-2 border-[var(--arcade-border)] bg-[var(--arcade-bg)]">
         <ContainerBoxedCenter
           propsInner={{
-            className: "grid gap-lg lg:grid-cols-2 lg:items-center w-full py-4xl",
+            className: "grid gap-lg lg:grid-cols-2 lg:items-center w-full py-12 sm:py-16",
           }}
         >
           {/* Left — copy */}
           <div className="flex flex-col items-start gap-md order-2 lg:order-1">
-            <span className="text-xs tracking-[0.25em] uppercase text-Overlay2 font-medium">
-              Official Partnership
-            </span>
-
-            <h1 className="text-xl font-black">A Quiet Revolution in Local Marketing</h1>
+            <h1 className="font-pixel text-2xl sm:text-3xl font-bold text-[var(--arcade-ink)]">
+              A Quiet Revolution in Local Marketing
+            </h1>
 
             {/* Mobile video — between title and description */}
-            <div className="w-full aspect-[16/9] rounded-lg overflow-hidden lg:hidden border border-Surface0/50">
+            <div className="w-full aspect-[16/9] overflow-hidden lg:hidden border-2 border-[var(--arcade-border)] bg-black shadow-[6px_6px_0_var(--arcade-shadow)]">
               <iframe
                 src="https://www.youtube.com/embed/ofZP85rwgek"
                 title="Vizible CMO — Your Personal Chief Marketing Officer"
@@ -47,25 +45,25 @@ export default function ViziblePage() {
               />
             </div>
 
-            <p className="text-xs text-Subtext0 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--arcade-muted)] leading-relaxed">
               I partnered with Vizible because they solve the three problems every local business
               owner has — no strategy, no visibility, and no time. You get a Personal CMO, a
               real-time dashboard, and a CRM that actually fits your business. No contracts.
             </p>
 
             <div className="flex flex-wrap items-center gap-sm">
-              <Link href="#pricing">
-                <Button>See Plans</Button>
-              </Link>
-              <Link href="#features">
-                <Button variant="outline">Explore Features</Button>
-              </Link>
+              <Button asChild>
+                <Link href="#pricing">See Plans</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="#features">Explore Features</Link>
+              </Button>
             </div>
           </div>
 
           {/* Right — video (desktop) */}
           <div className="hidden lg:block order-1 lg:order-2">
-            <div className="w-full aspect-[16/9] rounded-lg overflow-hidden border border-Surface0/50">
+            <div className="w-full aspect-[16/9] overflow-hidden border-2 border-[var(--arcade-border)] bg-black shadow-[6px_6px_0_var(--arcade-shadow)]">
               <iframe
                 src="https://www.youtube.com/embed/ofZP85rwgek"
                 title="Vizible CMO — Your Personal Chief Marketing Officer"
@@ -79,13 +77,18 @@ export default function ViziblePage() {
       </section>
 
       {/* ── TRUST BAR ── */}
-      <section className="bg-Latte-Crust dark:bg-Mocha-Crust border-y border-Surface0/30">
+      <section className="border-b-2 border-[var(--arcade-border)] bg-[var(--arcade-surface)]">
         <ContainerBoxedCenter propsInner={{ className: "py-lg w-full" }}>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-md w-full">
             {trustStats.map((s) => (
-              <div key={s.label} className="flex flex-col items-center text-center">
-                <span className="text-sm font-black text-Text">{s.label}</span>
-                <span className="text-xs text-Overlay1">{s.sub}</span>
+              <div
+                key={s.label}
+                className="arcade-card bg-[var(--arcade-bg)] p-4 flex flex-col items-center text-center gap-1"
+              >
+                <span className="font-pixel text-sm font-bold text-[var(--arcade-amber)]">
+                  {s.label}
+                </span>
+                <span className="text-xs text-[var(--arcade-muted)]">{s.sub}</span>
               </div>
             ))}
           </div>
@@ -95,17 +98,16 @@ export default function ViziblePage() {
       {/* ── THE BIG THREE ── */}
       <section
         id="features"
-        className="bg-gradient-to-b from-Latte-Crust to-Latte-Mantle dark:from-Mocha-Crust dark:to-Mocha-Mantle py-4xl"
+        className="arcade-pixel-grid border-b-2 border-[var(--arcade-border)] bg-[var(--arcade-bg)] py-12 sm:py-16"
       >
         <ContainerBoxedCenter
           propsInner={{ className: "flex flex-col items-center gap-lg w-full" }}
         >
-          <div className="flex flex-col items-center text-center gap-sm max-w-prose">
-            <span className="text-xs tracking-[0.25em] uppercase text-Overlay2 font-medium">
-              Core Platform
-            </span>
-            <h2 className="font-black text-lg">Three Things That Convinced Me</h2>
-            <p className="text-xs text-Subtext0 leading-relaxed">
+          <div className="flex flex-col items-center text-center gap-sm max-w-[42rem]">
+            <h2 className="font-pixel font-bold text-xl sm:text-2xl text-[var(--arcade-ink)]">
+              Three Things That Convinced Me
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--arcade-muted)] leading-relaxed">
               I&apos;ve built marketing tools. I&apos;ve managed campaigns. These are the three
               features that made Vizible different from everything else.
             </p>
@@ -113,25 +115,32 @@ export default function ViziblePage() {
 
           <div className="grid gap-md md:grid-cols-3 w-full">
             {bigThree.map((card) => (
-              <div key={card.num} className="border-gradient-animated">
-                <div className="flex flex-col gap-sm bg-background rounded-lg p-lg h-full">
-                  <span className="text-xs font-bold text-Overlay2 tracking-[0.2em]">
-                    {card.num}
-                  </span>
-                  <h3 className="text-md font-black">{card.title}</h3>
-                  <p className="text-xs text-Subtext0 leading-relaxed">{card.desc}</p>
-                  <ul className="text-xs text-Subtext1 space-y-1 mt-auto pt-sm">
-                    {card.checks.map((c) => (
-                      <li key={c} className="flex gap-2">
-                        <span className="text-primary shrink-0">&#10003;</span>
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                  <blockquote className="border-l-2 border-Surface0 pl-sm mt-sm">
-                    <p className="text-xs italic text-Overlay2">&ldquo;{card.quote}&rdquo;</p>
-                  </blockquote>
-                </div>
+              <div
+                key={card.num}
+                className="arcade-card arcade-card-interactive flex flex-col gap-sm p-lg h-full"
+              >
+                <span className="font-pixel text-xs font-bold text-[var(--arcade-amber)] tracking-[0.2em]">
+                  {card.num}
+                </span>
+                <h3 className="font-pixel text-base font-bold text-[var(--arcade-ink)]">
+                  {card.title}
+                </h3>
+                <p className="text-xs text-[var(--arcade-muted)] leading-relaxed">{card.desc}</p>
+                <ul className="text-xs text-[var(--arcade-ink)] space-y-1.5 mt-auto pt-sm">
+                  {card.checks.map((c) => (
+                    <li key={c} className="flex gap-2">
+                      <span className="text-[var(--arcade-green)] font-bold shrink-0">
+                        &#10003;
+                      </span>
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+                <blockquote className="border-l-4 border-[var(--arcade-amber)] pl-sm mt-sm">
+                  <p className="text-xs italic text-[var(--arcade-muted)]">
+                    &ldquo;{card.quote}&rdquo;
+                  </p>
+                </blockquote>
               </div>
             ))}
           </div>
@@ -139,30 +148,27 @@ export default function ViziblePage() {
       </section>
 
       {/* ── FULL MARKETING STACK ── */}
-      <section className="bg-gradient-to-b from-Latte-Mantle to-Latte-Base dark:from-Mocha-Mantle dark:to-Mocha-Base py-4xl">
+      <section className="border-b-2 border-[var(--arcade-border)] bg-[var(--arcade-surface)] py-12 sm:py-16">
         <ContainerBoxedCenter
           propsInner={{ className: "flex flex-col items-center gap-lg w-full" }}
         >
-          <div className="flex flex-col items-center text-center gap-sm max-w-prose">
-            <span className="text-xs tracking-[0.25em] uppercase text-Overlay2 font-medium">
-              Full Stack
-            </span>
-            <h2 className="font-black text-lg">Everything Else, Handled</h2>
-            <p className="text-xs text-Subtext0 leading-relaxed">
+          <div className="flex flex-col items-center text-center gap-sm max-w-[42rem]">
+            <h2 className="font-pixel font-bold text-xl sm:text-2xl text-[var(--arcade-ink)]">
+              Everything Else, Handled
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--arcade-muted)] leading-relaxed">
               Beyond the big three, Vizible covers every channel your local business needs.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-sm w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-sm w-full">
             {stackFeatures.map((f) => (
               <div
                 key={f.name}
-                className="border-gradient-grayscale hover:border-gradient-animated transition-all"
+                className="arcade-card arcade-card-interactive bg-[var(--arcade-bg)] flex flex-col gap-xs p-md h-full"
               >
-                <div className="flex flex-col gap-xs p-md rounded-lg bg-background h-full">
-                  <h3 className="text-xs font-bold text-Text">{f.name}</h3>
-                  <p className="text-xs text-Overlay2 leading-relaxed">{f.desc}</p>
-                </div>
+                <h3 className="font-pixel text-xs font-bold text-[var(--arcade-ink)]">{f.name}</h3>
+                <p className="text-xs text-[var(--arcade-muted)] leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -170,34 +176,33 @@ export default function ViziblePage() {
       </section>
 
       {/* ── TESTIMONIALS ── */}
-      <section className="bg-gradient-to-b from-Latte-Base to-Latte-Crust dark:from-Mocha-Base dark:to-Mocha-Crust py-4xl">
+      <section className="arcade-pixel-grid border-b-2 border-[var(--arcade-border)] bg-[var(--arcade-bg)] py-12 sm:py-16">
         <ContainerBoxedCenter
           propsInner={{ className: "flex flex-col items-center gap-lg w-full" }}
         >
-          <div className="flex flex-col items-center text-center gap-sm max-w-prose">
-            <span className="text-xs tracking-[0.25em] uppercase text-Overlay2 font-medium">
-              Testimonials
-            </span>
-            <h2 className="font-black text-lg">What Business Owners Say</h2>
+          <div className="flex flex-col items-center text-center gap-sm max-w-[42rem]">
+            <h2 className="font-pixel font-bold text-xl sm:text-2xl text-[var(--arcade-ink)]">
+              What Business Owners Say
+            </h2>
           </div>
 
-          <div className="grid gap-sm md:grid-cols-2 w-full">
+          <div className="grid gap-md md:grid-cols-2 w-full">
             {testimonials.map((t) => (
               <div
                 key={t.name}
-                className="border-gradient-grayscale hover:border-gradient-animated"
+                className="arcade-card arcade-card-interactive flex flex-col gap-sm p-lg h-full"
               >
-                <div className="flex flex-col gap-sm bg-background rounded-lg p-lg h-full">
-                  <p className="text-xs italic text-Subtext0 leading-relaxed grow">
-                    &ldquo;{t.quote}&rdquo;
+                <p className="text-xs sm:text-sm italic text-[var(--arcade-ink)] leading-relaxed grow">
+                  &ldquo;{t.quote}&rdquo;
+                </p>
+                <div className="pt-sm border-t-2 border-[var(--arcade-border)]">
+                  <p className="font-pixel text-xs font-bold text-[var(--arcade-amber)]">
+                    {t.name}
                   </p>
-                  <div className="pt-sm border-t border-Surface0/50">
-                    <p className="text-xs font-bold text-Text">{t.name}</p>
-                    <p className="text-xs text-Overlay1">
-                      {t.title}
-                      {t.location && ` \u00B7 ${t.location}`}
-                    </p>
-                  </div>
+                  <p className="text-xs text-[var(--arcade-muted)]">
+                    {t.title}
+                    {t.location && ` \u00B7 ${t.location}`}
+                  </p>
                 </div>
               </div>
             ))}
@@ -208,59 +213,64 @@ export default function ViziblePage() {
       {/* ── PRICING ── */}
       <section
         id="pricing"
-        className="bg-gradient-to-b from-Latte-Crust to-Latte-Mantle dark:from-Mocha-Crust dark:to-Mocha-Mantle py-4xl"
+        className="border-b-2 border-[var(--arcade-border)] bg-[var(--arcade-surface)] py-12 sm:py-16"
       >
         <ContainerBoxedCenter
           propsInner={{ className: "flex flex-col items-center gap-lg w-full" }}
         >
-          <div className="flex flex-col items-center text-center gap-sm max-w-prose">
-            <span className="text-xs tracking-[0.25em] uppercase text-Overlay2 font-medium">
-              Investment
-            </span>
-            <h2 className="font-black text-lg">Plans &amp; Pricing</h2>
-            <p className="text-xs text-Subtext0 leading-relaxed">
+          <div className="flex flex-col items-center text-center gap-sm max-w-[42rem]">
+            <h2 className="font-pixel font-bold text-xl sm:text-2xl text-[var(--arcade-ink)]">
+              Plans &amp; Pricing
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--arcade-muted)] leading-relaxed">
               Every plan includes Vizible&apos;s award-winning platform. No contracts — they earn
               your business every month.
             </p>
           </div>
 
-          <div className="grid gap-sm sm:grid-cols-2 lg:grid-cols-4 w-full">
+          <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-4 w-full pt-2">
             {plans.map((plan) => (
               <div
                 key={plan.name}
-                className={
-                  plan.highlighted ? "border-gradient-animated" : "border-gradient-grayscale"
-                }
+                className={`arcade-card bg-[var(--arcade-bg)] flex flex-col gap-sm p-lg h-full relative ${
+                  plan.highlighted ? "border-[var(--arcade-amber)]" : ""
+                }`}
               >
-                <div className="flex flex-col gap-sm bg-background rounded-lg p-lg h-full relative">
-                  {plan.highlighted && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold bg-primary text-primary-foreground rounded-full px-3 py-0.5 whitespace-nowrap">
-                      Most Popular
-                    </span>
+                {plan.highlighted && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 border-2 border-[var(--arcade-border)] bg-[var(--arcade-amber)] px-2.5 py-0.5 font-pixel text-[10px] font-bold uppercase tracking-wider text-[var(--arcade-amber-ink)] whitespace-nowrap shadow-[2px_2px_0_var(--arcade-shadow)]">
+                    Most Popular
+                  </span>
+                )}
+                <div>
+                  <h3 className="font-pixel text-sm font-bold text-[var(--arcade-ink)]">
+                    {plan.name}
+                  </h3>
+                  <p className="text-xs text-[var(--arcade-muted)]">{plan.tagline}</p>
+                </div>
+                <p className="flex items-baseline gap-1">
+                  <span className="font-pixel text-lg font-bold text-[var(--arcade-amber)]">
+                    {plan.price}
+                  </span>
+                  {plan.period && (
+                    <span className="text-xs text-[var(--arcade-muted)]">{plan.period}</span>
                   )}
-                  <div>
-                    <h3 className="text-sm font-black text-Text">{plan.name}</h3>
-                    <p className="text-xs text-Overlay1">{plan.tagline}</p>
-                  </div>
-                  <p className="flex items-baseline gap-1">
-                    <span className="text-lg font-black text-Text">{plan.price}</span>
-                    {plan.period && <span className="text-xs text-Overlay1">{plan.period}</span>}
-                  </p>
-                  <ul className="text-xs text-Subtext1 space-y-1 pt-xs">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex gap-2">
-                        <span className="text-primary shrink-0">&#10003;</span>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto pt-sm">
+                </p>
+                <ul className="text-xs text-[var(--arcade-ink)] space-y-1.5 pt-xs">
+                  {plan.features.map((f) => (
+                    <li key={f} className="flex gap-2">
+                      <span className="text-[var(--arcade-green)] font-bold shrink-0">
+                        &#10003;
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-auto pt-sm">
+                  <Button asChild variant={plan.highlighted ? "default" : "outline"}>
                     <Link href="mailto:michael@hurleyus.com?subject=Vizible%20Inquiry">
-                      <Button variant={plan.highlighted ? "default" : "outline"}>
-                        Get Started
-                      </Button>
+                      Get Started
                     </Link>
-                  </div>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -269,26 +279,34 @@ export default function ViziblePage() {
       </section>
 
       {/* ── CTA ── */}
-      <section className="bg-gradient-to-b from-Latte-Mantle to-Latte-Base dark:from-Mocha-Mantle dark:to-Mocha-Base py-4xl">
+      <section className="arcade-pixel-grid bg-[var(--arcade-bg)] py-12 sm:py-16">
         <ContainerBoxedCenter
           propsInner={{
-            className: "flex flex-col items-center text-center gap-md w-full max-w-prose mx-auto",
+            className: "flex flex-col items-center text-center gap-md w-full max-w-[42rem] mx-auto",
           }}
         >
-          <h2 className="font-black text-lg">Ready to Stop Guessing?</h2>
-          <p className="text-xs text-Subtext0 leading-relaxed">
-            Most marketing platforms give you a login and say good luck. Vizible gives you a person,
-            a platform, and a plan.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-sm">
-            <Link href="mailto:michael@hurleyus.com?subject=Vizible%20Partnership%20Inquiry">
-              <Button>Get Started with Vizible</Button>
-            </Link>
-            <Link href="tel:+18285931935">
-              <Button variant="outline">Call or Text Me</Button>
-            </Link>
+          <div className="arcade-card p-6 sm:p-8 flex flex-col items-center gap-md w-full">
+            <h2 className="font-pixel font-bold text-xl sm:text-2xl text-[var(--arcade-ink)]">
+              Ready to Stop Guessing?
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--arcade-muted)] leading-relaxed">
+              Most marketing platforms give you a login and say good luck. Vizible gives you a
+              person, a platform, and a plan.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-sm">
+              <Button asChild>
+                <Link href="mailto:michael@hurleyus.com?subject=Vizible%20Partnership%20Inquiry">
+                  Get Started with Vizible
+                </Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="tel:+18285931935">Call or Text Me</Link>
+              </Button>
+            </div>
+            <p className="text-xs text-[var(--arcade-muted)]">
+              Or email michael@hurleyus.com directly
+            </p>
           </div>
-          <p className="text-xs text-Overlay1">Or email michael@hurleyus.com directly</p>
         </ContainerBoxedCenter>
       </section>
     </>

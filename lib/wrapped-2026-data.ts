@@ -1,10 +1,10 @@
 /**
- * Sourced 2026 Wrapped metrics for Michael C. Hurley.
+ * Sourced 2026 Wrapped data for Michael C. Hurley (chronological 8-bit timeline).
  * Refreshed 2026-12-25 (America/New_York) from 4-machine deduplicated local git
  * (m1pro16, m1Pro13, hpeliteclient, intelpro), GitHub GraphQL, T3 Code, Vercel,
- * X (@MichaelH_rley), michaelchurley.com content, and SFW-vetted 2026 photos.
- * Privacy-filtered: excludes restricted client/personal projects, money/revenue figures,
- * and personal home/address details.
+ * X (@MichaelH_rley), michaelchurley.com, and 20 SFW 2026 family & people photos.
+ * Privacy-filtered: zero excluded clients, zero money/revenue figures, zero street numbers
+ * or personal contact leaks, and zero EXIF/GPS/XMP/ICC metadata in published photos.
  */
 
 export const WRAPPED_STORAGE_KEY = "mch_wrapped_2026_completed";
@@ -35,17 +35,8 @@ export type WrappedLanguage = {
   note: string;
 };
 
-export type WrappedProjectCategory =
-  | "Hemiuno"
-  | "Games & Browser"
-  | "Hustle Launch"
-  | "Sites & Tools"
-  | "Client Portfolio"
-  | "Linux & Omarchy";
-
 export type WrappedProject = {
   id: string;
-  category: WrappedProjectCategory;
   name: string;
   lang: string;
   commits: number;
@@ -53,7 +44,6 @@ export type WrappedProject = {
   dates: string;
   releases?: string;
   url?: string;
-  status: string;
   note: string;
 };
 
@@ -72,11 +62,47 @@ export type WrappedSocialHighlight = {
 export type WrappedPhoto = {
   id: string;
   month: string;
+  dateLabel: string;
   caption: string;
   webp: string;
   avif: string;
   width: number;
   height: number;
+};
+
+export type WrappedFamilyMilestone = {
+  id: string;
+  monthShort: string;
+  dateLabel: string;
+  title: string;
+  detail: string;
+  photoIds?: string[];
+};
+
+export type WrappedStatReveal = {
+  value: string;
+  numericValue?: number;
+  suffix?: string;
+  label: string;
+  detail: string;
+  accent: string;
+  kind?: "commits" | "languages" | "social" | "streak" | "fleet" | "releases";
+};
+
+export type WrappedTimelineMonth = {
+  id: string;
+  monthNumber: number;
+  monthShort: string;
+  monthName: string;
+  accent: string;
+  headline: string;
+  story: string;
+  localCommits: number;
+  ghContributions: number;
+  xPosts: number;
+  milestoneIds: string[];
+  photoIds: string[];
+  statReveal?: WrappedStatReveal;
 };
 
 export const WRAPPED_2026 = {
@@ -96,6 +122,7 @@ export const WRAPPED_2026 = {
     githubContributions: 9758,
     githubCommits: 3209,
     githubPrs: 818,
+    githubPrReviews: 8,
     githubIssues: 934,
     githubReposCreated: 59,
     githubRestricted: 4730,
@@ -116,6 +143,8 @@ export const WRAPPED_2026 = {
     publishedBlogPosts: 251,
     nightlyReports: 113,
     nightlyRange: "Sep 2 – Dec 24",
+    familyMilestonesCount: 14,
+    peoplePhotosCount: 20,
   },
   machines: [
     {
@@ -136,46 +165,46 @@ export const WRAPPED_2026 = {
     { name: "intelpro", os: "Linux", activeRepos: 18, totalCommits: 3019, uniqueAdded: 49 },
   ],
   releasesBreakdown: [
-    { name: "Omadesign", count: 27, note: "5 creative personas, native Rust Linux suite" },
+    { name: "Omadesign", count: 27, note: "Native Rust Linux creative suite" },
     { name: "Naarchy", count: 12, note: "Hyprland dynamic island through v0.5.3" },
-    { name: "Omatainer", count: 3, note: "Linux DAW + 8x8 clip launcher through v0.1.2" },
-    { name: "nvibe · nfglyph · slopops", count: 3, note: "v0.1.x desktop & CLI releases" },
+    { name: "Omatainer", count: 3, note: "Linux DAW + 8x8 clip launcher" },
+    { name: "nvibe · nfglyph · slopops", count: 3, note: "Desktop & CLI utilities" },
   ],
   languages: [
     {
       name: "TypeScript",
       commits: 4343,
       repos: 127,
-      accent: "#38bdf8",
-      note: "Next.js 16, TanStack Start, Convex, Clerk, Hustle Launch & client web fleet",
+      accent: "#00e5ff",
+      note: "Next.js 16, Convex, BestWNC, Hustle Launch, and client builds",
     },
     {
       name: "Rust",
       commits: 3044,
       repos: 6,
-      accent: "#ff6b35",
-      note: "Omadesign, Omatainer, Editbay, Naarchy, OmaCut, ui-behaviors-rs",
+      accent: "#ffb000",
+      note: "Omadesign, Omatainer, Editbay, Naarchy, and native Linux tools",
     },
     {
       name: "Shell",
       commits: 68,
       repos: 6,
-      accent: "#22c55e",
-      note: "Omarchy dotfiles, Omnux Apple Silicon diagnostics, local CI & freview",
+      accent: "#38f285",
+      note: "Omarchy dotfiles, Apple Silicon Linux diagnostics, and local CI",
     },
     {
       name: "C++ / Qt / CEF",
       commits: 38,
       repos: 2,
-      accent: "#a855f7",
-      note: "Qi Browser (yab) & Hyprland workspace capture",
+      accent: "#ff2e88",
+      note: "Qi Browser (yab) and Hyprland workspace capture",
     },
     {
       name: "QML & Lua",
       commits: 24,
       repos: 3,
-      accent: "#facc15",
-      note: "Synchro Qt Quick file OS, slopops bar widget, nvibe",
+      accent: "#a855f7",
+      note: "Quickshell bar widgets and desktop utilities",
     },
   ] satisfies WrappedLanguage[],
   rhythm: {
@@ -216,41 +245,6 @@ export const WRAPPED_2026 = {
       { label: "Sat", count: 1126 },
       { label: "Sun", count: 981 },
     ] satisfies WrappedLabelValue[],
-    ghWeekdays: [
-      { label: "Mon", count: 795 },
-      { label: "Tue", count: 1196 },
-      { label: "Wed", count: 1344 },
-      { label: "Thu", count: 2251 },
-      { label: "Fri", count: 1261 },
-      { label: "Sat", count: 1317 },
-      { label: "Sun", count: 1594 },
-    ] satisfies WrappedLabelValue[],
-    localHours: [
-      { label: "12a", count: 203 },
-      { label: "1a", count: 121 },
-      { label: "2a", count: 138 },
-      { label: "3a", count: 125 },
-      { label: "4a", count: 220 },
-      { label: "5a", count: 274 },
-      { label: "6a", count: 348 },
-      { label: "7a", count: 330 },
-      { label: "8a", count: 308 },
-      { label: "9a", count: 409 },
-      { label: "10a", count: 303 },
-      { label: "11a", count: 267 },
-      { label: "12p", count: 514 },
-      { label: "1p", count: 339 },
-      { label: "2p", count: 450 },
-      { label: "3p", count: 403 },
-      { label: "4p", count: 491 },
-      { label: "5p", count: 403 },
-      { label: "6p", count: 422 },
-      { label: "7p", count: 340 },
-      { label: "8p", count: 353 },
-      { label: "9p", count: 316 },
-      { label: "10p", count: 248 },
-      { label: "11p", count: 192 },
-    ] satisfies WrappedLabelValue[],
     peakHourLabel: "12 PM ET",
     peakHourCount: 514,
     runnerUpHourLabel: "4 PM ET",
@@ -260,6 +254,7 @@ export const WRAPPED_2026 = {
     peakMonthLabel: "October",
     peakMonthCount: 2355,
   },
+  // Trimmed work content (>10% leaner than Round 1's 12 repos + 20 projects)
   topRepos: [
     { name: "omadesign", human: 1399, agent: 878, lang: "Rust" },
     { name: "omatainer", human: 1214, agent: 112, lang: "Rust" },
@@ -269,15 +264,10 @@ export const WRAPPED_2026 = {
     { name: "editbay", human: 340, agent: 61, lang: "Rust" },
     { name: "my.hustlelaunch.com", human: 282, agent: 15, lang: "TypeScript" },
     { name: "www.hustlelaunch.com", human: 257, agent: 18, lang: "TypeScript" },
-    { name: "mission-control-os", human: 151, agent: 31, lang: "TypeScript" },
-    { name: "merchwinner.com", human: 144, agent: 7, lang: "TypeScript" },
-    { name: "getat.me", human: 110, agent: 2, lang: "TypeScript" },
-    { name: "yab (Qi Browser)", human: 33, agent: 241, lang: "C++ / Qt / CEF" },
   ] satisfies WrappedRepoBreakdown[],
   projects: [
     {
       id: "omadesign",
-      category: "Hemiuno",
       name: "Omadesign",
       lang: "Rust",
       commits: 1399,
@@ -285,274 +275,107 @@ export const WRAPPED_2026 = {
       dates: "Aug 26 – Dec 2",
       releases: "27 releases",
       url: "https://www.omadesign.app",
-      status: "Shipped",
-      note: "Native Linux creative suite in Rust with five personas (Design, Layout, Pixel, Photo, Motion), 52 local templates, and 144 feature deep-dives.",
+      note: "Native Rust Linux design app because I got tired of sluggish browser tabs.",
     },
     {
       id: "omatainer",
-      category: "Hemiuno",
       name: "Omatainer",
       lang: "Rust",
       commits: 1214,
       agentCommits: 112,
       dates: "Sep 30 – Dec 19",
-      releases: "3 releases (v0.1.2)",
+      releases: "3 releases",
       url: "https://github.com/michaelmonetized/omatainer",
-      status: "Shipped",
-      note: "Linux DAW, 8x8 clip launcher, and dual-deck DJ surface built in Rust with hardware controller support and headless safety tests.",
+      note: "Linux DAW and 8x8 clip launcher wired straight into real MIDI hardware.",
+    },
+    {
+      id: "bestwnc",
+      name: "bestwnc.com",
+      lang: "TypeScript",
+      commits: 672,
+      agentCommits: 7,
+      dates: "Jan 8 – Nov 25",
+      url: "https://www.bestwnc.com",
+      note: "Western North Carolina local business directory — real listings and honest analytics, no fake charts.",
+    },
+    {
+      id: "michaelchurley-com",
+      name: "michaelchurley.com",
+      lang: "TypeScript",
+      commits: 388,
+      agentCommits: 23,
+      dates: "Jan 8 – Dec 25",
+      releases: "249 posts · 113 nightlies",
+      url: "https://www.michaelchurley.com",
+      note: "My site — 249 posts dated 2026, 113 daily stand-ups, and this Wrapped.",
     },
     {
       id: "editbay",
-      category: "Hemiuno",
-      name: "Hemiuno Video (Editbay)",
+      name: "Editbay",
       lang: "Rust",
       commits: 340,
       agentCommits: 61,
       dates: "Sep 23 – Dec 20",
       url: "https://github.com/michaelmonetized/editbay",
-      status: "Active",
-      note: "Fast clip-pulling desktop video editor built to replace heavier NLEs, with hardened FFmpeg paths and local CI parity.",
+      note: "Fast desktop clip-pulling editor so I stop fighting bloated NLE timelines.",
+    },
+    {
+      id: "my-hustlelaunch",
+      name: "Hustle Launch",
+      lang: "TypeScript",
+      commits: 282,
+      agentCommits: 15,
+      dates: "Jan 8 – Dec 20",
+      url: "https://my.hustlelaunch.com",
+      note: "Client portal and local-marketing tools for small businesses.",
+    },
+    {
+      id: "naarchy",
+      name: "Naarchy",
+      lang: "Rust",
+      commits: 45,
+      agentCommits: 66,
+      dates: "Aug 28 – Dec 20",
+      releases: "12 releases",
+      url: "https://github.com/michaelmonetized/naarchy",
+      note: "Open-source Hyprland dynamic island and notch — launched on Product Hunt in October.",
     },
     {
       id: "sonnys-shining",
-      category: "Games & Browser",
       name: "Sonny's Shining",
       lang: "TS · Blender",
       commits: 42,
       agentCommits: 134,
       dates: "Jan 31 – Dec 25",
       url: "https://sonnys-shining.vercel.app",
-      status: "Active Loop",
-      note: "Cuphead-inspired boss game with chunk-rendered Blender 3D fatality cinematics driven by multi-judge review loops.",
+      note: "Cuphead-style boss brawler with Blender 3D finishers — built mostly because making games is fun.",
     },
     {
       id: "qi-browser",
-      category: "Games & Browser",
       name: "Qi Browser (yab)",
       lang: "C++ · Qt · CEF",
       commits: 33,
       agentCommits: 241,
       dates: "Nov 16 – Dec 24",
       url: "https://yetanotherbrowser.com",
-      status: "Active",
-      note: "Dual-engine Qt & CEF Linux browser with Privacy & Security controls, Super-key shortcuts, and hardened WebUI.",
-    },
-    {
-      id: "naarchy",
-      category: "Games & Browser",
-      name: "Naarchy",
-      lang: "Rust",
-      commits: 45,
-      agentCommits: 66,
-      dates: "Aug 28 – Dec 20",
-      releases: "12 releases (v0.5.3)",
-      url: "https://github.com/michaelmonetized/naarchy",
-      status: "Shipped",
-      note: "Open-source Hyprland dynamic island and notch with Plugin API 2 home widgets and multi-activity drawer.",
-    },
-    {
-      id: "mission-control-os",
-      category: "Hustle Launch",
-      name: "Mission Control OS",
-      lang: "TypeScript",
-      commits: 151,
-      agentCommits: 31,
-      dates: "Aug 1 – Dec 20",
-      url: "https://mc.hustlelaunch.com",
-      status: "Live",
-      note: "Agency operating system with workflow previews, CLI builder docs, and synced sitemap.",
-    },
-    {
-      id: "my-hustlelaunch",
-      category: "Hustle Launch",
-      name: "my.hustlelaunch.com",
-      lang: "TypeScript",
-      commits: 282,
-      agentCommits: 15,
-      dates: "Jan 8 – Dec 20",
-      url: "https://my.hustlelaunch.com",
-      status: "Live",
-      note: "AI marketing SaaS client portal with interactive estimators, Buffer publishing integration, and onboarding playbooks.",
-    },
-    {
-      id: "hustlelaunch-com",
-      category: "Hustle Launch",
-      name: "hustlelaunch.com",
-      lang: "TypeScript",
-      commits: 257,
-      agentCommits: 18,
-      dates: "Jan 25 – Dec 20",
-      url: "https://www.hustlelaunch.com",
-      status: "Live",
-      note: "Rebuilt agency site with technical SEO/GEO architecture, location hubs, and self-check tools.",
-    },
-    {
-      id: "getat-me",
-      category: "Hustle Launch",
-      name: "getat.me",
-      lang: "TS · Convex",
-      commits: 110,
-      agentCommits: 2,
-      dates: "Jan 8 – Dec 20",
-      url: "https://getat.me",
-      status: "Live",
-      note: "Relationship-first link-in-bio platform built on Next.js, Convex, and Clerk.",
-    },
-    {
-      id: "hustlemail",
-      category: "Hustle Launch",
-      name: "HustleMail (codemail)",
-      lang: "TS · Convex",
-      commits: 69,
-      agentCommits: 0,
-      dates: "Feb 12 – Dec 20",
-      url: "https://mail.hustlelaunch.com",
-      status: "Live",
-      note: "Founder email infrastructure running on Convex and Vercel.",
-    },
-    {
-      id: "michaelchurley-com",
-      category: "Sites & Tools",
-      name: "michaelchurley.com",
-      lang: "TypeScript",
-      commits: 388,
-      agentCommits: 23,
-      dates: "Jan 8 – Dec 25",
-      releases: "249 in 2026 · 113 nightlies",
-      url: "https://www.michaelchurley.com",
-      status: "Live · Daily",
-      note: "Personal engineering headquarters, canonical /book widget, 251 published blog posts (249 dated 2026), 113 nightly reports, and full AEO/MCP surfaces.",
-    },
-    {
-      id: "bestwnc",
-      category: "Sites & Tools",
-      name: "bestwnc.com",
-      lang: "TS · Clerk",
-      commits: 672,
-      agentCommits: 7,
-      dates: "Jan 8 – Nov 25",
-      url: "https://www.bestwnc.com",
-      status: "Live",
-      note: "Western North Carolina local business directory with honest analytics and clean structured data.",
-    },
-    {
-      id: "uncap",
-      category: "Sites & Tools",
-      name: "uncap.us",
-      lang: "TypeScript",
-      commits: 351,
-      agentCommits: 13,
-      dates: "Jan 8 – Nov 25",
-      url: "https://uncap.us",
-      status: "Live",
-      note: "Repo-native social layer with canonical indexing and refreshed landing experience.",
+      note: "Dual-engine Qt and CEF Linux browser wired up with Super-key shortcuts.",
     },
     {
       id: "macks-shack",
-      category: "Client Portfolio",
       name: "Mack's Shack BBQ",
       lang: "TanStack Start",
       commits: 78,
       agentCommits: 79,
       dates: "May 19 – Nov 25",
       url: "https://macksbbqshack.com",
-      status: "Live",
-      note: "Canton, NC BBQ client site with local search optimization and review automation.",
-    },
-    {
-      id: "kings-roofing",
-      category: "Client Portfolio",
-      name: "King's Roofing NC",
-      lang: "TypeScript",
-      commits: 34,
-      agentCommits: 0,
-      dates: "Feb 12 – Sep 22",
-      url: "https://www.kingsroofingnc.com",
-      status: "Live",
-      note: "WordPress-to-Next.js rebuild with residential service-area sitemaps.",
-    },
-    {
-      id: "monarch-foundations",
-      category: "Client Portfolio",
-      name: "Monarch Mountain Foundations",
-      lang: "TypeScript",
-      commits: 34,
-      agentCommits: 0,
-      dates: "Jan 8 – Sep 9",
-      url: "https://monarchmountainfoundations-com.vercel.app",
-      status: "Live",
-      note: "Vendored video assets locally and staged a clean Next.js migration.",
-    },
-    {
-      id: "dotfiles-omarchy",
-      category: "Linux & Omarchy",
-      name: "dotfiles-omarchy",
-      lang: "Shell · QML",
-      commits: 20,
-      agentCommits: 0,
-      dates: "Jun 3 – Oct 11",
-      url: "https://github.com/michaelmonetized/dotfiles-omarchy",
-      status: "Daily Driver",
-      note: "Omarchy Linux configurations powering m1pro16 and the paired workstation fleet.",
-    },
-    {
-      id: "omnux",
-      category: "Linux & Omarchy",
-      name: "Omnux Suite",
-      lang: "Shell",
-      commits: 20,
-      agentCommits: 0,
-      dates: "Aug 24 – Aug 27",
-      url: "https://github.com/michaelmonetized/omnux",
-      status: "Open Source",
-      note: "Apple Silicon Linux truth table, redacted one-command diagnostics (omnux-report), and M3 GPU research.",
-    },
-    {
-      id: "slopops",
-      category: "Linux & Omarchy",
-      name: "slopops",
-      lang: "Quickshell / QML",
-      commits: 4,
-      agentCommits: 0,
-      dates: "Aug 26 – Oct 10",
-      releases: "v0.1.0",
-      url: "https://github.com/michaelmonetized/slopops",
-      status: "Released",
-      note: "Hyprland bar widget and live operations panel connected to T3 Code environments.",
+      note: "Right down the road in Canton — good people, great smoked meat, fast site.",
     },
   ] satisfies WrappedProject[],
   personality: {
     archetype: "The Fleet Builder",
-    subtitle:
-      "Four workstations in sync, shipping Rust desktop apps by morning and web platforms by afternoon.",
+    subtitle: "WNC builder, dad of three, running four Linux & Mac boxes out of Canton.",
     description:
-      "You do not pick a single lane — or a single machine. Across 2026 you drove 156 unique active repositories across m1pro16, m1Pro13, hpeliteclient, and intelpro from native Rust creative suites and a dual-engine Linux browser to Next.js SaaS, 3D boss cinematics, and daily public logs.",
-    traits: [
-      {
-        icon: "01",
-        title: "74-Day Unbroken Streak",
-        detail:
-          "74 consecutive days of local commits ending Nov 17, 2026 across the four-machine fleet.",
-      },
-      {
-        icon: "02",
-        title: "Oct 15 Mega-Sprint",
-        detail:
-          "803 branch/tag commits (992 across all local refs) and 700 GitHub contributions in a single Thursday.",
-      },
-      {
-        icon: "03",
-        title: "Polyglot Shipper",
-        detail:
-          "4,343 TypeScript commits across 127 repos + 3,044 Rust commits across 6 flagship desktop suites.",
-      },
-      {
-        icon: "04",
-        title: "Four-Machine Fleet",
-        detail:
-          "7,517 SHA-deduplicated commits across m1pro16, m1Pro13, hpeliteclient, and intelpro.",
-      },
-    ],
+      "I have never been good at staying in one lane. In 2026 I switched my 16-inch M1 Pro over to daily-drive Omarchy Linux, pushed 7,517 commits across 156 active repos on four machines, and still closed the lid for waterfall walks, Friday nights at Pisgah, Halloween costumes, and a December anniversary trip to Venice Beach with China.",
   },
   social: {
     handle: "@MichaelH_rley",
@@ -612,17 +435,6 @@ export const WRAPPED_2026 = {
         bookmarks: 1,
       },
       {
-        id: "2105200291142578361",
-        date: "Sep 30, 2026",
-        type: "original",
-        text: "Omadesign, my native Linux creative suite in Rust (MIT), is live on Product Hunt. Motion keys, GIF and MP4 export, eyedropper in every color picker, and a native Agent panel with thread management.",
-        url: "https://x.com/MichaelH_rley/status/2105200291142578361",
-        impressions: 293,
-        likes: 14,
-        replies: 14,
-        bookmarks: 1,
-      },
-      {
         id: "2065738700798013466",
         date: "Jun 13, 2026",
         type: "reply",
@@ -633,138 +445,576 @@ export const WRAPPED_2026 = {
         replies: 2,
         bookmarks: 0,
       },
+      {
+        id: "2108573993036808205",
+        date: "Oct 9, 2026",
+        type: "original",
+        text: "Surrounded by pure taste makers. My 10yo picked awesom-o for his Halloween costume and wife is making me a bacon salad for breakfast.",
+        url: "https://x.com/MichaelH_rley/status/2108573993036808205",
+        impressions: 20,
+        likes: 0,
+        replies: 0,
+        bookmarks: 0,
+      },
     ] satisfies WrappedSocialHighlight[],
   },
+  // 14 dedicated family & personal milestones
+  familyMilestones: [
+    {
+      id: "fm-01-canton-music-drive",
+      monthShort: "JAN",
+      dateLabel: "Jan 2026",
+      title: "Home base on Music Drive in Canton",
+      detail:
+        "Started the year up in the mountains with China, Lilu, Easton, and Eli — cold Haywood County mornings, hot coffee, and getting the house on Music Drive dialed in for 2026.",
+    },
+    {
+      id: "fm-02-snow-sunrise",
+      monthShort: "FEB",
+      dateLabel: "Feb 23",
+      title: "Snowed-in Blue Ridge sunrise",
+      detail:
+        "Pulled off the overlook after a winter dusting to catch the sun coming up orange over the ridge.",
+      photoIds: ["photo-01"],
+    },
+    {
+      id: "fm-03-waterfall-china",
+      monthShort: "MAR",
+      dateLabel: "Mar 1",
+      title: "Waterfall walk with China",
+      detail:
+        "Left the laptops at home and went straight for cold mountain water and boulders with China.",
+      photoIds: ["photo-02"],
+    },
+    {
+      id: "fm-04-family-pack-and-pup",
+      monthShort: "MAR",
+      dateLabel: "Mar 4 – 10",
+      title: "Crowded dining room & our dog",
+      detail:
+        "Squeezed the whole crew into one frame in the dining room, plus China cracking up at home with the dog.",
+      photoIds: ["photo-03", "photo-04"],
+    },
+    {
+      id: "fm-05-spring-canton-breather",
+      monthShort: "APR",
+      dateLabel: "Apr 2026",
+      title: "Spring breather around Music Drive",
+      detail:
+        "Stepped back from the desk in April — just 93 commits all month — to spend the warmer afternoons around Music Drive with China and the kids.",
+    },
+    {
+      id: "fm-06-china-may-family",
+      monthShort: "MAY",
+      dateLabel: "May 23 – 28",
+      title: "May yard afternoons & spring family event",
+      detail:
+        "Sunny May days out in the yard in Canton with China, plus a spring family event with our son as the school year wound down.",
+      photoIds: ["photo-05", "photo-06"],
+    },
+    {
+      id: "fm-07-summer-kickoff",
+      monthShort: "JUN",
+      dateLabel: "Jun 2026",
+      title: "Kids out of school in Canton",
+      detail:
+        "School wrapped up for Lilu, Easton, and Eli, which meant slower mountain evenings, porch hangs, and only 150 commits all month.",
+    },
+    {
+      id: "fm-08-july-fourth",
+      monthShort: "JUL",
+      dateLabel: "Jul 4",
+      title: "Fourth of July by the lake",
+      detail:
+        "Broke out the loudest American-flag button-down I own and watched the Fourth of July by the water with China. Quietest code month of the year (31 commits) and worth it.",
+      photoIds: ["photo-07"],
+    },
+    {
+      id: "fm-09-new-baby-reunion",
+      monthShort: "AUG",
+      dateLabel: "Aug 7 – 8",
+      title: "New baby in the family & 11-deep porch photo",
+      detail:
+        "Held a brand-new baby in the hospital one day, then stacked eleven family members across the mountain front porch the next.",
+      photoIds: ["photo-08", "photo-09"],
+    },
+    {
+      id: "fm-10-friends-patio",
+      monthShort: "AUG",
+      dateLabel: "Aug 25",
+      title: "August patio night with friends",
+      detail: "Good drinks, good laughs, and catching up outside with friends before fall hit.",
+      photoIds: ["photo-10"],
+    },
+    {
+      id: "fm-11-grey-album-fall",
+      monthShort: "SEP",
+      dateLabel: "Sep 2026",
+      title: "Back to school & Friday afternoon Grey Album",
+      detail:
+        "Got Lilu, Easton, and Eli back into the fall school groove — and used dad privileges to make the whole house listen to The Grey Album on a Friday afternoon.",
+    },
+    {
+      id: "fm-12-pisgah-evil-dead-halloween",
+      monthShort: "OCT",
+      dateLabel: "Oct 8 – 31",
+      title: "Pisgah bleachers, Evil Dead, bacon salad & Halloween",
+      detail:
+        "Friday night bleachers for Pisgah vs. Tuscola, Evil Dead newest-to-oldest with China, bacon salad for breakfast, AWESOM-O costume planning, a jester costume in the kitchen, and the kids out under the oak tree on Halloween night.",
+      photoIds: ["photo-11", "photo-12", "photo-13", "photo-14"],
+    },
+    {
+      id: "fm-13-venice-anniversary",
+      monthShort: "DEC",
+      dateLabel: "Dec 18 – 21",
+      title: "Venice, FL anniversary trip with China & the crew",
+      detail:
+        "Drove south Dec 18–21 to trade mountain frost for Gulf air in Venice, Florida — anniversary beach walks with China and barefoot sand time with the kids.",
+      photoIds: ["photo-15", "photo-16", "photo-17"],
+    },
+    {
+      id: "fm-14-florida-lights-home-christmas",
+      monthShort: "DEC",
+      dateLabel: "Dec 21 – 25",
+      title: "Florida holiday lights & home to Music Drive for Christmas",
+      detail:
+        "Walked under lit palm trees and snow-machine flurries on our last night in Florida (Dec 21), then headed back north to Canton for Christmas at the house on Music Drive with China, Lilu, Easton, and Eli.",
+      photoIds: ["photo-18", "photo-19", "photo-20"],
+    },
+  ] satisfies WrappedFamilyMilestone[],
+  // 20 SFW family, friends, and 2026 moment photos (0 stuff/screens/food)
   photos: [
     {
       id: "photo-01",
-      month: "Sep 2026",
-      caption: "Dual-monitor Omarchy battle station with the !HURLEY! banner",
+      month: "Feb 2026",
+      dateLabel: "Feb 23",
+      caption: "Snow-dusted Blue Ridge overlook at sunrise before heading back down the mountain",
       webp: "/wrapped-2026/photos/photo-01.webp",
       avif: "/wrapped-2026/photos/photo-01.avif",
-      width: 1200,
-      height: 900,
+      width: 1086,
+      height: 724,
     },
     {
       id: "photo-02",
-      month: "Sep 2026",
-      caption: "The four-monitor Fleet Builder desk in full flight",
+      month: "Mar 2026",
+      dateLabel: "Mar 1",
+      caption:
+        "China and me taking a break from the screens for a chilly Blue Ridge waterfall walk",
       webp: "/wrapped-2026/photos/photo-02.webp",
       avif: "/wrapped-2026/photos/photo-02.avif",
-      width: 1200,
-      height: 900,
+      width: 1024,
+      height: 768,
     },
     {
       id: "photo-03",
-      month: "Sep 2026",
-      caption: "Omatainer running live on Omarchy Linux",
+      month: "Mar 2026",
+      dateLabel: "Mar 4",
+      caption: "Whole crew crammed into the dining room for one family group shot",
       webp: "/wrapped-2026/photos/photo-03.webp",
       avif: "/wrapped-2026/photos/photo-03.avif",
-      width: 1200,
-      height: 900,
+      width: 1024,
+      height: 768,
     },
     {
       id: "photo-04",
-      month: "Oct 2026",
-      caption: "Akai APC40 MKII clip launcher lit up next to Omatainer",
+      month: "Mar 2026",
+      dateLabel: "Mar 10",
+      caption: "China cracking up at home with our dog",
       webp: "/wrapped-2026/photos/photo-04.webp",
       avif: "/wrapped-2026/photos/photo-04.avif",
-      width: 1200,
-      height: 900,
+      width: 768,
+      height: 1024,
     },
     {
       id: "photo-05",
-      month: "Oct 2026",
-      caption: "Hemiuno suite brand artboard: graphics, audio, video",
+      month: "May 2026",
+      dateLabel: "May 23",
+      caption: "China walking across the yard on a bright May afternoon in Canton",
       webp: "/wrapped-2026/photos/photo-05.webp",
       avif: "/wrapped-2026/photos/photo-05.avif",
-      width: 1200,
-      height: 900,
+      width: 1182,
+      height: 664,
     },
     {
       id: "photo-06",
-      month: "Oct 2026",
-      caption: "Friday night lights in the stands at Pisgah",
+      month: "May 2026",
+      dateLabel: "May 28",
+      caption: "China, our son, and me smiling together at a May family event",
       webp: "/wrapped-2026/photos/photo-06.webp",
       avif: "/wrapped-2026/photos/photo-06.avif",
-      width: 1200,
-      height: 900,
+      width: 1182,
+      height: 666,
     },
     {
       id: "photo-07",
-      month: "Oct 2026",
-      caption: "Purple mountain sunset over the Friday night stadium",
+      month: "Jul 2026",
+      dateLabel: "Jul 4",
+      caption: "Loud American-flag shirt and Fourth of July by the lake with China",
       webp: "/wrapped-2026/photos/photo-07.webp",
       avif: "/wrapped-2026/photos/photo-07.avif",
-      width: 1200,
-      height: 900,
+      width: 1182,
+      height: 664,
     },
     {
       id: "photo-08",
-      month: "Oct 2026",
-      caption: "Halloween night out in Western North Carolina",
+      month: "Aug 2026",
+      dateLabel: "Aug 7",
+      caption: "Holding a brand-new baby in the family",
       webp: "/wrapped-2026/photos/photo-08.webp",
       avif: "/wrapped-2026/photos/photo-08.avif",
-      width: 900,
-      height: 1200,
+      width: 886,
+      height: 886,
     },
     {
       id: "photo-09",
-      month: "Nov 2026",
-      caption: "Golden hour over the Blue Ridge treeline",
+      month: "Aug 2026",
+      dateLabel: "Aug 8",
+      caption: "Eleven of us lined up across the mountain front porch",
       webp: "/wrapped-2026/photos/photo-09.webp",
       avif: "/wrapped-2026/photos/photo-09.avif",
-      width: 1200,
-      height: 900,
+      width: 1182,
+      height: 664,
     },
     {
       id: "photo-10",
-      month: "Dec 2026",
-      caption: "Smoked ribs and sides off the pit",
+      month: "Aug 2026",
+      dateLabel: "Aug 25",
+      caption: "August patio night hanging out with friends",
       webp: "/wrapped-2026/photos/photo-10.webp",
       avif: "/wrapped-2026/photos/photo-10.avif",
-      width: 1200,
-      height: 675,
+      width: 768,
+      height: 1024,
     },
     {
       id: "photo-11",
-      month: "Dec 2026",
-      caption: "Sun halo over the ocean and fishing pier",
+      month: "Oct 2026",
+      dateLabel: "Oct 9",
+      caption: "Friday night in the bleachers for Pisgah vs. Tuscola with China and our son",
       webp: "/wrapped-2026/photos/photo-11.webp",
       avif: "/wrapped-2026/photos/photo-11.avif",
-      width: 1200,
-      height: 1200,
+      width: 1182,
+      height: 664,
     },
     {
       id: "photo-12",
-      month: "Dec 2026",
-      caption: "December beach break",
+      month: "Oct 2026",
+      dateLabel: "Oct 18",
+      caption: "October indoor family selfie with China and the kids",
       webp: "/wrapped-2026/photos/photo-12.webp",
       avif: "/wrapped-2026/photos/photo-12.avif",
-      width: 1200,
-      height: 900,
+      width: 1182,
+      height: 665,
     },
     {
       id: "photo-13",
-      month: "Dec 2026",
-      caption: "Holiday light tunnel at night",
+      month: "Oct 2026",
+      dateLabel: "Oct 31",
+      caption: "Halloween jester costume ready to roll in the kitchen",
       webp: "/wrapped-2026/photos/photo-13.webp",
       avif: "/wrapped-2026/photos/photo-13.avif",
-      width: 1024,
+      width: 768,
       height: 1024,
     },
     {
       id: "photo-14",
-      month: "Dec 2026",
-      caption: "Christmas lights and falling snow",
+      month: "Oct 2026",
+      dateLabel: "Oct 31",
+      caption: "Kids suited up in Halloween costumes under the oak tree",
       webp: "/wrapped-2026/photos/photo-14.webp",
       avif: "/wrapped-2026/photos/photo-14.avif",
+      width: 768,
+      height: 1024,
+    },
+    {
+      id: "photo-15",
+      month: "Dec 2026",
+      dateLabel: "Dec 19",
+      caption: "China and me on an overcast Venice Beach during our Dec 18–21 anniversary trip",
+      webp: "/wrapped-2026/photos/photo-15.webp",
+      avif: "/wrapped-2026/photos/photo-15.avif",
+      width: 1024,
+      height: 768,
+    },
+    {
+      id: "photo-16",
+      month: "Dec 2026",
+      dateLabel: "Dec 20",
+      caption: "Anniversary kiss by the Gulf in Venice, Florida",
+      webp: "/wrapped-2026/photos/photo-16.webp",
+      avif: "/wrapped-2026/photos/photo-16.avif",
       width: 1200,
       height: 900,
     },
+    {
+      id: "photo-17",
+      month: "Dec 2026",
+      dateLabel: "Dec 20",
+      caption: "Barefoot on Venice Beach with the crew",
+      webp: "/wrapped-2026/photos/photo-17.webp",
+      avif: "/wrapped-2026/photos/photo-17.avif",
+      width: 1200,
+      height: 900,
+    },
+    {
+      id: "photo-18",
+      month: "Dec 2026",
+      dateLabel: "Dec 21",
+      caption: "Smiling through snow-machine flurries at the Florida holiday light walk",
+      webp: "/wrapped-2026/photos/photo-18.webp",
+      avif: "/wrapped-2026/photos/photo-18.avif",
+      width: 1200,
+      height: 900,
+    },
+    {
+      id: "photo-19",
+      month: "Dec 2026",
+      dateLabel: "Dec 21",
+      caption:
+        "China in front of the holiday lights and lit-up palm trees on our last night in Florida",
+      webp: "/wrapped-2026/photos/photo-19.webp",
+      avif: "/wrapped-2026/photos/photo-19.avif",
+      width: 900,
+      height: 1200,
+    },
+    {
+      id: "photo-20",
+      month: "Dec 2026",
+      dateLabel: "Dec 21",
+      caption: "Standing inside a giant lit-up Christmas gift arch before heading back north",
+      webp: "/wrapped-2026/photos/photo-20.webp",
+      avif: "/wrapped-2026/photos/photo-20.avif",
+      width: 1024,
+      height: 1024,
+    },
   ] satisfies WrappedPhoto[],
-  photoSourceNote:
-    "Curated from Michael's 2026 iCloud camera roll fallback (Sep–Dec 2026) after vision-based SFW review; all EXIF, GPS, and XMP metadata stripped before publishing.",
+  // Full chronological Jan -> Dec 2026 timeline weaving family life, photos & Wrapped stat reveals
+  timeline: [
+    {
+      id: "month-01",
+      monthNumber: 1,
+      monthShort: "JAN",
+      monthName: "January",
+      accent: "#00e5ff",
+      headline: "Cold mornings on Music Drive, warm keyboards",
+      story:
+        "Started the year up in Canton with China, Lilu, Easton, and Eli — frosty mountain mornings outside, 407 commits inside getting BestWNC, Hustle Launch, and Sonny's Shining moving.",
+      localCommits: 407,
+      ghContributions: 453,
+      xPosts: 0,
+      milestoneIds: ["fm-01-canton-music-drive"],
+      photoIds: [],
+    },
+    {
+      id: "month-02",
+      monthNumber: 2,
+      monthShort: "FEB",
+      monthName: "February",
+      accent: "#ffb000",
+      headline: "Blue Ridge snow at sunrise, and the commits took off",
+      story:
+        "Pulled off the mountain overlook after a snowfall to watch the sun come up over Haywood County, jumped back onto X (@MichaelH_rley on Feb 3), and pushed 1,252 local commits (2,579 on GitHub) — my second-biggest sprint of the year.",
+      localCommits: 1252,
+      ghContributions: 2579,
+      xPosts: 21,
+      milestoneIds: ["fm-02-snow-sunrise"],
+      photoIds: ["photo-01"],
+      statReveal: {
+        value: "7,517",
+        numericValue: 7517,
+        label: "Local human commits across 4 workstations",
+        detail:
+          "Deduplicated by SHA across m1pro16, m1Pro13, hpeliteclient, and intelpro (plus 1,955 T3 Code checkpoints = 9,472 total across 156 active repositories).",
+        accent: "#ffb000",
+        kind: "fleet",
+      },
+    },
+    {
+      id: "month-03",
+      monthNumber: 3,
+      monthShort: "MAR",
+      monthName: "March",
+      accent: "#38f285",
+      headline: "Waterfalls with China and a crowded dining room",
+      story:
+        "March was why I love living out here in Western NC: waterfall walk with China on the first, cramming everybody into one dining-room shot on the fourth, and watching China laugh with the dog — while still pushing 932 commits.",
+      localCommits: 932,
+      ghContributions: 1118,
+      xPosts: 27,
+      milestoneIds: ["fm-03-waterfall-china", "fm-04-family-pack-and-pup"],
+      photoIds: ["photo-02", "photo-03", "photo-04"],
+    },
+    {
+      id: "month-04",
+      monthNumber: 4,
+      monthShort: "APR",
+      monthName: "April",
+      accent: "#a855f7",
+      headline: "A quiet 93-commit month in Canton",
+      story:
+        "Backed off the code big time in April — just 93 commits all month — and took the breather around the Music Drive house with China and the kids instead of chasing green squares.",
+      localCommits: 93,
+      ghContributions: 187,
+      xPosts: 8,
+      milestoneIds: ["fm-05-spring-canton-breather"],
+      photoIds: [],
+    },
+    {
+      id: "month-05",
+      monthNumber: 5,
+      monthShort: "MAY",
+      monthName: "May",
+      accent: "#ff7b29",
+      headline: "May afternoons in Canton and Mack's Shack kicks off",
+      story:
+        "Warm yard days in Canton, a spring family event with China and our son, and 566 commits as BestWNC kept moving and I started building Mack's Shack BBQ right down the road.",
+      localCommits: 566,
+      ghContributions: 763,
+      xPosts: 14,
+      milestoneIds: ["fm-06-china-may-family"],
+      photoIds: ["photo-05", "photo-06"],
+      statReveal: {
+        value: "4,343 / 3,044",
+        label: "Full-year split: TypeScript vs. Rust",
+        detail:
+          "Across all of 2026, TypeScript carried 127 web & SaaS repos (4,343 commits) and Rust carried 6 native Linux apps and tools (3,044 commits, starting in late August).",
+        accent: "#00e5ff",
+        kind: "languages",
+      },
+    },
+    {
+      id: "month-06",
+      monthNumber: 6,
+      monthShort: "JUN",
+      monthName: "June",
+      accent: "#ff2e88",
+      headline: "Kids out of school and 92 posts on X",
+      story:
+        "Summer break started for Lilu, Easton, and Eli, local commits slowed to 150, and I got chatty on @MichaelH_rley with 92 posts — including a Jun 13 reply that hit 86 likes (my most-liked post of the year) and 6,214 views.",
+      localCommits: 150,
+      ghContributions: 301,
+      xPosts: 92,
+      milestoneIds: ["fm-07-summer-kickoff"],
+      photoIds: [],
+    },
+    {
+      id: "month-07",
+      monthNumber: 7,
+      monthShort: "JUL",
+      monthName: "July",
+      accent: "#00e5ff",
+      headline: "Fourth of July by the lake and my quietest repo month",
+      story:
+        "Only 31 commits in all of July — and I would not trade a single one of them for standing by the lake in my loud American-flag shirt watching July 4th with China.",
+      localCommits: 31,
+      ghContributions: 56,
+      xPosts: 30,
+      milestoneIds: ["fm-08-july-fourth"],
+      photoIds: ["photo-07"],
+    },
+    {
+      id: "month-08",
+      monthNumber: 8,
+      monthShort: "AUG",
+      monthName: "August",
+      accent: "#ffb000",
+      headline: "New baby, 11 on the porch, and switching to Omarchy Linux",
+      story:
+        "Good kind of busy all month: holding a new baby in the family on the 7th, fitting eleven of us across the porch on the 8th, patio night with friends on the 25th — and switching my 16-inch M1 Pro to daily-drive Omarchy Linux (keeping only the minimal macOS recovery stub) to kick off Omadesign and Naarchy.",
+      localCommits: 287,
+      ghContributions: 415,
+      xPosts: 54,
+      milestoneIds: ["fm-09-new-baby-reunion", "fm-10-friends-patio"],
+      photoIds: ["photo-08", "photo-09", "photo-10"],
+    },
+    {
+      id: "month-09",
+      monthNumber: 9,
+      monthShort: "SEP",
+      monthName: "September",
+      accent: "#38f285",
+      headline: "Back to school, The Grey Album, and 190 X posts",
+      story:
+        "Lilu, Easton, and Eli settled into fall classes, I made the whole house listen to The Grey Album on a Friday afternoon, started my daily /nightly stand-up log, and launched Omadesign 0.5.0 on Product Hunt.",
+      localCommits: 1087,
+      ghContributions: 1704,
+      xPosts: 190,
+      milestoneIds: ["fm-11-grey-album-fall"],
+      photoIds: [],
+      statReveal: {
+        value: "155,675",
+        numericValue: 155675,
+        label: "Full-year X impressions across 521 non-repost posts on @MichaelH_rley",
+        detail:
+          "190 posts in September alone. Full-year totals across 521 non-repost posts: 673 likes, 179 replies, 64 bookmarks. Aug 22 led views (16,064), Jun 13 led likes (86), and the Sep 18 Omadesign 0.5.0 launch led September & bookmarks (21).",
+        accent: "#38f285",
+        kind: "social",
+      },
+    },
+    {
+      id: "month-10",
+      monthNumber: 10,
+      monthShort: "OCT",
+      monthName: "October",
+      accent: "#ff2e88",
+      headline: "Pisgah bleachers, Halloween costumes, and the Oct 15 sprint",
+      story:
+        "Peak everything. Friday night bleachers for Pisgah vs. Tuscola, Evil Dead newest-to-oldest with China, bacon salad for breakfast, AWESOM-O & jester costumes — plus 2,355 commits in October and 803 in one Thursday on Oct 15.",
+      localCommits: 2355,
+      ghContributions: 1850,
+      xPosts: 112,
+      milestoneIds: ["fm-12-pisgah-evil-dead-halloween"],
+      photoIds: ["photo-11", "photo-12", "photo-13", "photo-14"],
+      statReveal: {
+        value: "803",
+        numericValue: 803,
+        label: "Commits in one day (Thu, Oct 15)",
+        detail:
+          "October peaked at 2,355 commits, Thursday led all weekdays (2,138), and my busiest hour all year was 12 PM ET (514 commits) — alongside 45+ tagged releases shipped.",
+        accent: "#ff2e88",
+        kind: "releases",
+      },
+    },
+    {
+      id: "month-11",
+      monthNumber: 11,
+      monthShort: "NOV",
+      monthName: "November",
+      accent: "#ff7b29",
+      headline: "74 days straight, then slowed down for Thanksgiving",
+      story:
+        "Finished my longest commit streak of the year — 74 straight days ending Nov 17 — then eased off to 100 commits for the month and spent Thanksgiving week with family in Canton.",
+      localCommits: 100,
+      ghContributions: 75,
+      xPosts: 4,
+      milestoneIds: [],
+      photoIds: [],
+      statReveal: {
+        value: "74 DAYS",
+        numericValue: 74,
+        suffix: " DAYS",
+        label: "Longest unbroken commit streak (ended Nov 17)",
+        detail:
+          "Backed by 9,758 GitHub contributions across 277 active days, 249 blog posts dated 2026, and 113 nightly stand-up logs.",
+        accent: "#ff7b29",
+        kind: "streak",
+      },
+    },
+    {
+      id: "month-12",
+      monthNumber: 12,
+      monthShort: "DEC",
+      monthName: "December",
+      accent: "#ffb000",
+      headline: "Venice, FL anniversary, holiday lights & home for Christmas",
+      story:
+        "Headed south Dec 18–21 to celebrate our anniversary on Venice Beach with China and the kids, walked through lit palm trees and snow-machine flurries on the 21st, and rolled back home to Music Drive for Christmas. Good way to close out 2026.",
+      localCommits: 257,
+      ghContributions: 257,
+      xPosts: 1,
+      milestoneIds: ["fm-13-venice-anniversary", "fm-14-florida-lights-home-christmas"],
+      photoIds: ["photo-15", "photo-16", "photo-17", "photo-18", "photo-19", "photo-20"],
+    },
+  ] satisfies WrappedTimelineMonth[],
   sourcesSummary:
-    "Refreshed Dec 25, 2026 ET across all 4 active workstations (m1pro16, m1Pro13, hpeliteclient, intelpro). Local git scanned ~/Projects read-only across branches, remotes, and tags and deduplicated by SHA (7,517 human commits across 156 unique active repos and 263 active days; 7,834 including detached/all local refs; 1,955 T3 Code checkpoints on m1pro16 tracked separately). GitHub GraphQL (9,758 contributions) spans michaelmonetized, HurleyUS, Hustle-Launch, and hemiuno. T3 Code: 29 projects, 536 threads. Vercel: 81 non-excluded projects. X (@MichaelH_rley): 553 posts, 155,675 impressions on 521 non-repost posts (Dec 25, 2026 ~06:07 ET). Blog & Nightly counts come directly from michaelchurley.com.",
+    "Refreshed Dec 25, 2026 ET across 4 workstations (m1pro16, m1Pro13, hpeliteclient, intelpro). Local git deduplicated by SHA (7,517 human commits across 156 active repos and 263 active days; 1,955 T3 Code checkpoints tracked separately). GitHub GraphQL: 9,758 contributions. X (@MichaelH_rley): 553 posts, 155,675 impressions on 521 non-repost posts. Blog (249 dated 2026 / 251 published) and 113 nightly logs sourced from michaelchurley.com.",
 } as const;

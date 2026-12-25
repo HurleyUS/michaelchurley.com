@@ -8,18 +8,13 @@ type Chip = {
   color?: string;
 };
 
-const COLORS: Record<string, string> = {
-  downloads: "007ec6",
-  users: "2ea44f",
-  upvotes: "e05d44",
-  stars: "dfb317",
+const COLORS: Record<string, { bg: string; ink: string }> = {
+  downloads: { bg: "#0369a1", ink: "#ffffff" },
+  users: { bg: "#166534", ink: "#ffffff" },
+  upvotes: { bg: "#ff2e88", ink: "#0a0914" },
+  stars: { bg: "#ffb000", ink: "#0a0914" },
 };
 
-/**
- * The omadesign count shields under the Product Hunt badges.
- * Same two-tone chips as a GitHub README: name on the left, number on the right.
- * @returns The shield row, or nothing when the counts cannot be read.
- */
 export default async function OmadesignCounts() {
   let chips: Chip[] = [];
   try {
@@ -37,24 +32,27 @@ export default async function OmadesignCounts() {
       aria-label="omadesign counts"
       className="flex flex-wrap items-center justify-center gap-2 w-full"
     >
-      {chips.map((chip) => (
-        <a
-          key={chip.key}
-          href={chip.href}
-          title={chip.title}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-5 overflow-hidden rounded-[3px] font-[Verdana,Geneva,DejaVu_Sans,sans-serif] text-[11px] leading-5 text-white"
-        >
-          <span className="bg-[#555] px-1.5">{chip.label}</span>
-          <span
-            className="px-1.5"
-            style={{ background: `#${chip.color || COLORS[chip.key] || "007ec6"}` }}
+      {chips.map((chip) => {
+        const theme = COLORS[chip.key] ?? { bg: "#0369a1", ink: "#ffffff" };
+        return (
+          <a
+            key={chip.key}
+            href={chip.href}
+            title={chip.title}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-6 overflow-hidden border-2 border-[var(--arcade-border)] font-mono text-[11px] leading-5 no-underline shadow-[2px_2px_0_var(--arcade-shadow)] hover:no-underline"
           >
-            {chip.display}
-          </span>
-        </a>
-      ))}
+            <span className="bg-[#1b1730] px-2 text-[#f5efe6]">{chip.label}</span>
+            <span
+              className="px-2 font-bold"
+              style={{ backgroundColor: theme.bg, color: theme.ink }}
+            >
+              {chip.display}
+            </span>
+          </a>
+        );
+      })}
     </nav>
   );
 }

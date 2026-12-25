@@ -1,13 +1,36 @@
 import type { Metadata } from "next";
+import { JetBrains_Mono, Press_Start_2P, Silkscreen } from "next/font/google";
 import "@/styles/globals.css";
-import Header from "@/components/layout/header";
-import Footer from "@/components/layout/footer";
-import { Providers } from "@/providers";
-import { JsonLd } from "@/components/seo/json-ld";
-import { siteGraph } from "@/lib/structured-data";
-import { PROFILE } from "@/lib/site-profile";
 import { WebMcpTools } from "@/components/agents/webmcp-tools";
+import Footer from "@/components/layout/footer";
+import Header from "@/components/layout/header";
+import { SiteChromeGate } from "@/components/layout/site-chrome";
+import { JsonLd } from "@/components/seo/json-ld";
 import { MarkdownAlternateLink } from "@/components/seo/markdown-alternate-link";
+import { PROFILE } from "@/lib/site-profile";
+import { siteGraph } from "@/lib/structured-data";
+import { Providers } from "@/providers";
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+const silkscreen = Silkscreen({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-pixel",
+  display: "swap",
+});
+
+const pressStart2P = Press_Start_2P({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-arcade",
+  display: "swap",
+});
 
 const siteUrl = "https://www.michaelchurley.com";
 const siteName = "Michael C. Hurley";
@@ -16,7 +39,6 @@ const siteDescription =
   "Michael C. Hurley: 20 years of technical SEO, now focused on AEO, GEO, Next.js/Convex platforms, native Rust Linux apps, and AI agent tooling from Canton, NC.";
 
 export const metadata: Metadata = {
-  // Basic metadata
   title: {
     default: siteTitle,
     template: "%s | Michael C. Hurley",
@@ -42,11 +64,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Michael C. Hurley", url: siteUrl }],
   creator: "Michael C. Hurley",
   publisher: "Michael C. Hurley",
-
-  // Canonical URL
   metadataBase: new URL(siteUrl),
-
-  // Open Graph
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -63,8 +81,6 @@ export const metadata: Metadata = {
       },
     ],
   },
-
-  // Twitter Card
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
@@ -73,8 +89,6 @@ export const metadata: Metadata = {
     site: "@michaelh_rley",
     creator: "@michaelh_rley",
   },
-
-  // Robots
   robots: {
     index: true,
     follow: true,
@@ -86,24 +100,12 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-
-  // Verification (add your verification codes here)
-  // verification: {
-  //   google: "your-google-verification-code",
-  //   yandex: "your-yandex-verification-code",
-  // },
-
-  // Icons
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
     apple: "/icon.png",
   },
-
-  // Manifest
   manifest: "/manifest.webmanifest",
-
-  // Category
   category: "technology",
 };
 
@@ -113,20 +115,31 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="flex min-h-dvh flex-col items-stretch justify-start relative bg-background overflow-x-clip overflow-y-auto">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${jetbrainsMono.variable} ${silkscreen.variable} ${pressStart2P.variable}`}
+    >
+      <body className="flex min-h-dvh flex-col items-stretch justify-start relative bg-background text-foreground font-mono overflow-x-clip overflow-y-auto selection:bg-[#ffb000] selection:text-[#0a0914]">
         <JsonLd data={siteGraph()} />
         <Providers>
           <MarkdownAlternateLink />
           <WebMcpTools />
-          <a href="#main" className="sr-only focus:not-sr-only">
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:border-2 focus:border-[#ffb000] focus:bg-[#0a0914] focus:px-4 focus:py-2 focus:font-pixel focus:text-xs focus:text-[#ffb000]"
+          >
             {"Skip to main content"}
           </a>
-          <Header />
+          <SiteChromeGate>
+            <Header />
+          </SiteChromeGate>
           <main id="main" className="flex grow flex-col items-stretch justify-start">
             {children}
           </main>
-          <Footer />
+          <SiteChromeGate>
+            <Footer />
+          </SiteChromeGate>
         </Providers>
       </body>
     </html>

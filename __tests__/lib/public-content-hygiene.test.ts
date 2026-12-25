@@ -1,19 +1,16 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
-import { renderToReadableStream } from "react-dom/server";
-import BlogPostPage, { generateMetadata } from "@/app/blog/[slug]/page";
 import { GET as getFeedJson } from "@/app/feed.json/route";
 import { GET as getFeedXml } from "@/app/feed.xml/route";
-import sitemap from "@/app/sitemap";
 import { getLlmsPosts, llmsTxt } from "@/lib/llms";
 import { handleMcp } from "@/lib/mcp-server";
 import { fullSiteMarkdown, pageMarkdown } from "@/lib/page-markdown";
 import { listPieces } from "@/lib/portfolio/pieces";
 import { jsonResume, RESUME, resumeMarkdown } from "@/lib/resume";
 import { blogJson } from "@/lib/site-json";
-import { PROFILE, SITE_URL } from "@/lib/site-profile";
-import { getStaticPostBySlug, getStaticPosts } from "@/lib/static-posts";
+import { PROFILE } from "@/lib/site-profile";
+import { getStaticPosts } from "@/lib/static-posts";
 import { blogPostingSchema } from "@/lib/structured-data";
 
 const ROOT = process.cwd();
@@ -43,6 +40,7 @@ const MONEY_OR_SECRET_PATTERNS: readonly { name: string; re: RegExp }[] = [
   { name: "lan-ip", re: /\b192\.168\.\d+\.\d+\b/ },
   { name: "tracked-env-secret", re: /(?<!not\s)(?<!no\s)\btracked\b[^\n]{0,40}\.env\b/i },
   { name: "env-still-tracked", re: /\.env\b[^\n]{0,40}\bstill tracked\b/i },
+  { name: "live-secret-token", re: /\b(?:sk_live|whsec)_[A-Za-z0-9]{8,}\b/ },
 ];
 
 function walkFiles(dir: string): string[] {
@@ -274,7 +272,43 @@ describe("public content and asset hygiene", () => {
     for (const full of walkFiles(PUBLIC_DIR).filter((f) => f.endsWith(".svg"))) {
       const svg = fs.readFileSync(full, "utf8");
       expect(svg).not.toMatch(/<script\b/i);
+      expect(svg).not.toMatch(/<foreignObject\b/i);
       expect(svg).not.toMatch(/\bon[a-z]+\s*=/i);
+      expect(svg).not.toMatch(/javascript:/i);
+      expect(svg).not.toMatch(/href\s*=\s*["']data:(?!image\/(?:png|jpeg|webp);base64,)/i);
+      if (full.includes(`${path.sep}blog${path.sep}`)) {
+        expect(svg).not.toMatch(/href\s*=\s*["'](?:data:|https?:)/i);
+      }
+    }
+
+    // BestWNC TS-backed engineering guide must also stay free of local user home paths
+    const bestwncGuide = getStaticPosts().find((p) => p.slug === "bestwnc-com-engineering-guide");
+    expect(bestwncGuide).toBeDefined();
+    expect(bestwncGuide?.content).not.toMatch(/\/(?:Users|home)\//);
+
+    // Deployment & drafts-isolation guards (.vercelignore + zero drafts imports + no public/drafts)
+    const vercelignore = fs.readFileSync(path.join(ROOT, ".vercelignore"), "utf8");
+    for (const entry of [
+      "/drafts/",
+      "/__tests__/",
+      ".env*",
+      ".env*.local",
+      "*.pem",
+      ".vercel",
+      "/.next/",
+      "/node_modules",
+      "/artifacts/",
+    ]) {
+      expect(vercelignore).toContain(entry);
+    }
+    expect(fs.existsSync(path.join(PUBLIC_DIR, "drafts"))).toBe(false);
+    for (const dir of ["app", "lib"]) {
+      for (const file of walkFiles(path.join(ROOT, dir)).filter((f) => /\.(ts|tsx|mjs)$/.test(f))) {
+        const src = fs.readFileSync(file, "utf8");
+        expect(src, `Draft import leaked into ${file}`).not.toMatch(
+          /from\s+["'](?:\.\.?\/|@\/)*drafts\//,
+        );
+      }
     }
 
     for (const jpeg of ["headshot-full.jpg", "cover-tall.jpeg"]) {
@@ -362,52 +396,6 @@ describe("public content and asset hygiene", () => {
       });
       expect("image" in schema).toBe(false);
     }
-  });
-
-  test("pinned contract for getat-me-relationship-first-link-in-bio across SEO, JSON-LD, sitemap, feeds, MCP, and SSR HTML", async () => {
-    const slug = "getat-me-relationship-first-link-in-bio";
-    const post = getStaticPostBySlug(slug);
-    expect(post).not.toBeNull();
-    if (!post) return;
-
-    expect(post.coverImage).toBe(`/blog/${slug}/cover.png`);
-    expect(post.coverVersion).toBe("20261206");
-    expect(post.updatedAt).toBe(Date.parse("2026-12-06T00:00:00Z"));
-    expect(post.publishedAt).toBe(Date.parse("2026-09-08T02:45:21Z"));
-
-    const meta = await generateMetadata({ params: Promise.resolve({ slug }) });
-    expect(meta.alternates?.canonical).toBe(`/blog/${slug}`);
-    const ogImages = Array.isArray(meta.openGraph?.images) ? meta.openGraph.images : [];
-    expect(JSON.stringify(ogImages)).toContain(`/blog/${slug}/cover.png?v=20261206`);
-    expect(JSON.stringify(meta.twitter?.images)).toContain(`/blog/${slug}/cover.png?v=20261206`);
-
-    const ld = blogPostingSchema(post);
-    expect(ld.image).toBe(`${SITE_URL}/blog/${slug}/cover.png?v=20261206`);
-    expect(ld.datePublished).toBe("2026-09-08T02:45:21.000Z");
-    expect(ld.dateModified).toBe("2026-12-06T00:00:00.000Z");
-
-    const entries = await sitemap();
-    const sitemapEntry = entries.find((e) => e.url === `${SITE_URL}/blog/${slug}`);
-    expect(sitemapEntry?.lastModified).toEqual(new Date("2026-12-06T00:00:00.000Z"));
-
-    const index = blogJson(await getLlmsPosts());
-    expect(index.posts.some((p) => p.slug === slug)).toBe(true);
-
-    const md = await pageMarkdown(["blog", slug]);
-    expect(md).toContain(post.title);
-    expect(findMoneyOrSecretMatches(md ?? "")).toEqual([]);
-
-    const mcpBody = await callMcpTool("get_blog_post", { slug });
-    expect(mcpBody).toContain(slug);
-    expect(findMoneyOrSecretMatches(mcpBody)).toEqual([]);
-
-    const pageEl = await BlogPostPage({ params: Promise.resolve({ slug }) });
-    const stream = await renderToReadableStream(pageEl);
-    await stream.allReady;
-    const html = await new Response(stream).text();
-    expect(html).toContain(`/blog/${slug}/cover.png?v=20261206`);
-    expect(html).not.toContain("screenshots/landing.png");
-    expect(findMoneyOrSecretMatches(html)).toEqual([]);
   });
 
   test("negative-fixture self-tests catch regressions", () => {

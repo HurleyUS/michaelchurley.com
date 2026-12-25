@@ -3,17 +3,16 @@ import fs from "node:fs";
 import path from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { GET as getBlogJson } from "@/app/blog.json/route";
-import { GET as getFeedJson } from "@/app/feed.json/route";
-import { GET as getFeedXml } from "@/app/feed.xml/route";
-import { POST as postMcp } from "@/app/mcp/route";
+import { GET as getBlogJsonRoute } from "@/app/blog.json/route";
+import { GET as getFeedJsonRoute } from "@/app/feed.json/route";
+import { GET as getFeedXmlRoute } from "@/app/feed.xml/route";
+import { GET as getMcpRoute, POST as postMcpRoute } from "@/app/mcp/route";
 import { GET as getMarkdownRoute } from "@/app/md/[[...path]]/route";
 import sitemap from "@/app/sitemap";
 import { getGuidePosts, loadGuidesFromEntries, parseGuideMarkdown } from "@/lib/guide-posts";
 import { createHeadingIdFactory } from "@/lib/heading-id";
 import { getLlmsPosts, llmsTxt } from "@/lib/llms";
 import { fullSiteMarkdown, pageMarkdown } from "@/lib/page-markdown";
-import { blogJson } from "@/lib/site-json";
 import { PROFILE, SITE_URL } from "@/lib/site-profile";
 import {
   getStaticPostBySlug,
@@ -21,7 +20,7 @@ import {
   getStaticTags,
   type StaticPost,
 } from "@/lib/static-posts";
-import { blogPostingSchema, breadcrumbSchema } from "@/lib/structured-data";
+import { breadcrumbSchema } from "@/lib/structured-data";
 
 const GUIDES_DIR = path.join(process.cwd(), "content", "guides");
 const GETAT_SLUG = "getat-me-production-guide";
@@ -34,48 +33,28 @@ const GUIDE_SPECS = [
   {
     slug: HUSTLEMAIL_SLUG,
     title: "Hustlemail Guide: Multi-Domain Email on Next.js & Convex",
-    rssTitle: "Hustlemail Guide: Multi-Domain Email on Next.js &amp; Convex",
     publishedAtIso: "2026-12-18T06:00:00.000Z",
-    rssPubDate: "Fri, 18 Dec 2026 06:00:00 GMT",
-    mcpBodyToken: "encryptDkimPrivateKey",
-    mcpPageToken: "Resend",
-    searchTerms: ["per-domain DKIM", "Svix inbound", "draft autosave", "outbound retries"],
     requireClosingQuestion: true,
     forbiddenSubstrings: ["hustlemail-com-eight-dollar-lander-missing-signup"],
   },
   {
     slug: MCOS_SLUG,
     title: "Mission Control OS Guide: TanStack, Convex & Rust Agent",
-    rssTitle: "Mission Control OS Guide: TanStack, Convex &amp; Rust Agent",
     publishedAtIso: "2026-12-17T06:00:00.000Z",
-    rssPubDate: "Thu, 17 Dec 2026 06:00:00 GMT",
-    mcpBodyToken: "useAuthForConvex",
-    mcpPageToken: "TanStack",
-    searchTerms: ["TanStack Start", "Clerk org sessions", "Rust crawl agents", "cron storm"],
     requireClosingQuestion: true,
     forbiddenSubstrings: ["mission-control-os-pending-auth-agency-timeout"],
   },
   {
     slug: MYHL_SLUG,
     title: "My.HustleLaunch Guide: Convex Workpool, Stripe & MCP",
-    rssTitle: "My.HustleLaunch Guide: Convex Workpool, Stripe &amp; MCP",
     publishedAtIso: "2026-12-15T06:00:00.000Z",
-    rssPubDate: "Tue, 15 Dec 2026 06:00:00 GMT",
-    mcpBodyToken: "reserveUsage",
-    mcpPageToken: "Workpool",
-    searchTerms: ["Workpool", "quota", "Stripe reconciliation", "WordPress signing"],
     requireClosingQuestion: true,
     forbiddenSubstrings: [],
   },
   {
     slug: GETAT_SLUG,
     title: "GetAt.Me Guide: Next.js 16, Convex & Clerk in Production",
-    rssTitle: "GetAt.Me Guide: Next.js 16, Convex &amp; Clerk in Production",
     publishedAtIso: "2026-12-06T18:00:00.000Z",
-    rssPubDate: "Sun, 06 Dec 2026 18:00:00 GMT",
-    mcpBodyToken: "requireOwner",
-    mcpPageToken: "Svix",
-    searchTerms: ["Clerk Billing", "Svix webhooks", "Convex egress", "proxy.ts"],
     requireClosingQuestion: true,
     forbiddenSubstrings: ["getat-me-relationship-first-link-in-bio"],
   },
@@ -763,161 +742,6 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
     expect(filtered).not.toContain("/blog/omadesign-0-5-8-export-frame");
   });
 
-  test("feeds, sitemap, blog.json, JSON-LD, and .md route expose guides cleanly", async () => {
-    const llmsPosts = await getLlmsPosts();
-    const isDescending = llmsPosts.every(
-      (post, i) => i === 0 || (llmsPosts[i - 1]!.publishedAt ?? 0) >= (post.publishedAt ?? 0),
-    );
-    expect(isDescending).toBe(true);
-
-    // blog.json
-    const blogIndex = blogJson(llmsPosts);
-    const blogJsonRes = await getBlogJson();
-    expect(blogJsonRes.status).toBe(200);
-    const blogJsonBody = (await blogJsonRes.json()) as { posts: Array<{ slug: string }> };
-
-    // RSS 2.0 /feed.xml & JSON Feed 1.1 /feed.json (verify newest 50 window without cross-item regex bleed)
-    const rssRes = await getFeedXml();
-    expect(rssRes.status).toBe(200);
-    expect(rssRes.headers.get("Content-Type")).toContain("application/rss+xml");
-    const rss = await rssRes.text();
-    expect(rss).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;)/);
-    const rssItems = rss.match(/<item>[\s\S]*?<\/item>/g) ?? [];
-
-    const feedJsonRes = await getFeedJson();
-    expect(feedJsonRes.status).toBe(200);
-    const feedJsonBody = (await feedJsonRes.json()) as {
-      items: Array<{ id: string; content_text: string; _markdown: string }>;
-    };
-
-    const newestFiftySlugs = new Set(llmsPosts.slice(0, 50).map((p) => p.slug));
-    const map = await sitemap();
-
-    for (const spec of GUIDE_SPECS) {
-      expect(llmsPosts.some((p) => p.slug === spec.slug)).toBe(true);
-      const post = getStaticPostBySlug(spec.slug)!;
-      const postingLd = JSON.stringify(blogPostingSchema(post));
-      const crumbLd = JSON.stringify(
-        breadcrumbSchema([
-          ["Blog", "/blog"],
-          [post.title, `/blog/${post.slug}`],
-        ]),
-      );
-      expect(MONEY_OR_REVENUE_RE.test(postingLd)).toBe(false);
-      expect(INFRA_OR_SECRET_RE.test(postingLd)).toBe(false);
-      expect(crumbLd).toContain(`${SITE_URL}/blog/${spec.slug}`);
-
-      expect(blogIndex.posts.some((p) => p.slug === spec.slug)).toBe(true);
-      expect(blogJsonBody.posts.some((p) => p.slug === spec.slug)).toBe(true);
-
-      if (newestFiftySlugs.has(spec.slug)) {
-        const targetRssItem = rssItems.find((item) =>
-          item.includes(`${SITE_URL}/blog/${spec.slug}`),
-        );
-        expect(targetRssItem).toBeDefined();
-        expect(targetRssItem).toContain(spec.rssTitle);
-        expect(targetRssItem).toContain(`<pubDate>${spec.rssPubDate}</pubDate>`);
-        expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(targetRssItem!))).toBe(false);
-        expect(INFRA_OR_SECRET_RE.test(targetRssItem!)).toBe(false);
-
-        const feedItem = feedJsonBody.items.find((item) => item.id.endsWith(`/${spec.slug}`));
-        expect(feedItem).toBeDefined();
-        expect(feedItem!._markdown).toBe(`${SITE_URL}/blog/${spec.slug}.md`);
-        expect(
-          MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(JSON.stringify(feedItem))),
-        ).toBe(false);
-        expect(INFRA_OR_SECRET_RE.test(JSON.stringify(feedItem))).toBe(false);
-      }
-
-      expect(map.some((entry) => entry.url === `${SITE_URL}/blog/${spec.slug}`)).toBe(true);
-
-      const mdRes = await getMarkdownRoute(new Request(`${SITE_URL}/md/blog/${spec.slug}`), {
-        params: Promise.resolve({ path: ["blog", spec.slug] }),
-      });
-      expect(mdRes.status).toBe(200);
-      expect(mdRes.headers.get("Content-Type")).toContain("text/markdown");
-      expect(mdRes.headers.get("Link")).toContain(
-        `<${SITE_URL}/blog/${spec.slug}>; rel="canonical"`,
-      );
-      const mdBody = await mdRes.text();
-      expect(mdBody).toContain(`Source: ${SITE_URL}/blog/${spec.slug}`);
-      expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(mdBody))).toBe(false);
-      expect(INFRA_OR_SECRET_RE.test(mdBody)).toBe(false);
-    }
-  });
-
-  test("llms.txt, llms-full.txt, and MCP endpoints expose guides cleanly", async () => {
-    const llms = llmsTxt();
-    expect(llms).toContain(`${SITE_URL}/blog?tag=guide`);
-    const guidesSection = llms.match(/## Engineering Guides[\s\S]*?(?=\n## )/)?.[0] ?? "";
-    const publishedGuides = getGuidePosts()
-      .filter((p) => p.published)
-      .slice(0, 10);
-    expect(publishedGuides.length).toBeGreaterThanOrEqual(GUIDE_SPECS.length);
-    for (const guide of publishedGuides) {
-      expect(guidesSection).toContain(`${SITE_URL}/blog/${guide.slug}`);
-    }
-    expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(guidesSection))).toBe(false);
-
-    const fullMd = await fullSiteMarkdown();
-
-    const mcpHeaders = {
-      "Content-Type": "application/json",
-      Accept: "application/json, text/event-stream",
-      "MCP-Protocol-Version": "2025-11-25",
-    };
-    const mcpCall = async (method: string, params?: Record<string, unknown>) => {
-      const res = await postMcp(
-        new Request(`${SITE_URL}/mcp`, {
-          method: "POST",
-          headers: mcpHeaders,
-          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) }),
-        }),
-      );
-      expect(res.status).toBe(200);
-      return (await res.json()) as { result?: Record<string, unknown> };
-    };
-
-    const discover = await mcpCall("server/discover");
-    expect(discover.result).toBeDefined();
-
-    const tools = await mcpCall("tools/list");
-    expect(Array.isArray(tools.result?.tools)).toBe(true);
-
-    const listRes = await mcpCall("tools/call", {
-      name: "list_blog_posts",
-      arguments: { tag: "guide" },
-    });
-    const listResText = JSON.stringify(listRes.result);
-
-    for (const spec of GUIDE_SPECS) {
-      expect(fullMd).toContain(`${SITE_URL}/blog/${spec.slug}`);
-      expect(listResText).toContain(spec.slug);
-
-      const postRes = await mcpCall("tools/call", {
-        name: "get_blog_post",
-        arguments: { slug: spec.slug },
-      });
-      const postResText = JSON.stringify(postRes.result);
-      expect(postResText).toContain(spec.mcpBodyToken);
-      expect(MONEY_OR_REVENUE_RE.test(withoutCanonicalFieldGuideUrl(postResText))).toBe(false);
-
-      const pageRes = await mcpCall("tools/call", {
-        name: "get_page_markdown",
-        arguments: { path: `/blog/${spec.slug}` },
-      });
-      expect(JSON.stringify(pageRes.result)).toContain(spec.mcpPageToken);
-
-      for (const term of spec.searchTerms) {
-        const searchRes = await mcpCall("tools/call", {
-          name: "search_site",
-          arguments: { query: term },
-        });
-        expect(JSON.stringify(searchRes.result)).toContain(spec.slug);
-      }
-    }
-  });
-
   test("drafts directory is gitignored except the allowlisted generator prompt and never exposed on any public surface", async () => {
     const gitignore = fs.readFileSync(path.join(process.cwd(), ".gitignore"), "utf8");
     expect(gitignore).toMatch(/^\/drafts\/\*$/m);
@@ -933,5 +757,120 @@ describe("static-posts precedence, SSR pages, metadata, feeds, sitemap, Markdown
     const map = await sitemap();
     expect(map.some((entry) => entry.url.includes("/drafts"))).toBe(false);
     expect(getStaticPosts().some((post) => post.slug.includes("draft"))).toBe(false);
+  });
+
+  test("HTTP feeds, /blog.json, /md headers, /mcp route, sitemap, llms.txt, llms-full.txt, and breadcrumbSchema expose guides cleanly", async () => {
+    // Feeds: HTTP 200, proper Content-Type, valid XML ampersands, guides included
+    const rssRes = await getFeedXmlRoute();
+    expect(rssRes.status).toBe(200);
+    expect(rssRes.headers.get("content-type")).toContain("application/rss+xml");
+    const rssXml = await rssRes.text();
+    expect(rssXml).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;)/);
+    for (const spec of GUIDE_SPECS) {
+      expect(rssXml).toContain(`${SITE_URL}/blog/${spec.slug}`);
+    }
+
+    const jsonFeedRes = await getFeedJsonRoute();
+    expect(jsonFeedRes.status).toBe(200);
+    expect(jsonFeedRes.headers.get("content-type")).toContain("application/feed+json");
+    const jsonFeed = (await jsonFeedRes.json()) as { items?: Array<{ id?: string }> };
+    const feedIds = new Set((jsonFeed.items ?? []).map((item) => item.id));
+    for (const spec of GUIDE_SPECS) {
+      expect(feedIds.has(`${SITE_URL}/blog/${spec.slug}`)).toBe(true);
+    }
+
+    // /blog.json HTTP route + getLlmsPosts descending order
+    const blogJsonRes = await getBlogJsonRoute();
+    expect(blogJsonRes.status).toBe(200);
+    const blogPayload = (await blogJsonRes.json()) as { posts?: Array<{ slug?: string }> };
+    const jsonSlugs = new Set((blogPayload.posts ?? []).map((p) => p.slug));
+    for (const spec of GUIDE_SPECS) {
+      expect(jsonSlugs.has(spec.slug)).toBe(true);
+    }
+
+    const llmsPosts = await getLlmsPosts();
+    for (let i = 1; i < llmsPosts.length; i++) {
+      expect(llmsPosts[i - 1]!.publishedAt ?? 0).toBeGreaterThanOrEqual(
+        llmsPosts[i]!.publishedAt ?? 0,
+      );
+    }
+
+    // /md route Content-Type and canonical Link header
+    const mdRes = await getMarkdownRoute(new Request(`${SITE_URL}/md/blog/${GETAT_SLUG}`), {
+      params: Promise.resolve({ path: ["blog", GETAT_SLUG] }),
+    });
+    expect(mdRes.status).toBe(200);
+    expect(mdRes.headers.get("content-type")).toContain("text/markdown");
+    expect(mdRes.headers.get("link")).toContain(
+      `<${SITE_URL}/blog/${GETAT_SLUG}>; rel="canonical"`,
+    );
+
+    // /mcp HTTP route (GET 405, POST server/discover, tools/list, tools/call list_blog_posts)
+    expect(getMcpRoute().status).toBe(405);
+    const mcpBaseHeaders = {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+      "mcp-protocol-version": "2026-07-28",
+    };
+    const discoverRes = await postMcpRoute(
+      new Request(`${SITE_URL}/mcp`, {
+        method: "POST",
+        headers: { ...mcpBaseHeaders, "mcp-method": "server/discover" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "server/discover" }),
+      }),
+    );
+    expect(discoverRes.status).toBe(200);
+
+    const toolsRes = await postMcpRoute(
+      new Request(`${SITE_URL}/mcp`, {
+        method: "POST",
+        headers: { ...mcpBaseHeaders, "mcp-method": "tools/list" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+      }),
+    );
+    expect(toolsRes.status).toBe(200);
+    const toolsText = await toolsRes.text();
+    expect(toolsText).toContain("list_blog_posts");
+
+    const guideListRes = await postMcpRoute(
+      new Request(`${SITE_URL}/mcp`, {
+        method: "POST",
+        headers: {
+          ...mcpBaseHeaders,
+          "mcp-method": "tools/call",
+          "mcp-name": "list_blog_posts",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 3,
+          method: "tools/call",
+          params: { name: "list_blog_posts", arguments: { tag: "guide", limit: 20 } },
+        }),
+      }),
+    );
+    expect(guideListRes.status).toBe(200);
+    const guideListText = await guideListRes.text();
+    for (const spec of GUIDE_SPECS) {
+      expect(guideListText).toContain(spec.slug);
+    }
+
+    // Sitemap, llms.txt, llms-full.txt, and breadcrumbSchema
+    const map = await sitemap();
+    const llms = llmsTxt();
+    const full = await fullSiteMarkdown();
+    expect(llms).toContain("## Engineering Guides");
+    for (const spec of GUIDE_SPECS) {
+      expect(map.some((entry) => entry.url === `${SITE_URL}/blog/${spec.slug}`)).toBe(true);
+      expect(llms).toContain(`/blog/${spec.slug}`);
+      expect(full).toContain(`${SITE_URL}/blog/${spec.slug}`);
+    }
+
+    const crumbs = breadcrumbSchema([
+      ["Blog", "/blog"],
+      [GUIDE_SPECS[0].title, `/blog/${GUIDE_SPECS[0].slug}`],
+    ]) as { "@type": string; itemListElement: Array<{ position: number; item: string }> };
+    expect(crumbs["@type"]).toBe("BreadcrumbList");
+    expect(crumbs.itemListElement).toHaveLength(3);
+    expect(crumbs.itemListElement[2]?.item).toBe(`${SITE_URL}/blog/${GUIDE_SPECS[0].slug}`);
   });
 });

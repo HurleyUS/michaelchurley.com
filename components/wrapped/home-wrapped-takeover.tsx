@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { WRAPPED_STORAGE_KEY } from "@/lib/wrapped-2026-data";
 
 const BOT_UA_RE =
-  /bot|crawler|spider|googlebot|bingbot|duckduckbot|slurp|yandex|baiduspider|facebookexternalhit|twitterbot|linkedinbot|headlesschrome|lighthouse/i;
+  /bot|crawler|spider|googlebot|google-inspectiontool|mediapartners-google|bingbot|duckduckbot|slurp|yandex|baiduspider|facebookexternalhit|twitterbot|linkedinbot|chatgpt-user|claude-user|perplexity-user|headlesschrome|lighthouse/i;
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -14,14 +14,14 @@ const FOCUSABLE_SELECTOR =
 const DynamicWrapped2026 = dynamic(() => import("./wrapped-2026").then((mod) => mod.Wrapped2026), {
   ssr: false,
   loading: () => (
-    <div className="min-h-dvh w-full flex items-center justify-center bg-[#07080d] text-white/80 font-mono text-xs tracking-[0.16em] uppercase">
-      Loading Michael C. Hurley 2026 Wrapped… (Press Esc to skip)
+    <div className="min-h-dvh w-full flex items-center justify-center bg-[#0a0914] text-[#ffb000] font-pixel text-xs tracking-wider uppercase">
+      LOADING 2026 WRAPPED… (ESC TO SKIP)
     </div>
   ),
 });
 
 /**
- * Client-only home page takeover for Michael C. Hurley 2026 Wrapped.
+ * Client-only full-bleed home page takeover for Michael C. Hurley 2026 Wrapped.
  * Renders nothing during SSR so crawlers, AI agents, and no-JS visitors always
  * receive the full server-rendered home page immediately.
  */
@@ -63,7 +63,7 @@ export function HomeWrappedTakeover() {
         setActive(true);
       }
     } catch {
-      // If localStorage is blocked, leave the normal home page accessible
+      // Leave normal home page accessible
     }
   }, []);
 
@@ -75,6 +75,17 @@ export function HomeWrappedTakeover() {
       window.localStorage.setItem(WRAPPED_STORAGE_KEY, "1");
     } catch {
       // Ignore storage errors
+    }
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("wrapped")) {
+        params.delete("wrapped");
+        const nextSearch = params.toString();
+        const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+        window.history.replaceState(window.history.state, "", nextUrl);
+      }
+    } catch {
+      // Ignore history API errors
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
@@ -88,10 +99,9 @@ export function HomeWrappedTakeover() {
       setActive(false);
       setExiting(false);
       finishingRef.current = false;
-    }, 320);
+    }, 300);
   }, []);
 
-  // Lock background scroll, make underlying page siblings inert, focus overlay, trap Tab, and handle Escape
   useEffect(() => {
     if (!active) return;
 
@@ -125,9 +135,7 @@ export function HomeWrappedTakeover() {
       const modalCount = document.body.querySelectorAll(
         '[role="dialog"][aria-modal="true"]',
       ).length;
-      if (modalCount > 1) {
-        return;
-      }
+      if (modalCount > 1) return;
       if (event.key === "Escape") {
         handleFinish();
         return;
@@ -149,7 +157,10 @@ export function HomeWrappedTakeover() {
         first.focus();
         return;
       }
-      if (event.shiftKey && document.activeElement === first) {
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || document.activeElement === overlay)
+      ) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -183,7 +194,6 @@ export function HomeWrappedTakeover() {
     };
   }, [active, handleFinish]);
 
-  // Clean up exit timer on unmount
   useEffect(() => {
     return () => {
       if (exitTimerRef.current !== null) {
@@ -203,7 +213,7 @@ export function HomeWrappedTakeover() {
       aria-label="Michael C. Hurley 2026 Wrapped"
       tabIndex={-1}
       data-testid="home-wrapped-takeover"
-      className={`fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-[#07080d] outline-none transition-opacity duration-300 motion-reduce:transition-none ${
+      className={`fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-[#0a0914] outline-none transition-opacity duration-300 motion-reduce:transition-none ${
         exiting ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >

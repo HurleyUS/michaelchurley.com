@@ -14,37 +14,47 @@ export const metadata: Metadata = {
 
 export default function AeoPage() {
   return (
-    <section className="flex flex-col py-4xl bg-gradient-to-b from-Base to-Crust">
+    <section className="flex flex-col py-12 sm:py-16 bg-[var(--arcade-bg)] arcade-pixel-grid">
       <JsonLd data={breadcrumbSchema([["AEO", "/aeo"]])} />
       <JsonLd data={faqSchema(AEO_FAQ)} />
       <ContainerBoxedCenter
         propsInner={{
           className:
-            "flex flex-col items-stretch justify-start gap-lg grow w-full max-w-[56rem] mx-auto text-sm",
+            "flex flex-col items-stretch justify-start gap-8 grow w-full max-w-[56rem] mx-auto text-sm",
         }}
       >
-        <h1 className="text-2xl font-black">How this site is built for AI search and agents</h1>
-        <p>{AEO_INTRO}</p>
+        <div className="space-y-3">
+          <h1 className="font-pixel text-2xl sm:text-3xl font-bold text-foreground">
+            How this site is built for AI search and agents
+          </h1>
+          <p className="text-muted-foreground leading-relaxed">{AEO_INTRO}</p>
+        </div>
         {AEO_GROUPS.map((group) => (
           <section
             key={group.id}
             id={group.id}
             aria-labelledby={`${group.id}-heading`}
-            className="flex flex-col gap-md"
+            className="arcade-card p-6 flex flex-col gap-4"
           >
-            <h2 id={`${group.id}-heading`} className="text-lg font-black">
+            <h2
+              id={`${group.id}-heading`}
+              className="font-pixel text-lg font-bold text-[var(--arcade-amber)]"
+            >
               {group.title}
             </h2>
-            <dl className="flex flex-col gap-md">
+            <dl className="flex flex-col gap-4">
               {group.surfaces.map((surface) => (
-                <div key={surface.name} className="flex flex-col gap-xs">
-                  <dt className="font-bold">
+                <div
+                  key={surface.name}
+                  className="flex flex-col gap-1 border-l-2 border-[var(--arcade-border)] pl-3"
+                >
+                  <dt className="font-pixel text-xs font-bold">
                     <Link href={surface.href} className="underline">
                       {surface.name}
                     </Link>
                   </dt>
-                  <dd>{surface.what}</dd>
-                  <dd className="text-muted-foreground">
+                  <dd className="text-foreground">{surface.what}</dd>
+                  <dd className="text-xs text-muted-foreground">
                     <strong>Why:</strong> {surface.why}
                   </dd>
                 </div>
@@ -52,14 +62,18 @@ export default function AeoPage() {
             </dl>
           </section>
         ))}
-        <section id="faq" aria-labelledby="faq-heading" className="flex flex-col gap-md">
-          <h2 id="faq-heading" className="text-lg font-black">
+        <section
+          id="faq"
+          aria-labelledby="faq-heading"
+          className="arcade-card p-6 flex flex-col gap-4"
+        >
+          <h2 id="faq-heading" className="font-pixel text-lg font-bold text-[var(--arcade-amber)]">
             FAQ
           </h2>
           {AEO_FAQ.map((item) => (
-            <div key={item.question}>
-              <h3 className="font-bold">{item.question}</h3>
-              <p>{item.answer}</p>
+            <div key={item.question} className="space-y-1">
+              <h3 className="font-pixel text-sm font-bold text-foreground">{item.question}</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">{item.answer}</p>
             </div>
           ))}
         </section>

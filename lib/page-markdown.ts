@@ -315,6 +315,15 @@ function aeoMarkdown() {
 function wrapped2026Markdown() {
   const h = WRAPPED_2026.headline;
   const s = WRAPPED_2026.social;
+  const milestones = WRAPPED_2026.familyMilestones
+    .map((m) => `- **${m.dateLabel} — ${m.title}:** ${m.detail}`)
+    .join("\n");
+  const highlights = s.highlights
+    .map(
+      (post) =>
+        `- **${post.date}** (${post.impressions.toLocaleString("en-US")} views, ${post.likes} likes, ${post.replies} replies, ${post.bookmarks} bookmarks): "${post.text}" ([post](${post.url}))`,
+    )
+    .join("\n");
   return `# ${WRAPPED_2026.meta.title}
 
 ${source("/wrapped/2026")}
@@ -324,18 +333,27 @@ Window: ${WRAPPED_2026.meta.windowLabel} (${WRAPPED_2026.meta.timezone})
 ## Headline Numbers
 
 - Local human commits (4-machine fleet — m1pro16, m1Pro13, hpeliteclient, intelpro, SHA-deduplicated): ${h.humanCommits.toLocaleString("en-US")} (+ ${h.agentCommits.toLocaleString("en-US")} T3 agent checkpoints on m1pro16 = ${h.combinedCommits.toLocaleString("en-US")} combined)
-- GitHub contributions: ${h.githubContributions.toLocaleString("en-US")} (${h.githubCommits.toLocaleString("en-US")} commits, ${h.githubPrs} PRs, ${h.githubIssues} issues, ${h.githubReposCreated} repos created, ${h.githubRestricted.toLocaleString("en-US")} private)
+- GitHub contributions: ${h.githubContributions.toLocaleString("en-US")} (${h.githubCommits.toLocaleString("en-US")} commits, ${h.githubPrs} PRs, ${h.githubPrReviews} PR reviews, ${h.githubIssues} issues, ${h.githubReposCreated} repos created, ${h.githubRestricted.toLocaleString("en-US")} private)
 - Active local repos: ${h.activeRepos} · Active days: ${h.activeDaysLocal} local / ${h.activeDaysGithub} GitHub
 - Longest streak: ${h.longestStreakDays} days (ended ${h.longestStreakEnded}) · Busiest day: ${h.busiestDayLabel} (${h.busiestDayLocal} local commits)
 - Tagged releases: ${h.releasesLabel} · Vercel projects: ${h.vercelProjects} · T3 Code: ${h.t3Projects} projects / ${h.t3Threads} threads
 - Published blog posts: ${h.publishedBlogPosts} (${h.blogPosts2026} dated 2026) · Nightly stand-up reports: ${h.nightlyReports} (${h.nightlyRange})
+- Family & personal milestones: ${h.familyMilestonesCount} · Family & 2026 photos: ${h.peoplePhotosCount}
+
+## Family & Personal Milestones (Jan – Dec 2026)
+
+${milestones}
 
 ## Social (${s.handle} on X)
 
 - ${s.postsTotal} posts (${s.original} original, ${s.replies} replies, ${s.quotes} quotes, ${s.reposts} reposts) across ${s.activeDays} active days
 - ${s.impressions.toLocaleString("en-US")} impressions, ${s.likes} likes, ${s.repliesReceived} replies, ${s.bookmarks} bookmarks on non-repost posts
 
-## Coding Personality
+### Highlights
+
+${highlights}
+
+## About My 2026
 
 **${WRAPPED_2026.personality.archetype}** — ${WRAPPED_2026.personality.description}
 `;

@@ -1,9 +1,20 @@
-import { describe, expect, spyOn, test } from "bun:test";
+import { beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
 import { ConvexProvider, type ConvexReactClient } from "convex/react";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
-import RootLayout from "@/app/layout";
 import Home from "@/app/page";
+
+let RootLayout: typeof import("@/app/layout").default;
+
+beforeAll(async () => {
+  mock.module("next/font/google", () => ({
+    JetBrains_Mono: () => ({ variable: "--font-mono" }),
+    Silkscreen: () => ({ variable: "--font-pixel" }),
+    Press_Start_2P: () => ({ variable: "--font-arcade" }),
+  }));
+  const layoutMod = await import("@/app/layout");
+  RootLayout = layoutMod.default;
+});
 
 const stubConvexClient = {
   watchQuery: () => ({

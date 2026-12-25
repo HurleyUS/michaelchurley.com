@@ -11,17 +11,24 @@ export function ContainerBoxed({
     className?: string;
   } & Partial<React.HTMLAttributes<HTMLDivElement>>;
 }) {
+  const { className: outerClassName, ...outerRest } = props ?? {};
+  const { className: innerClassName, ...innerRest } = propsInner ?? {};
+
   return (
     <div
       className={cn(
         "flex flex-col items-stretch justify-start gap-md p-md w-full max-w-[1170px] mx-auto",
-        props?.className,
+        outerClassName,
       )}
-      {...props}
+      {...outerRest}
     >
       <div
-        className={cn("flex flex-col items-stretch justify-start gap-md", propsInner?.className)}
-        {...propsInner}
+        className={cn(
+          "flex flex-col items-stretch justify-start",
+          !innerClassName && "gap-md",
+          innerClassName,
+        )}
+        {...innerRest}
       >
         {children}
       </div>
@@ -40,20 +47,24 @@ export function ContainerBoxedCenter({
     className?: string;
   } & Partial<React.HTMLAttributes<HTMLDivElement>>;
 }) {
+  const { className: outerClassName, ...outerRest } = props ?? {};
+  const { className: innerClassName, ...innerRest } = propsInner ?? {};
+
   return (
     <div
       className={cn(
         "flex flex-col items-stretch lg:items-center justify-center gap-md p-md w-full max-w-[1170px] mx-auto",
-        props?.className,
+        outerClassName,
       )}
-      {...props}
+      {...outerRest}
     >
       <div
         className={cn(
-          "flex flex-col items-stretch lg:items-center justify-center gap-md",
-          propsInner?.className,
+          "flex flex-col items-stretch justify-center",
+          !innerClassName && "lg:items-center gap-md",
+          innerClassName,
         )}
-        {...propsInner}
+        {...innerRest}
       >
         {children}
       </div>

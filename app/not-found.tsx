@@ -1,7 +1,6 @@
 import { headers } from "next/headers";
-import Logo from "@/components/ui/logo";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import NotFoundFooterButtons from "@/components/layout/not-found-footer-buttons";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 
 export default async function NotFound() {
   const headersList = await headers();
@@ -12,23 +11,32 @@ export default async function NotFound() {
   console.error(`404 Page Not Found: ${pathname} (referrer: ${referrer})`);
 
   return (
-    <div className="flex flex-col items-center justify-center gap-md p-md w-full max-w-[1170px] mx-auto text-center">
-      <Logo />
+    <section className="flex grow flex-col items-center justify-center bg-[var(--arcade-bg)] arcade-pixel-grid px-4 py-16">
+      <div className="mx-auto flex w-full max-w-[1170px] flex-col items-center justify-center gap-6 text-center">
+        <p
+          aria-hidden="true"
+          className="font-arcade text-3xl sm:text-5xl text-[var(--arcade-amber)]"
+        >
+          GAME OVER
+        </p>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>404 Page Not Found</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>
-            We looked everywhere for {pathname}, unfortunately we were unable to find the page you
-            requested.
-          </p>
-        </CardContent>
-        <CardFooter>
-          <NotFoundFooterButtons />
-        </CardFooter>
-      </Card>
-    </div>
+        <Card className="max-w-[32rem] w-full">
+          <CardHeader>
+            <h1 className="font-pixel text-xl font-bold leading-snug text-foreground">
+              404 — Stage Not Found
+            </h1>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Looked everywhere for <code className="text-foreground">{pathname}</code>, and that
+              cartridge isn&apos;t in the slot.
+            </p>
+          </CardContent>
+          <CardFooter className="justify-center">
+            <NotFoundFooterButtons />
+          </CardFooter>
+        </Card>
+      </div>
+    </section>
   );
 }

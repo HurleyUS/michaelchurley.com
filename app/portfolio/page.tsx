@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { ContainerBoxedCenter } from "@/components/layout/containers";
 import Gallery from "@/components/portfolio/gallery";
-import { listPieces } from "@/lib/portfolio/pieces";
 import { JsonLd } from "@/components/seo/json-ld";
+import { listPieces } from "@/lib/portfolio/pieces";
 import { breadcrumbSchema, portfolioSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
@@ -20,17 +20,17 @@ export default async function PortfolioPage({
   const pieces = listPieces();
 
   return (
-    <section className="flex flex-col bg-gradient-to-b from-Base to-Crust py-4xl">
+    <section className="flex flex-col bg-[var(--arcade-bg)] arcade-pixel-grid py-12 sm:py-16">
       <JsonLd data={portfolioSchema(pieces)} />
       <JsonLd data={breadcrumbSchema([["Portfolio", "/portfolio"]])} />
       <ContainerBoxedCenter
         propsInner={{
-          className: "flex w-full grow flex-col items-stretch justify-start gap-lg",
+          className: "flex w-full grow flex-col items-stretch justify-start gap-8",
         }}
       >
-        <div className="text-center">
-          <h1 className="text-2xl font-black">Portfolio</h1>
-          <p className="text-lg text-muted-foreground">Sites, interfaces, and marks</p>
+        <div className="text-center space-y-2">
+          <h1 className="font-pixel text-2xl sm:text-4xl font-bold text-foreground">Portfolio</h1>
+          <p className="text-sm text-muted-foreground">Sites, interfaces, and marks</p>
         </div>
         <Gallery pieces={pieces} kind={kind} />
       </ContainerBoxedCenter>
