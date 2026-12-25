@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-24",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 24, 2026 · 5:00 AM EST → Dec 25, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-24T10:00:00Z → 2026-12-25T10:00:00Z",
+    "tldr": "One public commit: Qi fixed Super+Q window close, added a Privacy and Security settings tab with site permissions and screen sharing, and moved browser shortcuts from Ctrl to Super."
+  },
+  "shipped": [
+    {
+      "title": "Qi · Super+Q close, Privacy and Security permissions, and Super shortcuts",
+      "kind": "shipped",
+      "summary": "Fixed individual window close with Super+Q, added a Privacy and Security settings tab with per-site camera, microphone, notification, and screen-share controls plus WebRTC screen sharing, and moved Qi keyboard shortcuts from Ctrl to Super.",
+      "when": "Dec 24 · 6:16 PM EST",
+      "links": [
+        {
+          "label": "Commit f556e42",
+          "href": "https://github.com/michaelmonetized/yab/commit/f556e42"
+        }
+      ]
+    }
+  ],
+  "landed": []
+}
