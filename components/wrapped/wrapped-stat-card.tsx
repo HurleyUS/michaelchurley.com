@@ -1,22 +1,45 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { CSSProperties } from "react";
-import { useState } from "react";
+import { AnimatePresence, motion, useInView } from "motion/react";
+import type { CSSProperties, RefObject } from "react";
+import { memo, useRef, useState } from "react";
 import {
   ARCADE_SPRING,
   ArcadeCounter,
+  ArcadeMeterBar,
+  ArcadeStampBadge,
   ArcadeTiltCard,
   TACTILE_SPRING,
+  useFinePointer,
+  useSafeReducedMotion,
 } from "@/components/wrapped/wrapped-motion";
+import { ArcadeSprite, type ArcadeSpriteKind } from "@/components/wrapped/wrapped-sprites";
 import { WRAPPED_2026, type WrappedStatReveal } from "@/lib/wrapped-2026-data";
 
 function formatNumber(n: number): string {
   return n.toLocaleString("en-US");
 }
 
+function spriteForReveal(kind: WrappedStatReveal["kind"]): ArcadeSpriteKind {
+  switch (kind) {
+    case "fleet":
+      return "cartridge";
+    case "languages":
+      return "bolt";
+    case "social":
+      return "spark";
+    case "releases":
+      return "rocket";
+    case "streak":
+      return "flame";
+    default:
+      return "trophy";
+  }
+}
+
 function FleetInteractiveWidget({ active }: { active: boolean }) {
-  const reduced = useReducedMotion();
+  const reduced = useSafeReducedMotion();
+  const finePointer = useFinePointer();
   const [selectedMachine, setSelectedMachine] = useState<string>(
     WRAPPED_2026.machines[0]?.name ?? "m1pro16",
   );
@@ -27,7 +50,7 @@ function FleetInteractiveWidget({ active }: { active: boolean }) {
   return (
     <div className="space-y-3 pt-2">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {WRAPPED_2026.machines.map((m) => {
+        {WRAPPED_2026.machines.map((m, idx) => {
           const isSelected = m.name === selectedMachine;
           const pct = Math.max(12, Math.round((m.totalCommits / maxCommits) * 100));
           return (
@@ -36,8 +59,8 @@ function FleetInteractiveWidget({ active }: { active: boolean }) {
               type="button"
               onClick={() => setSelectedMachine(m.name)}
               aria-pressed={isSelected}
-              whileHover={reduced ? undefined : { y: -3, scale: 1.02 }}
-              whileTap={reduced ? undefined : { scale: 0.97 }}
+              whileHover={finePointer && !reduced ? { y: -4, scale: 1.03 } : undefined}
+              whileTap={reduced ? undefined : { scale: 0.96, y: 1 }}
               transition={TACTILE_SPRING}
               className={`relative border-2 p-2.5 text-left flex flex-col gap-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000] ${
                 isSelected
@@ -45,54 +68,64 @@ function FleetInteractiveWidget({ active }: { active: boolean }) {
                   : "border-[#4d4282] bg-[#0c0a17] hover:border-[#00e5ff]"
               }`}
             >
-              <span className="font-pixel text-[11px] font-bold text-[#ffb000] truncate">
-                {m.name}
-              </span>
-              <span className="text-[10px] text-[#b8aed0]">{m.os}</span>
-              <span className="font-mono text-xs font-bold text-[#f5efe6]">
-                {formatNumber(m.totalCommits)} commits
-              </span>
-              <div className="mt-1 h-1.5 w-full bg-[#1b1535] overflow-hidden">
-                <motion.div
-                  initial={reduced ? { scaleX: pct / 100 } : { scaleX: 0 }}
-                  animate={{ scaleX: active ? pct / 100 : 0 }}
-                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ transformOrigin: "0% 50%" }}
-                  className="h-full w-full bg-[#ffb000]"
+              <div className="flex items-center justify-between gap-1">
+                <span className="font-pixel text-[11px] font-bold text-[#ffb000] truncate">
+                  {m.name}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 shrink-0 ${
+                    isSelected ? "bg-[#38f285] motion-safe:animate-pulse" : "bg-[#4d4282]"
+                  }`}
                 />
               </div>
+              <span className="text-[10px] text-[#b8aed0]">{m.os}</span>
+              <span className="font-mono text-xs font-bold text-[#f5efe6]">
+                <ArcadeCounter target={m.totalCommits} active={active} /> commits
+              </span>
+              <ArcadeMeterBar
+                pct={pct}
+                active={active}
+                color={isSelected ? "#ffb000" : "#00e5ff"}
+                shimmer={isSelected}
+                delay={idx * 0.05}
+                className="mt-1 h-1.5 w-full"
+              />
             </motion.button>
           );
         })}
       </div>
 
       {current && (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.name}
-            initial={reduced ? undefined : { opacity: 0, y: 8 }}
-            animate={reduced ? undefined : { opacity: 1, y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -6 }}
-            transition={ARCADE_SPRING}
-            className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#342c57] bg-[#0a0914] px-3 py-2 text-[11px]"
-          >
-            <span className="font-pixel text-[#00e5ff]">
-              {"NODE // "}
-              {current.name} ({current.os})
-            </span>
-            <span className="font-mono text-[#cfc7df]">
-              {current.activeRepos} active repos · {formatNumber(current.uniqueAdded)} unique
-              commits merged
-            </span>
-          </motion.div>
-        </AnimatePresence>
+        <div aria-live="polite">
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.div
+              key={current.name}
+              initial={reduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -4 }}
+              transition={reduced ? { duration: 0 } : { duration: 0.16, ease: "easeOut" }}
+              className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#342c57] bg-[#0a0914] px-3 py-2 text-[11px]"
+            >
+              <span className="font-pixel text-[#00e5ff]">
+                {"NODE // "}
+                {current.name} ({current.os})
+              </span>
+              <span className="font-mono text-[#cfc7df]">
+                {current.activeRepos} active repos · {formatNumber(current.uniqueAdded)} unique
+                commits merged
+              </span>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       )}
     </div>
   );
 }
 
 function LanguagesInteractiveWidget({ active }: { active: boolean }) {
-  const reduced = useReducedMotion();
+  const reduced = useSafeReducedMotion();
+  const finePointer = useFinePointer();
   const [metric, setMetric] = useState<"commits" | "repos">("commits");
   const [selectedLang, setSelectedLang] = useState<string>(
     WRAPPED_2026.languages[0]?.name ?? "TypeScript",
@@ -112,7 +145,11 @@ function LanguagesInteractiveWidget({ active }: { active: boolean }) {
         <span className="font-pixel text-[10px] uppercase tracking-wider text-[#b8aed0]">
           Tap any bar to inspect · switch view:
         </span>
-        <div className="inline-flex border-2 border-[#4d4282] bg-[#0a0914] p-0.5">
+        <div
+          role="group"
+          aria-label="Language metric view"
+          className="inline-flex border-2 border-[#4d4282] bg-[#0a0914] p-0.5"
+        >
           {(["commits", "repos"] as const).map((mode) => {
             const isActive = metric === mode;
             return (
@@ -121,14 +158,14 @@ function LanguagesInteractiveWidget({ active }: { active: boolean }) {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setMetric(mode)}
-                className={`relative px-2.5 py-1 font-pixel text-[10px] uppercase tracking-wider transition-colors ${
+                className={`relative min-h-[30px] px-2.5 py-1 font-pixel text-[10px] uppercase tracking-wider transition-colors ${
                   isActive ? "text-[#0a0914]" : "text-[#b8aed0] hover:text-[#f5efe6]"
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="wrapped-lang-metric"
-                    transition={TACTILE_SPRING}
+                    transition={reduced ? { duration: 0 } : TACTILE_SPRING}
                     className="absolute inset-0 bg-[#00e5ff]"
                   />
                 )}
@@ -140,71 +177,82 @@ function LanguagesInteractiveWidget({ active }: { active: boolean }) {
       </div>
 
       <div className="space-y-2">
-        {WRAPPED_2026.languages.map((lang) => {
+        {WRAPPED_2026.languages.map((lang, idx) => {
           const raw = metric === "commits" ? lang.commits : lang.repos;
           const pct = Math.max(6, Math.round((raw / maxVal) * 100));
           const isSelected = lang.name === selectedLang;
           return (
-            <button
+            <motion.button
               key={lang.name}
               type="button"
               onMouseEnter={() => setSelectedLang(lang.name)}
+              onFocus={() => setSelectedLang(lang.name)}
               onClick={() => setSelectedLang(lang.name)}
               aria-pressed={isSelected}
+              whileHover={finePointer && !reduced ? { x: 4 } : undefined}
+              whileTap={reduced ? undefined : { scale: 0.99 }}
+              transition={TACTILE_SPRING}
               className={`block w-full text-left border px-2.5 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00e5ff] ${
                 isSelected
                   ? "border-[#00e5ff] bg-[#14102b]"
                   : "border-transparent bg-transparent hover:border-[#4d4282]"
               }`}
             >
-              <div className="flex items-center justify-between text-xs mb-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs mb-1">
                 <span className="font-pixel text-[11px] text-[#f5efe6]">{lang.name}</span>
                 <span className="font-mono text-[11px] text-[#cfc7df]">
                   {formatNumber(lang.commits)} ({lang.repos} repos)
                 </span>
               </div>
               <div className="h-3 w-full border border-[#4d4282] bg-[#0a0914] p-0.5 overflow-hidden">
-                <motion.div
-                  className="h-full"
-                  initial={false}
-                  animate={{ width: active ? `${pct}%` : "0%" }}
-                  transition={ARCADE_SPRING}
-                  style={{ backgroundColor: lang.accent }}
+                <ArcadeMeterBar
+                  pct={pct}
+                  active={active}
+                  color={lang.accent}
+                  shimmer={isSelected}
+                  delay={idx * 0.03}
+                  trackClassName="bg-transparent"
+                  className="h-full w-full"
                 />
               </div>
-            </button>
+            </motion.button>
           );
         })}
       </div>
 
       {focused && (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={focused.name}
-            initial={reduced ? undefined : { opacity: 0, y: 6 }}
-            animate={reduced ? undefined : { opacity: 1, y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -4 }}
-            transition={TACTILE_SPRING}
-            className="border-2 border-[#342c57] bg-[#0a0914] px-3 py-2 text-xs text-[#dfd8ee]"
-          >
-            <span className="font-pixel text-[10px] mr-2" style={{ color: focused.accent }}>
-              {focused.name.toUpperCase()}:
-            </span>
-            <span>{focused.note}</span>
-          </motion.div>
-        </AnimatePresence>
+        <div aria-live="polite">
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.div
+              key={focused.name}
+              initial={reduced ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -4 }}
+              transition={reduced ? { duration: 0 } : { duration: 0.14, ease: "easeOut" }}
+              className="border-2 border-[#342c57] bg-[#0a0914] px-3 py-2 text-xs text-[#dfd8ee]"
+            >
+              <span className="font-pixel text-[10px] mr-2" style={{ color: focused.accent }}>
+                {focused.name.toUpperCase()}:
+              </span>
+              <span>{focused.note}</span>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       )}
     </div>
   );
 }
 
 function ReleasesInteractiveWidget({ active }: { active: boolean }) {
-  const reduced = useReducedMotion();
+  const reduced = useSafeReducedMotion();
+  const finePointer = useFinePointer();
   const [showAgent, setShowAgent] = useState(false);
 
+  const topSix = WRAPPED_2026.topRepos.slice(0, 6);
   const maxRepo = showAgent
-    ? Math.max(...WRAPPED_2026.topRepos.map((r) => r.human + r.agent), 1)
-    : Math.max(...WRAPPED_2026.topRepos.map((r) => r.human), 1);
+    ? Math.max(...topSix.map((r) => r.human + r.agent), 1)
+    : Math.max(...topSix.map((r) => r.human), 1);
+  const shown = active || reduced;
 
   return (
     <div className="space-y-4 pt-2">
@@ -212,9 +260,9 @@ function ReleasesInteractiveWidget({ active }: { active: boolean }) {
         {WRAPPED_2026.releasesBreakdown.map((rel) => (
           <motion.div
             key={rel.name}
-            whileHover={reduced ? undefined : { y: -3, borderColor: "#ff2e88" }}
+            whileHover={finePointer && !reduced ? { y: -4, scale: 1.02 } : undefined}
             transition={TACTILE_SPRING}
-            className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5 flex flex-col gap-1"
+            className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5 flex flex-col gap-1 transition-colors hover:border-[#ff2e88]"
           >
             <span className="font-pixel text-sm font-bold text-[#ff2e88]">{rel.count}</span>
             <span className="font-mono text-[11px] font-bold text-[#f5efe6] truncate">
@@ -230,7 +278,11 @@ function ReleasesInteractiveWidget({ active }: { active: boolean }) {
           <p className="font-pixel text-[10px] uppercase tracking-wider text-[#b8aed0]">
             Top repos by local commits
           </p>
-          <div className="inline-flex border-2 border-[#4d4282] bg-[#0a0914] p-0.5">
+          <div
+            role="group"
+            aria-label="Commit authorship view"
+            className="inline-flex border-2 border-[#4d4282] bg-[#0a0914] p-0.5"
+          >
             {(
               [
                 { id: false, label: "Human" },
@@ -244,14 +296,14 @@ function ReleasesInteractiveWidget({ active }: { active: boolean }) {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setShowAgent(opt.id)}
-                  className={`relative px-2.5 py-1 font-pixel text-[10px] uppercase tracking-wider transition-colors ${
+                  className={`relative min-h-[30px] px-2.5 py-1 font-pixel text-[10px] uppercase tracking-wider transition-colors ${
                     isActive ? "text-[#0a0914]" : "text-[#b8aed0] hover:text-[#f5efe6]"
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="wrapped-repo-split"
-                      transition={TACTILE_SPRING}
+                      transition={reduced ? { duration: 0 } : TACTILE_SPRING}
                       className="absolute inset-0 bg-[#ff2e88]"
                     />
                   )}
@@ -263,41 +315,52 @@ function ReleasesInteractiveWidget({ active }: { active: boolean }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {WRAPPED_2026.topRepos.slice(0, 6).map((repo) => {
-            const humanPct = Math.max(8, Math.round((repo.human / maxRepo) * 100));
-            const agentPct = showAgent ? Math.round((repo.agent / maxRepo) * 100) : 0;
+          {topSix.map((repo) => {
+            const combined = repo.human + repo.agent;
+            const rawTotal = showAgent ? combined / maxRepo : repo.human / maxRepo;
+            const totalRatio = Math.max(0.08, Math.min(1, rawTotal));
+            const humanShare = showAgent && combined > 0 ? repo.human / combined : 1;
+            const humanRatio = totalRatio * humanShare;
+            const hasAgentBar = showAgent && repo.agent > 0;
+
             return (
-              <div
+              <motion.div
                 key={repo.name}
-                className="border border-[#4d4282] bg-[#0c0a17] px-3 py-2 space-y-1.5 hover:border-[#ff2e88] transition-colors"
+                whileHover={finePointer && !reduced ? { y: -2 } : undefined}
+                transition={TACTILE_SPRING}
+                className="border border-[#4d4282] bg-[#0c0a17] px-3 py-2 space-y-1.5 transition-colors hover:border-[#ff2e88]"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-mono font-bold text-[#f5efe6] truncate">{repo.name}</span>
                   <span className="font-pixel text-[10px] text-[#ff2e88] shrink-0">
                     {formatNumber(repo.human)}
-                    {showAgent && repo.agent > 0 ? (
+                    {hasAgentBar ? (
                       <span className="text-[#00e5ff]"> +{formatNumber(repo.agent)}</span>
                     ) : null}{" "}
                     commits
                   </span>
                 </div>
-                <div className="flex h-2.5 w-full bg-[#1a1533] overflow-hidden">
+                {/* Layered GPU scaleX stacked bar: cyan fully hidden when Human-only (zero bleed) */}
+                <div className="relative h-2.5 w-full bg-[#1a1533] overflow-hidden">
                   <motion.div
-                    className="h-full bg-[#ff2e88]"
+                    className="absolute inset-0 bg-[#00e5ff]"
                     initial={false}
-                    animate={{ width: active ? `${humanPct}%` : "0%" }}
-                    transition={ARCADE_SPRING}
+                    animate={{
+                      scaleX: shown && hasAgentBar ? totalRatio : 0,
+                      opacity: hasAgentBar ? 1 : 0,
+                    }}
+                    transition={reduced ? { duration: 0 } : ARCADE_SPRING}
+                    style={{ transformOrigin: "0% 50%" }}
                   />
-                  {showAgent && agentPct > 0 && (
-                    <motion.div
-                      className="h-full bg-[#00e5ff]"
-                      initial={{ width: "0%" }}
-                      animate={{ width: active ? `${agentPct}%` : "0%" }}
-                      transition={ARCADE_SPRING}
-                    />
-                  )}
+                  <motion.div
+                    className="absolute inset-0 bg-[#ff2e88]"
+                    initial={false}
+                    animate={{ scaleX: shown ? humanRatio : 0.04 }}
+                    transition={reduced ? { duration: 0 } : ARCADE_SPRING}
+                    style={{ transformOrigin: "0% 50%" }}
+                  />
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
@@ -313,9 +376,10 @@ function RhythmInteractiveWidget({
   active: boolean;
   onJumpToMonth?: (monthId: string) => void;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useSafeReducedMotion();
+  const finePointer = useFinePointer();
   const [view, setView] = useState<"local" | "github" | "weekday">("local");
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   const series =
     view === "local"
@@ -329,61 +393,84 @@ function RhythmInteractiveWidget({
     (best, cur, idx) => (cur.count > (series[best]?.count ?? 0) ? idx : best),
     0,
   );
-  const activeIdx = hoveredIdx ?? peakIdx;
+  const activeIdx = selectedIdx ?? peakIdx;
   const activeItem = series[activeIdx];
-
+  const activeMonthId = `month-${String(activeIdx + 1).padStart(2, "0")}`;
+  const unitLabel = view === "github" ? "contribs" : "commits";
   const accent = view === "local" ? "#ffb000" : view === "github" ? "#00e5ff" : "#38f285";
+  const shown = active || reduced;
 
   return (
     <div className="space-y-3 pt-2">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5">
-          <div className="font-pixel text-sm font-bold text-[#ffb000]">
-            {formatNumber(WRAPPED_2026.headline.githubContributions)}
-          </div>
-          <div className="text-[10px] text-[#b8aed0]">GitHub contribs</div>
-        </div>
-        <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5">
-          <div className="font-pixel text-sm font-bold text-[#00e5ff]">
-            {WRAPPED_2026.headline.blogPosts2026}
-          </div>
-          <div className="text-[10px] text-[#b8aed0]">2026 blog posts</div>
-        </div>
-        <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5">
-          <div className="font-pixel text-sm font-bold text-[#38f285]">
-            {WRAPPED_2026.headline.nightlyReports}
-          </div>
-          <div className="text-[10px] text-[#b8aed0]">Nightly logs</div>
-        </div>
-        <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5">
-          <div className="font-pixel text-sm font-bold text-[#ff2e88]">
-            {WRAPPED_2026.headline.vercelProjects}
-          </div>
-          <div className="text-[10px] text-[#b8aed0]">Vercel projects</div>
-        </div>
+        {[
+          {
+            val: WRAPPED_2026.headline.githubContributions,
+            label: "GitHub contribs",
+            color: "#ffb000",
+          },
+          {
+            val: WRAPPED_2026.headline.blogPosts2026,
+            label: "2026 blog posts",
+            color: "#00e5ff",
+          },
+          {
+            val: WRAPPED_2026.headline.nightlyReports,
+            label: "Nightly logs",
+            color: "#38f285",
+          },
+          {
+            val: WRAPPED_2026.headline.vercelProjects,
+            label: "Vercel projects",
+            color: "#ff2e88",
+          },
+        ].map((tile) => (
+          <motion.div
+            key={tile.label}
+            whileHover={finePointer && !reduced ? { y: -3 } : undefined}
+            transition={TACTILE_SPRING}
+            className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5 transition-colors hover:border-[#ffb000]"
+          >
+            <div className="font-pixel text-sm font-bold" style={{ color: tile.color }}>
+              <ArcadeCounter target={tile.val} active={active} />
+            </div>
+            <div className="text-[10px] text-[#b8aed0]">{tile.label}</div>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Interactive 8-bit Rhythm Bar Chart */}
-      <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-3.5 space-y-3">
+      {/* Interactive 8-bit Rhythm Bar Chart (100% GPU scaleY bars, in-place morph across Local/GitHub) */}
+      <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5 sm:p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="space-y-0.5">
+          <div className="space-y-0.5" aria-live="polite">
             <div className="font-pixel text-[10px] uppercase tracking-wider text-[#b8aed0]">
               2026 Rhythm Visualizer
             </div>
             {activeItem && (
-              <div className="font-mono text-xs font-bold text-[#f5efe6]">
-                <span style={{ color: accent }}>{activeItem.label}</span>:{" "}
-                {formatNumber(activeItem.count)} {view === "github" ? "contribs" : "commits"}
-                {view !== "weekday" && onJumpToMonth ? (
-                  <span className="ml-2 text-[10px] font-normal text-[#b8aed0]">
-                    (click bar to warp)
-                  </span>
-                ) : null}
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-bold text-[#f5efe6]">
+                <span>
+                  <span style={{ color: accent }}>{activeItem.label}</span>:{" "}
+                  {formatNumber(activeItem.count)} {unitLabel}
+                </span>
+                {view !== "weekday" && onJumpToMonth && (
+                  <button
+                    type="button"
+                    onClick={() => onJumpToMonth(activeMonthId)}
+                    aria-label={`Warp to ${activeItem.label}`}
+                    className="min-h-[32px] border border-[#4d4282] bg-[#151226] px-2.5 py-1 font-pixel text-[10px] uppercase text-[#ffb000] hover:border-[#ffb000] focus-visible:outline-2 focus-visible:outline-[#ffb000]"
+                  >
+                    Warp →
+                  </button>
+                )}
               </div>
             )}
           </div>
 
-          <div className="inline-flex border-2 border-[#342c57] bg-[#080711] p-0.5">
+          <div
+            role="group"
+            aria-label="Rhythm data source"
+            className="inline-flex border-2 border-[#342c57] bg-[#080711] p-0.5"
+          >
             {(
               [
                 { id: "local", label: "Local" },
@@ -399,16 +486,16 @@ function RhythmInteractiveWidget({
                   aria-pressed={isActive}
                   onClick={() => {
                     setView(tab.id);
-                    setHoveredIdx(null);
+                    setSelectedIdx(null);
                   }}
-                  className={`relative px-2 py-1 font-pixel text-[10px] uppercase tracking-wider transition-colors ${
+                  className={`relative min-h-[30px] px-2 py-1 font-pixel text-[10px] uppercase tracking-wider transition-colors ${
                     isActive ? "text-[#0a0914]" : "text-[#b8aed0] hover:text-[#f5efe6]"
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="wrapped-rhythm-tab"
-                      transition={TACTILE_SPRING}
+                      transition={reduced ? { duration: 0 } : TACTILE_SPRING}
                       className="absolute inset-0 bg-[#ffb000]"
                     />
                   )}
@@ -420,50 +507,58 @@ function RhythmInteractiveWidget({
         </div>
 
         <div
-          className="grid items-end gap-1.5 h-28 pt-2"
+          className="grid items-end gap-1 sm:gap-1.5 h-28 pt-2"
           style={{ gridTemplateColumns: `repeat(${series.length}, minmax(0, 1fr))` }}
         >
           {series.map((bar, idx) => {
-            const pct = Math.max(8, Math.round((bar.count / maxVal) * 100));
+            const ratio = Math.max(0.08, Math.min(1, bar.count / maxVal));
             const isHighlighted = idx === activeIdx;
             const monthId = `month-${String(idx + 1).padStart(2, "0")}`;
+            const canWarp = view !== "weekday" && Boolean(onJumpToMonth);
+            const cleanLabel = bar.label.replace("*", "");
+
             return (
               <button
-                key={`${view}-${bar.label}`}
+                key={cleanLabel}
                 type="button"
-                onMouseEnter={() => setHoveredIdx(idx)}
-                onFocus={() => setHoveredIdx(idx)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") setSelectedIdx(idx);
+                }}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible")) setSelectedIdx(idx);
+                }}
                 onClick={() => {
-                  setHoveredIdx(idx);
-                  if (view !== "weekday" && onJumpToMonth) {
+                  const alreadySelected = selectedIdx === idx;
+                  setSelectedIdx(idx);
+                  if (canWarp && onJumpToMonth && (finePointer || alreadySelected)) {
                     onJumpToMonth(monthId);
                   }
                 }}
-                aria-label={`${bar.label}: ${formatNumber(bar.count)}`}
+                aria-label={`${bar.label}: ${formatNumber(bar.count)} ${unitLabel}${
+                  canWarp ? " — activate to warp to month" : ""
+                }`}
                 className="group flex h-full flex-col items-center justify-end gap-1 focus-visible:outline-2 focus-visible:outline-[#ffb000]"
               >
-                <div className="flex w-full flex-1 items-end">
+                <div className="relative flex w-full flex-1 items-end">
                   <motion.div
                     initial={false}
-                    animate={{
-                      height: active ? `${pct}%` : "6%",
-                      scaleY: isHighlighted && !reduced ? 1.04 : 1,
-                    }}
-                    transition={ARCADE_SPRING}
+                    animate={{ scaleY: shown ? ratio : 0.06 }}
+                    transition={reduced ? { duration: 0 } : ARCADE_SPRING}
                     style={{
                       transformOrigin: "50% 100%",
                       backgroundColor: isHighlighted ? accent : "#4d4282",
                       boxShadow: isHighlighted ? `0 0 12px ${accent}66` : "none",
                     }}
-                    className="w-full"
+                    className="h-full w-full"
                   />
                 </div>
                 <span
-                  className={`font-pixel text-[9px] uppercase ${
+                  className={`font-pixel text-[9px] uppercase transition-colors ${
                     isHighlighted ? "text-[#f5efe6]" : "text-[#8f84b3]"
                   }`}
                 >
-                  {bar.label.slice(0, 3)}
+                  <span className="sm:hidden">{cleanLabel.slice(0, 1)}</span>
+                  <span className="hidden sm:inline">{bar.label.slice(0, 3)}</span>
                 </span>
               </button>
             );
@@ -487,49 +582,70 @@ function RhythmInteractiveWidget({
   );
 }
 
-/** Woven-in Interactive Wrapped Stat Reveal Boss Card inside the chronological timeline. */
-export function StatRevealCard({
+/**
+ * Woven-in Interactive Wrapped Stat Reveal Boss Card inside the chronological timeline.
+ * Tracks its own viewport entry via useInView so counters, stamps, and meters always
+ * animate when the card actually enters view (even inside tall photo-heavy months).
+ */
+export const StatRevealCard = memo(function StatRevealCard({
   reveal,
-  active,
   staggerIndex,
+  scrollContainerRef,
   onJumpToMonth,
 }: {
   reveal: WrappedStatReveal;
-  active: boolean;
   staggerIndex: number;
+  scrollContainerRef?: RefObject<HTMLDivElement | null>;
   onJumpToMonth?: (monthId: string) => void;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useSafeReducedMotion();
+  const finePointer = useFinePointer();
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(cardRef, {
+    root: scrollContainerRef,
+    once: true,
+    amount: 0.16,
+  });
+  const active = inView || reduced;
 
   return (
-    <div className="wrapped-stagger" style={{ "--stagger-i": staggerIndex } as CSSProperties}>
+    <div
+      ref={cardRef}
+      className="wrapped-stagger"
+      style={{ "--stagger-i": staggerIndex } as CSSProperties}
+    >
       <ArcadeTiltCard
         maxTilt={4}
         spotlightColor={`${reveal.accent}33`}
-        className="border-2 border-[#62569e] bg-[#141028]/95 p-5 sm:p-7 shadow-[6px_6px_0_#241d47]"
+        showCorners
+        cornerColor={reveal.accent}
+        className="border-2 border-[#62569e] bg-[#141028]/95 p-3.5 sm:p-7 shadow-[6px_6px_0_#241d47]"
       >
         <div
-          className="flex flex-col gap-4 border-l-4 pl-4"
+          className="flex flex-col gap-4 border-l-4 pl-3 sm:pl-4"
           style={{ borderLeftColor: reveal.accent }}
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div
-              className="font-arcade text-lg sm:text-2xl md:text-3xl leading-tight tracking-tight break-words"
-              style={{ color: reveal.accent }}
-            >
-              {typeof reveal.numericValue === "number" ? (
-                <ArcadeCounter
-                  target={reveal.numericValue}
-                  active={active}
-                  suffix={reveal.suffix ?? ""}
-                />
-              ) : (
-                reveal.value
-              )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <ArcadeSprite kind={spriteForReveal(reveal.kind)} size={24} accent={reveal.accent} />
+              <div
+                className="min-w-0 font-arcade text-lg sm:text-2xl md:text-3xl leading-tight tracking-tight break-words"
+                style={{ color: reveal.accent }}
+              >
+                {typeof reveal.numericValue === "number" ? (
+                  <ArcadeCounter
+                    target={reveal.numericValue}
+                    active={active}
+                    suffix={reveal.suffix ?? ""}
+                  />
+                ) : (
+                  reveal.value
+                )}
+              </div>
             </div>
-            <span className="font-pixel text-[10px] uppercase tracking-widest text-[#b8aed0]">
+            <ArcadeStampBadge active={active} accent={reveal.accent} tiltDeg={-2}>
               HIGH SCORE
-            </span>
+            </ArcadeStampBadge>
           </div>
 
           <h3 className="font-pixel text-sm sm:text-base font-bold text-[#f5efe6]">
@@ -548,8 +664,8 @@ export function StatRevealCard({
                   href={post.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={reduced ? undefined : { y: -4, scale: 1.015 }}
-                  whileTap={reduced ? undefined : { scale: 0.985 }}
+                  whileHover={finePointer && !reduced ? { y: -5, scale: 1.02 } : undefined}
+                  whileTap={reduced ? undefined : { scale: 0.98 }}
                   transition={TACTILE_SPRING}
                   className="border-2 border-[#4d4282] bg-[#0c0a17] p-3.5 text-left no-underline hover:border-[#38f285] hover:no-underline transition-colors flex flex-col justify-between gap-2"
                 >
@@ -576,4 +692,4 @@ export function StatRevealCard({
       </ArcadeTiltCard>
     </div>
   );
-}
+});

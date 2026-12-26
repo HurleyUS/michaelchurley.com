@@ -11,6 +11,8 @@ const BOT_UA_RE =
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const SHUTTER_BANDS = Array.from({ length: 8 }, (_, i) => i);
+
 const DynamicWrapped2026 = dynamic(() => import("./wrapped-2026").then((mod) => mod.Wrapped2026), {
   ssr: false,
   loading: () => (
@@ -23,15 +25,33 @@ const DynamicWrapped2026 = dynamic(() => import("./wrapped-2026").then((mod) => 
 /**
  * Client-only full-bleed home page takeover for Michael C. Hurley 2026 Wrapped.
  * Renders nothing during SSR so crawlers, AI agents, and no-JS visitors always
- * receive the full server-rendered home page immediately.
+ * receive the full server-rendered home page immediately, and keeps motion/react
+ * strictly inside the lazily loaded Wrapped bundle via pure-CSS arcade shutters.
  */
 export function HomeWrappedTakeover() {
   const [active, setActive] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const [entering, setEntering] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const finishingRef = useRef(false);
   const shouldRestoreFocusRef = useRef(false);
   const exitTimerRef = useRef<number | null>(null);
+  const enterTimerRef = useRef<number | null>(null);
+
+  const openTakeover = useCallback(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setActive(true);
+    if (!reduced) {
+      setEntering(true);
+      if (enterTimerRef.current !== null) {
+        window.clearTimeout(enterTimerRef.current);
+      }
+      enterTimerRef.current = window.setTimeout(() => {
+        enterTimerRef.current = null;
+        setEntering(false);
+      }, 400);
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -49,7 +69,7 @@ export function HomeWrappedTakeover() {
         return;
       }
       if (params.get("wrapped") === "1") {
-        setActive(true);
+        openTakeover();
         return;
       }
       if (window.location.hash) {
@@ -60,17 +80,22 @@ export function HomeWrappedTakeover() {
       }
       const seen = window.localStorage.getItem(WRAPPED_STORAGE_KEY);
       if (seen !== "1") {
-        setActive(true);
+        openTakeover();
       }
     } catch {
       // Leave normal home page accessible
     }
-  }, []);
+  }, [openTakeover]);
 
   const handleFinish = useCallback(() => {
     if (finishingRef.current) return;
     finishingRef.current = true;
     shouldRestoreFocusRef.current = true;
+    if (enterTimerRef.current !== null) {
+      window.clearTimeout(enterTimerRef.current);
+      enterTimerRef.current = null;
+    }
+    setEntering(false);
     try {
       window.localStorage.setItem(WRAPPED_STORAGE_KEY, "1");
     } catch {
@@ -94,12 +119,13 @@ export function HomeWrappedTakeover() {
       return;
     }
     setExiting(true);
+    // 8 bands: 7 * 14ms + 260ms = 358ms -> unmount cleanly at 380ms
     exitTimerRef.current = window.setTimeout(() => {
       exitTimerRef.current = null;
       setActive(false);
       setExiting(false);
       finishingRef.current = false;
-    }, 300);
+    }, 380);
   }, []);
 
   useEffect(() => {
@@ -132,10 +158,8 @@ export function HomeWrappedTakeover() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (!overlay) return;
-      const modalCount = document.body.querySelectorAll(
-        '[role="dialog"][aria-modal="true"]',
-      ).length;
-      if (modalCount > 1) return;
+      const openLightbox = document.body.querySelector('[data-wrapped-lightbox="open"]');
+      if (openLightbox) return;
       if (event.key === "Escape") {
         handleFinish();
         return;
@@ -200,6 +224,10 @@ export function HomeWrappedTakeover() {
         window.clearTimeout(exitTimerRef.current);
         exitTimerRef.current = null;
       }
+      if (enterTimerRef.current !== null) {
+        window.clearTimeout(enterTimerRef.current);
+        enterTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -213,8 +241,8 @@ export function HomeWrappedTakeover() {
       aria-label="Michael C. Hurley 2026 Wrapped"
       tabIndex={-1}
       data-testid="home-wrapped-takeover"
-      className={`fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-[#0a0914] outline-none transition-all duration-300 motion-reduce:transition-none ${
-        exiting ? "opacity-0 scale-[0.985] pointer-events-none" : "opacity-100 scale-100"
+      className={`fixed inset-0 z-[100] overflow-y-auto overflow-x-clip overscroll-contain bg-[#0a0914] outline-none ${
+        exiting ? "pointer-events-none" : ""
       }`}
     >
       <DynamicWrapped2026
@@ -222,6 +250,27 @@ export function HomeWrappedTakeover() {
         onFinishTakeover={handleFinish}
         scrollContainerRef={scrollRef}
       />
+
+      {/* Pure-CSS GPU 8-bit arcade pixel-shutter curtain on takeover open and close */}
+      {(entering || exiting) && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[140] flex flex-col overflow-hidden motion-reduce:hidden"
+        >
+          {SHUTTER_BANDS.map((band) => (
+            <div
+              key={`${exiting ? "exit" : "enter"}-${band}`}
+              style={{
+                transformOrigin: band % 2 === 0 ? "0% 50%" : "100% 50%",
+                animationDelay: `${band * 14}ms`,
+              }}
+              className={`flex-1 bg-[#0a0914] border-b border-[#ffb000]/30 ${
+                exiting ? "arcade-shutter-close" : "arcade-shutter-open"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </div>,
     document.body,
   );

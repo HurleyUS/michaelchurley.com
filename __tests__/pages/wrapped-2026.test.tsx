@@ -284,11 +284,27 @@ describe("Michael C. Hurley 2026 Wrapped", () => {
       expect(html).toContain(photo.webp);
       expect(html).toContain(photo.avif);
     }
-    // Interactive arcade motion widgets & controls render cleanly in SSR
+    // Interactive arcade motion widgets, chronological act dividers, & semantic SSR text
+    expect(html).toContain("PLAYER 1 READY");
+    expect(html).toContain("ACT I · WINTER LAUNCH");
+    expect(html).toContain("ACT II · SPRING SURGE");
+    expect(html).toContain("ACT III · LAKE, PORCH &amp; OMARCHY");
+    expect(html).toContain("ACT IV · PEAK VELOCITY &amp; VENICE");
+    expect(html).toContain("ARCADE CARTRIDGE DECK");
     expect(html).toContain("2026 Rhythm Visualizer");
     expect(html).toContain("Filter shipped builds by language");
     expect(html).toContain("Human + Agent");
     expect(html).toContain("Replay 2026 Stage Clear confetti burst");
+    const escapeHtml = (s: string) => s.replaceAll("&", "&amp;").replaceAll("'", "&#x27;");
+    for (const month of WRAPPED_2026.timeline) {
+      expect(html).toContain(escapeHtml(month.headline));
+    }
+    for (const ms of WRAPPED_2026.familyMilestones) {
+      expect(html).toContain(escapeHtml(ms.title));
+    }
+    for (const proj of WRAPPED_2026.projects) {
+      expect(html).toContain(escapeHtml(proj.name));
+    }
     expect(html).not.toMatch(/\$\s*\d/);
     expect(findPrivacyViolations(html)).toEqual([]);
     expect(findPrivacyViolations(JSON.stringify(WRAPPED_2026))).toEqual([]);

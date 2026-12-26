@@ -30,7 +30,7 @@ export function ChiptuneToggle({ className = "" }: { className?: string }) {
   }, []);
 
   const toggle = useCallback(() => {
-    if (playing) {
+    if (playing || ctxRef.current !== null) {
       stop();
       return;
     }
@@ -79,8 +79,8 @@ export function ChiptuneToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-pressed={playing}
-      aria-label={playing ? "Mute 8-bit chiptune audio" : "Play 8-bit chiptune audio"}
-      className={`inline-flex items-center gap-2 border-2 border-[#62569e] bg-[#131024]/92 px-3 py-1.5 font-pixel text-[11px] uppercase tracking-wider text-[#f5efe6] shadow-[3px_3px_0_#241d47] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#ffb000] hover:text-[#ffb000] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000] ${className}`}
+      aria-label="8-bit chiptune SFX"
+      className={`inline-flex min-h-[36px] items-center gap-2 border-2 border-[#62569e] bg-[#131024]/92 px-3 py-1.5 font-pixel text-[11px] uppercase tracking-wider text-[#f5efe6] shadow-[3px_3px_0_#241d47] transition-transform active:translate-x-0.5 active:translate-y-0.5 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#ffb000] hover:text-[#ffb000] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 motion-reduce:active:translate-x-0 motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000] ${className}`}
     >
       <span
         aria-hidden="true"
