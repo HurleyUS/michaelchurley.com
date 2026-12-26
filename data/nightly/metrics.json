@@ -965,5 +965,17 @@
         "href": "https://github.com/michaelmonetized/yab/commit/f556e42"
       }
     ]
+  },
+  {
+    "date": "2026-12-25",
+    "productivity": 22,
+    "audience": {},
+    "source": "public-project-cards",
+    "links": [
+      {
+        "label": "Commit 306f203",
+        "href": "https://github.com/HurleyUS/michaelchurley.com/commit/306f203"
+      }
+    ]
   }
 ]

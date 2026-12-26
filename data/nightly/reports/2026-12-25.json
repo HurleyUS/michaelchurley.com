@@ -1,0 +1,277 @@
+{
+  "date": "2026-12-25",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Dec 25, 2026 · 5:00 AM EST → Dec 26, 2026 · 5:00 AM EST",
+    "windowUtc": "2026-12-25T10:00:00Z → 2026-12-26T10:00:00Z",
+    "tldr": "Twenty-two public commits across nine projects: the 2026 Wrapped launch, site redesign, and arcade controls on michaelchurley.com; getat.me Pro previews; a Mission Control OS ROI worksheet and security inspector; and performance work on Editbay, Slopops, Naarchy, nfglyph, Omatainer, and Flea Omadesign."
+  },
+  "shipped": [
+    {
+      "title": "getat.me · Pro booking and reviews preview strip",
+      "kind": "shipped",
+      "summary": "Added a use-case Pro booking and reviews preview strip, two creator SEO pages, and a PostHog funnel spec sync.",
+      "when": "Dec 25 · 8:30 AM EST",
+      "links": [
+        {
+          "label": "Commit 285d19e",
+          "href": "https://github.com/HurleyUS/getat.me/commit/285d19e"
+        }
+      ]
+    },
+    {
+      "title": "michaelchurley.com · 2026 Wrapped launch and first-person rewrite",
+      "kind": "shipped",
+      "summary": "Launched Michael C. Hurley 2026 Wrapped and rewrote the site and blog in a first-person voice.",
+      "when": "Dec 25 · 10:15 AM EST",
+      "links": [
+        {
+          "label": "Commit 306f203",
+          "href": "https://github.com/HurleyUS/michaelchurley.com/commit/306f203"
+        }
+      ]
+    },
+    {
+      "title": "Mission Control OS · ROI worksheet and security inspector",
+      "kind": "shipped",
+      "summary": "Added an ROI worksheet on the compare and pricing pages and a security inspector on the security page.",
+      "when": "Dec 25 · 10:28 AM EST",
+      "links": [
+        {
+          "label": "Commit 83b0438",
+          "href": "https://github.com/Hustle-Launch/mission-control-os/commit/83b0438"
+        }
+      ]
+    },
+    {
+      "title": "Flea Omadesign · Faster fail-fast CI startup",
+      "kind": "shipped",
+      "summary": "Skipped expensive CI startup probes on fail-fast paths while keeping the earlier fail-closed stages in place.",
+      "when": "Dec 25 · 11:46 AM EST",
+      "links": [
+        {
+          "label": "Commit ecc92cb",
+          "href": "https://github.com/michaelmonetized/flea-omadesign/commit/ecc92cb"
+        }
+      ]
+    },
+    {
+      "title": "michaelchurley.com · Blue Ridge 8-bit arcade redesign",
+      "kind": "shipped",
+      "summary": "Redesigned the site and 2026 Wrapped in a Blue Ridge 8-bit arcade aesthetic, with a full-bleed Wrapped timeline and rewritten copy.",
+      "when": "Dec 25 · 12:00 PM EST",
+      "links": [
+        {
+          "label": "Commit 14fa19b",
+          "href": "https://github.com/HurleyUS/michaelchurley.com/commit/14fa19b"
+        }
+      ]
+    },
+    {
+      "title": "Slopops · Batched local CI startup checks",
+      "kind": "shipped",
+      "summary": "Batched startup path validation and file discovery in the local CI script.",
+      "when": "Dec 25 · 12:02 PM EST",
+      "links": [
+        {
+          "label": "Commit 0e5b7ed",
+          "href": "https://github.com/michaelmonetized/slopops/commit/0e5b7ed"
+        }
+      ]
+    },
+    {
+      "title": "nfglyph · Faster glyph search",
+      "kind": "shipped",
+      "summary": "Sped up glyph search by caching lowercase keys, with ranking unchanged across the catalog.",
+      "when": "Dec 25 · 12:06 PM EST",
+      "links": [
+        {
+          "label": "Commit 519e519",
+          "href": "https://github.com/michaelmonetized/nfglyph/commit/519e519"
+        }
+      ]
+    },
+    {
+      "title": "nfglyph · Compact glyphs catalog",
+      "kind": "shipped",
+      "summary": "Compacted glyphs.json to cut load parse cost and memory use, with the catalog unchanged.",
+      "when": "Dec 25 · 12:07 PM EST",
+      "links": [
+        {
+          "label": "Commit 6bb507a",
+          "href": "https://github.com/michaelmonetized/nfglyph/commit/6bb507a"
+        }
+      ]
+    },
+    {
+      "title": "Slopops · Parallel CI regression groups",
+      "kind": "shipped",
+      "summary": "Parallelized CI regression groups and stubbed heavy tools in negative CI tests.",
+      "when": "Dec 25 · 12:11 PM EST",
+      "links": [
+        {
+          "label": "Commit d1e571a",
+          "href": "https://github.com/michaelmonetized/slopops/commit/d1e571a"
+        }
+      ]
+    },
+    {
+      "title": "Slopops · Batched environment thread counts",
+      "kind": "shipped",
+      "summary": "Batched environment thread counts across projects and skipped duplicate SSH timeout retries.",
+      "when": "Dec 25 · 12:13 PM EST",
+      "links": [
+        {
+          "label": "Commit d3dcb2e",
+          "href": "https://github.com/michaelmonetized/slopops/commit/d3dcb2e"
+        }
+      ]
+    },
+    {
+      "title": "Naarchy · Clipboard change watching",
+      "kind": "shipped",
+      "summary": "Watched clipboard changes instead of polling every 1.5 seconds, with a fallback poll when the compositor lacks data-control support.",
+      "when": "Dec 25 · 12:16 PM EST",
+      "links": [
+        {
+          "label": "Commit b17de7e",
+          "href": "https://github.com/michaelmonetized/naarchy/commit/b17de7e"
+        }
+      ]
+    },
+    {
+      "title": "Naarchy · Cached unchanged date parses",
+      "kind": "shipped",
+      "summary": "Cached unchanged date-feed parses across 60-second ticks.",
+      "when": "Dec 25 · 12:16 PM EST",
+      "links": [
+        {
+          "label": "Commit 24617cf",
+          "href": "https://github.com/michaelmonetized/naarchy/commit/24617cf"
+        }
+      ]
+    },
+    {
+      "title": "Slopops · HTTP keep-alive pooling",
+      "kind": "shipped",
+      "summary": "Added HTTP/1.1 keep-alive connection pooling and bounded cache pruning.",
+      "when": "Dec 25 · 12:17 PM EST",
+      "links": [
+        {
+          "label": "Commit afe488a",
+          "href": "https://github.com/michaelmonetized/slopops/commit/afe488a"
+        }
+      ]
+    },
+    {
+      "title": "Slopops · Fewer status badge process spawns",
+      "kind": "shipped",
+      "summary": "Eliminated nested Python and Bash spawns in the status script and deduplicated open-tab badge polls.",
+      "when": "Dec 25 · 12:25 PM EST",
+      "links": [
+        {
+          "label": "Commit 22273b7",
+          "href": "https://github.com/michaelmonetized/slopops/commit/22273b7"
+        }
+      ]
+    },
+    {
+      "title": "Editbay · Batched PCM hashing",
+      "kind": "shipped",
+      "summary": "Batched 32-bit float PCM SHA-256 hashing in 4 KiB chunks for delivery verification.",
+      "when": "Dec 25 · 12:36 PM EST",
+      "links": [
+        {
+          "label": "Commit f2c6802",
+          "href": "https://github.com/michaelmonetized/editbay/commit/f2c6802"
+        }
+      ]
+    },
+    {
+      "title": "michaelchurley.com · Wrapped motion and arcade controls",
+      "kind": "shipped",
+      "summary": "Added kinetic motion physics and interactive arcade controls to 2026 Wrapped.",
+      "when": "Dec 26 · 1:36 AM EST",
+      "links": [
+        {
+          "label": "Commit 1707447",
+          "href": "https://github.com/HurleyUS/michaelchurley.com/commit/1707447"
+        }
+      ]
+    },
+    {
+      "title": "Editbay · Shared libc feature set",
+      "kind": "shipped",
+      "summary": "Unified the libc extra_traits feature across test and build so compiled artifacts can be reused.",
+      "when": "Dec 26 · 4:15 AM EST",
+      "links": [
+        {
+          "label": "Commit bfdabbc",
+          "href": "https://github.com/michaelmonetized/editbay/commit/bfdabbc"
+        }
+      ]
+    },
+    {
+      "title": "Editbay · Reused audio scratch buffer",
+      "kind": "shipped",
+      "summary": "Reused a scratch buffer while reading native audio blocks, cutting per-block allocations.",
+      "when": "Dec 26 · 4:21 AM EST",
+      "links": [
+        {
+          "label": "Commit f46aff9",
+          "href": "https://github.com/michaelmonetized/editbay/commit/f46aff9"
+        }
+      ]
+    },
+    {
+      "title": "Editbay · Faster audio resampling",
+      "kind": "shipped",
+      "summary": "Hash-indexed contiguous sinc kernels and specialized the mix loop for audio resampling.",
+      "when": "Dec 26 · 4:28 AM EST",
+      "links": [
+        {
+          "label": "Commit 73913de",
+          "href": "https://github.com/michaelmonetized/editbay/commit/73913de"
+        }
+      ]
+    },
+    {
+      "title": "Omatainer · Less audio-thread cloning",
+      "kind": "shipped",
+      "summary": "Stopped cloning MIDI notes and drum banks on the audio thread.",
+      "when": "Dec 26 · 4:33 AM EST",
+      "links": [
+        {
+          "label": "Commit dda7ccf",
+          "href": "https://github.com/michaelmonetized/omatainer/commit/dda7ccf"
+        }
+      ]
+    },
+    {
+      "title": "Omatainer · Faster music-library scans",
+      "kind": "shipped",
+      "summary": "Deduplicated music-library scans by inode instead of canonicalizing paths.",
+      "when": "Dec 26 · 4:33 AM EST",
+      "links": [
+        {
+          "label": "Commit e5571b5",
+          "href": "https://github.com/michaelmonetized/omatainer/commit/e5571b5"
+        }
+      ]
+    },
+    {
+      "title": "Editbay · Streamed sound block hashing",
+      "kind": "shipped",
+      "summary": "Streamed sound block hashing through a 4 KiB stack buffer.",
+      "when": "Dec 26 · 4:40 AM EST",
+      "links": [
+        {
+          "label": "Commit 6dc7cb8",
+          "href": "https://github.com/michaelmonetized/editbay/commit/6dc7cb8"
+        }
+      ]
+    }
+  ],
+  "landed": []
+}

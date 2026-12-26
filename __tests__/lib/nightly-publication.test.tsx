@@ -1124,10 +1124,10 @@ describe("nightly fail-soft recovery, Dec 7 failure shape, and archive resilienc
 
     // Add a new Dec 7 shape report + matching metric + duplicate archived date at end of metrics.json.
     await writeFile(
-      path.join(clonedRoot, "reports", "2026-12-25.json"),
+      path.join(clonedRoot, "reports", "2099-12-25.json"),
       JSON.stringify(
         {
-          date: "2026-12-25",
+          date: "2099-12-25",
           label: "5am–5am ET",
           timezone: "America/New_York",
           meta: { tldr: "Synthetic Dec 7 drift test on cloned archive." },
@@ -1144,7 +1144,7 @@ describe("nightly fail-soft recovery, Dec 7 failure shape, and archive resilienc
       await readFile(path.join(clonedRoot, "metrics.json"), "utf8"),
     ) as Record<string, unknown>[];
     clonedMetrics.push(
-      { date: "2026-12-25", productivity: 1, audience: {}, source: "public-project-cards" },
+      { date: "2099-12-25", productivity: 1, audience: {}, source: "public-project-cards" },
       { date: "2026-09-18", productivity: 0, audience: {}, source: "public-project-cards" },
     );
     await writeFile(path.join(clonedRoot, "metrics.json"), JSON.stringify(clonedMetrics, null, 2));
@@ -1152,7 +1152,7 @@ describe("nightly fail-soft recovery, Dec 7 failure shape, and archive resilienc
     // Keep-first-valid preserves the archived 2026-09-18 snapshot so default fail-soft passes; --strict fails.
     const withDrift = await validateNightlyArchive({ dataRoot: clonedRoot });
     expect(withDrift.ok).toBe(true);
-    expect(withDrift.normalizedReports.map((r) => r.date)).toEqual(["2026-12-25"]);
+    expect(withDrift.normalizedReports.map((r) => r.date)).toEqual(["2099-12-25"]);
     expect(withDrift.duplicateMetricDates).toEqual(["2026-09-18"]);
     const withDriftStrict = await validateNightlyArchive({ dataRoot: clonedRoot, strict: true });
     expect(withDriftStrict.ok).toBe(false);
