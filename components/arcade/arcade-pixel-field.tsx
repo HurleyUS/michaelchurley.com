@@ -14,6 +14,24 @@ interface Spark {
   color: string;
 }
 
+interface RippleRing {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  color: string;
+}
+
+interface ShootingComet {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  color: string;
+}
+
 interface Star {
   gx: number;
   gy: number;
@@ -65,6 +83,9 @@ export function ArcadePixelField({
 
     const trail = new Map<string, { alpha: number; color: string }>();
     const sparks: Spark[] = [];
+    const ripples: RippleRing[] = [];
+    const comets: ShootingComet[] = [];
+    let cometCooldown = 70;
     let stars: Star[] = [];
 
     const buildStars = () => {
@@ -142,6 +163,63 @@ export function ArcadePixelField({
         item.alpha -= 0.025 * dtScale;
         if (item.alpha <= 0.01) {
           trail.delete(key);
+        }
+      }
+
+      // Shooting 8-bit pixel comets across the Blue Ridge sky
+      if (!reducedMotion && dtScale > 0) {
+        cometCooldown -= dtScale;
+        if (cometCooldown <= 0 && comets.length < 2) {
+          cometCooldown = 140 + Math.floor(Math.random() * 140);
+          comets.push({
+            x: Math.random() * width * 0.75 + width * 0.1,
+            y: Math.random() * height * 0.28,
+            vx: 4.2 + Math.random() * 2.2,
+            vy: 1.5 + Math.random() * 1.1,
+            life: 0,
+            maxLife: 38 + Math.floor(Math.random() * 18),
+            color: colors[Math.floor(Math.random() * colors.length)] ?? "#00e5ff",
+          });
+        }
+      }
+
+      for (let i = comets.length - 1; i >= 0; i -= 1) {
+        const cm = comets[i];
+        if (!cm) continue;
+        cm.x += cm.vx * dtScale;
+        cm.y += cm.vy * dtScale;
+        cm.life += dtScale;
+        const lifeRatio = Math.max(0, 1 - cm.life / cm.maxLife);
+        for (let seg = 0; seg < 5; seg += 1) {
+          const sx = Math.round((cm.x - cm.vx * seg * 1.4) / 4) * 4;
+          const sy = Math.round((cm.y - cm.vy * seg * 1.4) / 4) * 4;
+          ctx.fillStyle = seg === 0 ? "#fff4cc" : cm.color;
+          ctx.globalAlpha = lifeRatio * (1 - seg * 0.18) * 0.9;
+          ctx.fillRect(sx, sy, seg === 0 ? 6 : 4, seg === 0 ? 6 : 4);
+        }
+        if (cm.life >= cm.maxLife) {
+          comets.splice(i, 1);
+        }
+      }
+
+      // Expanding stepped pixel shockwave rings on click
+      for (let i = ripples.length - 1; i >= 0; i -= 1) {
+        const rp = ripples[i];
+        if (!rp) continue;
+        rp.radius += 2.8 * dtScale;
+        const a = Math.max(0, 1 - rp.radius / rp.maxRadius);
+        const rSnap = Math.round(rp.radius / 4) * 4;
+        ctx.strokeStyle = rp.color;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = a * 0.65;
+        ctx.strokeRect(
+          Math.round((rp.x - rSnap) / 4) * 4,
+          Math.round((rp.y - rSnap) / 4) * 4,
+          rSnap * 2,
+          rSnap * 2,
+        );
+        if (rp.radius >= rp.maxRadius) {
+          ripples.splice(i, 1);
         }
       }
 
@@ -243,16 +321,23 @@ export function ArcadePixelField({
       const cx = e.clientX - rect.left;
       const cy = e.clientY - rect.top;
       if (cx < 0 || cy < 0 || cx > rect.width || cy > rect.height) return;
-      for (let i = 0; i < 10; i += 1) {
-        const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
-        const spd = 1.6 + Math.random() * 2.4;
+      ripples.push({
+        x: cx,
+        y: cy,
+        radius: 6,
+        maxRadius: 68,
+        color: colors[Math.floor(Math.random() * colors.length)] ?? "#ffb000",
+      });
+      for (let i = 0; i < 14; i += 1) {
+        const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.35;
+        const spd = 1.8 + Math.random() * 2.8;
         sparks.push({
           x: cx,
           y: cy,
           vx: Math.cos(angle) * spd,
-          vy: Math.sin(angle) * spd - 1.4,
+          vy: Math.sin(angle) * spd - 1.6,
           life: 0,
-          maxLife: 24 + Math.floor(Math.random() * 14),
+          maxLife: 26 + Math.floor(Math.random() * 14),
           color: colors[i % colors.length] ?? "#ffb000",
         });
       }
@@ -292,6 +377,8 @@ export function ArcadePixelField({
         clearPointer();
         trail.clear();
         sparks.length = 0;
+        ripples.length = 0;
+        comets.length = 0;
         normX = 0;
         normY = 0;
         drawFrame(0, 0);

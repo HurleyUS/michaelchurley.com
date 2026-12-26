@@ -87,6 +87,17 @@ export function ChiptuneToggle({ className = "" }: { className?: string }) {
         className={`inline-block h-2 w-2 ${playing ? "bg-[#38f285] motion-safe:animate-pulse" : "bg-[#8f84b3]"}`}
       />
       <span>{playing ? "SFX ON" : "SFX OFF"}</span>
+      {playing && (
+        <span
+          aria-hidden="true"
+          className="inline-flex h-3 items-end gap-0.5 ml-0.5 motion-reduce:hidden"
+        >
+          <span className="arcade-eq-bar w-1 bg-[#38f285]" style={{ animationDelay: "0ms" }} />
+          <span className="arcade-eq-bar w-1 bg-[#00e5ff]" style={{ animationDelay: "120ms" }} />
+          <span className="arcade-eq-bar w-1 bg-[#ffb000]" style={{ animationDelay: "240ms" }} />
+          <span className="arcade-eq-bar w-1 bg-[#ff2e88]" style={{ animationDelay: "80ms" }} />
+        </span>
+      )}
     </button>
   );
 }

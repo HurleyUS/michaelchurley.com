@@ -512,14 +512,11 @@
 
   /* Interactive mouse-move tilt & phosphor spotlight card (kept separate from .wrapped-stagger) */
   .arcade-tilt-card {
-    --rx: 0deg;
-    --ry: 0deg;
     --mx: 50%;
     --my: 50%;
+    --spot-color: rgba(255, 176, 0, 0.16);
     position: relative;
-    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
     transition:
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
       border-color 180ms ease,
       box-shadow 180ms ease;
   }
@@ -531,11 +528,21 @@
     inset: 0;
     opacity: 0;
     background: radial-gradient(
-      280px circle at var(--mx) var(--my),
-      rgba(255, 176, 0, 0.16),
-      transparent 65%
+      300px circle at var(--mx) var(--my),
+      var(--spot-color),
+      transparent 68%
     );
     transition: opacity 200ms ease;
+  }
+
+  .arcade-wordmark-glow {
+    filter: drop-shadow(0 0 18px rgba(255, 176, 0, 0.22));
+    transition: filter 220ms ease;
+  }
+
+  .arcade-wordmark-glow:hover {
+    filter: drop-shadow(0 0 26px rgba(255, 176, 0, 0.42))
+      drop-shadow(0 0 12px rgba(255, 46, 136, 0.3));
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -551,7 +558,7 @@
   }
 }
 
-/* Blinking arcade cursor */
+/* Blinking arcade cursor & dancing chiptune equalizer bars */
 @keyframes arcade-blink {
   0%,
   49% {
@@ -563,8 +570,23 @@
   }
 }
 
+@keyframes arcade-eq {
+  0%,
+  100% {
+    height: 30%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+
 .arcade-cursor {
   animation: arcade-blink 1s steps(1) infinite;
+}
+
+.arcade-eq-bar {
+  height: 45%;
+  animation: arcade-eq 520ms steps(4) infinite;
 }
 
 /* Signature SVG & retro coin bounce */
@@ -632,6 +654,7 @@
   }
 
   .arcade-cursor,
+  .arcade-eq-bar,
   .coin-bounce a:hover + img.coin,
   .coin-bounce a:focus + img.coin,
   .coin-bounce a:active + img.coin {

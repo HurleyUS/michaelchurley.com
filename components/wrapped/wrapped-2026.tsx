@@ -1,341 +1,66 @@
 "use client";
 
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  type PanInfo,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import Link from "next/link";
-import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from "react";
+import type { CSSProperties, RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArcadePixelField } from "@/components/arcade/arcade-pixel-field";
 import { ChiptuneToggle } from "@/components/arcade/chiptune-toggle";
-import { PixelWordmark } from "@/components/arcade/pixel-wordmark";
+import {
+  ARCADE_SPRING,
+  ArcadeConfettiBurst,
+  ArcadeCounter,
+  ArcadeMagnetic,
+  ArcadeScrollMarquee,
+  ArcadeTiltCard,
+  InteractivePixelWordmark,
+  TACTILE_SPRING,
+} from "@/components/wrapped/wrapped-motion";
+import { StatRevealCard } from "@/components/wrapped/wrapped-stat-card";
 import {
   WRAPPED_2026,
   WRAPPED_STORAGE_KEY,
   type WrappedFamilyMilestone,
   type WrappedPhoto,
-  type WrappedStatReveal,
 } from "@/lib/wrapped-2026-data";
 
 type WrappedMode = "takeover" | "standalone";
 type StagePhase = "before" | "active" | "after";
+type BuildFilter = "all" | "Rust" | "TypeScript" | "other";
+type BuildSort = "commits" | "order";
 
 const LIGHTBOX_FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const MARQUEE_ITEMS = [
+  "CANTON, NC",
+  "MUSIC DRIVE",
+  "VENICE BEACH",
+  "7,517 LOCAL COMMITS",
+  "9,758 GITHUB CONTRIBS",
+  "74-DAY STREAK",
+  "45+ RELEASES",
+  "4 MACHINES",
+  "14 FAMILY MILESTONES",
+  "20 FAMILY PHOTOS",
+  "553 X POSTS",
+] as const;
+
+const PEAK_MONTH_COMMITS = Math.max(...WRAPPED_2026.timeline.map((m) => m.localCommits), 1);
 
 function formatNumber(n: number): string {
   return n.toLocaleString("en-US");
 }
 
-/** Interactive 3D tilt + phosphor spotlight wrapper (disabled under reduced-motion or coarse pointer). */
-function ArcadeTiltCard({
-  children,
-  className = "",
-  maxTilt = 5,
-}: {
-  children: ReactNode;
-  className?: string;
-  maxTilt?: number;
-}) {
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  const onPointerMove = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== "mouse") return;
-      const el = ref.current;
-      if (!el) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const rect = el.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / Math.max(1, rect.width);
-      const py = (e.clientY - rect.top) / Math.max(1, rect.height);
-      const ry = (px - 0.5) * maxTilt * 2;
-      const rx = (0.5 - py) * maxTilt * 2;
-      el.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
-      el.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
-      el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-      el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-    },
-    [maxTilt],
-  );
-
-  const onPointerLeave = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      className={`arcade-tilt-card ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-/** Animated arcade counter that ticks up cleanly once its stage enters the viewport. */
-function ArcadeCounter({
-  target,
-  active,
-  suffix = "",
-}: {
-  target: number;
-  active: boolean;
-  suffix?: string;
-}) {
-  const [val, setVal] = useState(target);
-  const playedRef = useRef(false);
-
-  useEffect(() => {
-    if (!active || playedRef.current) return;
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      playedRef.current = true;
-      setVal(target);
-      return;
-    }
-
-    const duration = 760;
-    const start = performance.now();
-    let raf = 0;
-    let finished = false;
-
-    const step = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - start) / duration));
-      const eased = 1 - (1 - t) ** 3;
-      setVal(Math.round(target * eased));
-      if (t < 1) {
-        raf = window.requestAnimationFrame(step);
-      } else {
-        finished = true;
-        playedRef.current = true;
-        setVal(target);
-      }
-    };
-
-    setVal(0);
-    raf = window.requestAnimationFrame(step);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      if (!finished) {
-        setVal(target);
-      }
-    };
-  }, [active, target]);
-
-  return (
-    <span>
-      {formatNumber(val)}
-      {suffix}
-    </span>
-  );
-}
-
-/** Woven-in Wrapped Stat Reveal Boss Card inside the chronological timeline. */
-function StatRevealCard({
-  reveal,
-  active,
-  staggerIndex,
-}: {
-  reveal: WrappedStatReveal;
-  active: boolean;
-  staggerIndex: number;
-}) {
-  const maxRepo = WRAPPED_2026.topRepos[0]?.human ?? 1399;
-  const maxLang = WRAPPED_2026.languages[0]?.commits ?? 4343;
-
-  return (
-    <div className="wrapped-stagger" style={{ "--stagger-i": staggerIndex } as CSSProperties}>
-      <ArcadeTiltCard
-        maxTilt={4}
-        className="border-2 border-[#62569e] bg-[#141028]/95 p-5 sm:p-7 shadow-[6px_6px_0_#241d47]"
-      >
-        <div
-          className="flex flex-col gap-4 border-l-4 pl-4"
-          style={{ borderLeftColor: reveal.accent }}
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div
-              className="font-arcade text-lg sm:text-2xl md:text-3xl leading-tight tracking-tight break-words"
-              style={{ color: reveal.accent }}
-            >
-              {typeof reveal.numericValue === "number" ? (
-                <ArcadeCounter
-                  target={reveal.numericValue}
-                  active={active}
-                  suffix={reveal.suffix ?? ""}
-                />
-              ) : (
-                reveal.value
-              )}
-            </div>
-            <span className="font-pixel text-[10px] uppercase tracking-widest text-[#b8aed0]">
-              HIGH SCORE
-            </span>
-          </div>
-
-          <h3 className="font-pixel text-sm sm:text-base font-bold text-[#f5efe6]">
-            {reveal.label}
-          </h3>
-          <p className="text-xs sm:text-sm leading-relaxed text-[#cfc7df]">{reveal.detail}</p>
-
-          {/* Rich compact visual tied to the specific stat reveal */}
-          {reveal.kind === "fleet" && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-              {WRAPPED_2026.machines.map((m) => (
-                <div
-                  key={m.name}
-                  className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5 flex flex-col gap-1"
-                >
-                  <span className="font-pixel text-[11px] font-bold text-[#ffb000] truncate">
-                    {m.name}
-                  </span>
-                  <span className="text-[10px] text-[#b8aed0]">{m.os}</span>
-                  <span className="font-mono text-xs font-bold text-[#f5efe6]">
-                    {formatNumber(m.totalCommits)} commits
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {reveal.kind === "languages" && (
-            <div className="space-y-2.5 pt-2">
-              {WRAPPED_2026.languages.map((lang) => {
-                const pct = Math.max(6, Math.round((lang.commits / maxLang) * 100));
-                return (
-                  <div key={lang.name} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-pixel text-[11px] text-[#f5efe6]">{lang.name}</span>
-                      <span className="font-mono text-[11px] text-[#cfc7df]">
-                        {formatNumber(lang.commits)} ({lang.repos} repos)
-                      </span>
-                    </div>
-                    <div className="h-3 w-full border border-[#4d4282] bg-[#0a0914] p-0.5">
-                      <div
-                        className="h-full transition-all duration-700 motion-reduce:transition-none"
-                        style={{
-                          width: active ? `${pct}%` : "0%",
-                          backgroundColor: lang.accent,
-                        }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {reveal.kind === "social" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              {WRAPPED_2026.social.highlights.map((post) => (
-                <a
-                  key={post.id}
-                  href={post.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="border-2 border-[#4d4282] bg-[#0c0a17] p-3.5 text-left no-underline hover:border-[#38f285] hover:no-underline transition-colors flex flex-col justify-between gap-2"
-                >
-                  <p className="text-xs leading-relaxed text-[#f5efe6]">
-                    &ldquo;{post.text}&rdquo;
-                  </p>
-                  <div className="flex flex-wrap items-center justify-between gap-1 font-pixel text-[10px] text-[#38f285]">
-                    <span>{post.date}</span>
-                    <span>
-                      {formatNumber(post.impressions)} views · {post.likes} likes
-                      {post.bookmarks > 0 ? ` · ${post.bookmarks} bm` : ""}
-                    </span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          )}
-
-          {reveal.kind === "releases" && (
-            <div className="space-y-4 pt-2">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {WRAPPED_2026.releasesBreakdown.map((rel) => (
-                  <div
-                    key={rel.name}
-                    className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5 flex flex-col gap-1"
-                  >
-                    <span className="font-pixel text-sm font-bold text-[#ff2e88]">{rel.count}</span>
-                    <span className="font-mono text-[11px] font-bold text-[#f5efe6] truncate">
-                      {rel.name}
-                    </span>
-                    <span className="text-[10px] text-[#b8aed0] leading-snug">{rel.note}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="space-y-2">
-                <p className="font-pixel text-[10px] uppercase tracking-wider text-[#b8aed0]">
-                  Top repos by local commits
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {WRAPPED_2026.topRepos.slice(0, 6).map((repo) => {
-                    const pct = Math.max(10, Math.round((repo.human / maxRepo) * 100));
-                    return (
-                      <div
-                        key={repo.name}
-                        className="border border-[#4d4282] bg-[#0c0a17] px-3 py-2 space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-mono font-bold text-[#f5efe6] truncate">
-                            {repo.name}
-                          </span>
-                          <span className="font-pixel text-[10px] text-[#ff2e88] shrink-0">
-                            {formatNumber(repo.human)} commits
-                          </span>
-                        </div>
-                        <div className="h-2 w-full bg-[#1a1533]">
-                          <div
-                            className="h-full bg-[#ff2e88] transition-all duration-700 motion-reduce:transition-none"
-                            style={{ width: active ? `${pct}%` : "0%" }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {reveal.kind === "streak" && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-              <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5">
-                <div className="font-pixel text-sm font-bold text-[#ffb000]">
-                  {formatNumber(WRAPPED_2026.headline.githubContributions)}
-                </div>
-                <div className="text-[10px] text-[#b8aed0]">GitHub contribs</div>
-              </div>
-              <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5">
-                <div className="font-pixel text-sm font-bold text-[#00e5ff]">
-                  {WRAPPED_2026.headline.blogPosts2026}
-                </div>
-                <div className="text-[10px] text-[#b8aed0]">2026 blog posts</div>
-              </div>
-              <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5">
-                <div className="font-pixel text-sm font-bold text-[#38f285]">
-                  {WRAPPED_2026.headline.nightlyReports}
-                </div>
-                <div className="text-[10px] text-[#b8aed0]">Nightly logs</div>
-              </div>
-              <div className="border-2 border-[#4d4282] bg-[#0c0a17] p-2.5">
-                <div className="font-pixel text-sm font-bold text-[#ff2e88]">
-                  {WRAPPED_2026.headline.vercelProjects}
-                </div>
-                <div className="text-[10px] text-[#b8aed0]">Vercel projects</div>
-              </div>
-            </div>
-          )}
-        </div>
-      </ArcadeTiltCard>
-    </div>
-  );
-}
-
-/** Interactive 8-bit framed photo card with separate stagger wrapper + 3D mouse tilt + lightbox trigger. */
+/** Interactive 8-bit framed photo card with corner arcade lock-on reticles + 3D spring tilt + lightbox trigger. */
 function PhotoFrameCard({
   photo,
   accent,
@@ -351,6 +76,7 @@ function PhotoFrameCard({
     <div className="wrapped-stagger" style={{ "--stagger-i": staggerIndex } as CSSProperties}>
       <ArcadeTiltCard
         maxTilt={6}
+        spotlightColor={`${accent}33`}
         className="border-2 border-[#62569e] bg-[#131024] shadow-[5px_5px_0_#241d47] hover:border-[#ffb000] overflow-hidden"
       >
         <button
@@ -369,14 +95,38 @@ function PhotoFrameCard({
                 height={photo.height}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
             </picture>
+
+            {/* Arcade corner viewfinder lock-on reticles */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2 left-2 h-3 w-3 border-t-2 border-l-2 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:translate-y-0.5 motion-reduce:hidden"
+              style={{ borderColor: accent }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2 right-2 h-3 w-3 border-t-2 border-r-2 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:-translate-x-0.5 group-hover:translate-y-0.5 motion-reduce:hidden"
+              style={{ borderColor: accent }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 right-2 h-3 w-3 border-b-2 border-r-2 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:hidden"
+              style={{ borderColor: accent }}
+            />
+
             <span
               className="absolute bottom-2 left-2 border border-[#0a0914] px-2 py-0.5 font-pixel text-[10px] font-bold uppercase text-[#0a0914] shadow-[2px_2px_0_#040308]"
               style={{ backgroundColor: accent }}
             >
               {photo.dateLabel}
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2 right-2 border border-[#0a0914] bg-[#0a0914]/85 px-1.5 py-0.5 font-pixel text-[9px] uppercase text-[#ffb000] opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-reduce:hidden"
+            >
+              ZOOM ↗
             </span>
           </div>
           <div className="p-3">
@@ -388,7 +138,7 @@ function PhotoFrameCard({
   );
 }
 
-export function Wrapped2026({
+function Wrapped2026Inner({
   mode,
   onFinishTakeover,
   scrollContainerRef,
@@ -397,6 +147,8 @@ export function Wrapped2026({
   onFinishTakeover?: () => void;
   scrollContainerRef?: RefObject<HTMLDivElement | null>;
 }) {
+  const reduced = useReducedMotion();
+
   const stageIds = useMemo(
     () => [
       "wrapped-intro",
@@ -417,13 +169,20 @@ export function Wrapped2026({
     return initial;
   });
   const [lightboxPhoto, setLightboxPhoto] = useState<WrappedPhoto | null>(null);
+  const [lightboxDirection, setLightboxDirection] = useState<1 | -1>(1);
   const [copied, setCopied] = useState(false);
+  const [buildFilter, setBuildFilter] = useState<BuildFilter>("all");
+  const [buildSort, setBuildSort] = useState<BuildSort>("order");
+  const [confettiKey, setConfettiKey] = useState(0);
+  const finaleBurstFiredRef = useRef(false);
 
   // Refs driven directly outside React render loop (zero pointermove/scroll re-renders)
   const cursorGlowRef = useRef<HTMLDivElement | null>(null);
+  const introSectionRef = useRef<HTMLElement | null>(null);
   const introInnerRef = useRef<HTMLDivElement | null>(null);
   const timelineWrapRef = useRef<HTMLDivElement | null>(null);
   const spineFillRef = useRef<HTMLDivElement | null>(null);
+  const spineCometRef = useRef<HTMLDivElement | null>(null);
   const desktopProgressRef = useRef<HTMLDivElement | null>(null);
   const mobileProgressRef = useRef<HTMLDivElement | null>(null);
   const mobilePctRef = useRef<HTMLSpanElement | null>(null);
@@ -432,6 +191,19 @@ export function Wrapped2026({
   const lightboxDialogRef = useRef<HTMLDivElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
   const lightboxTriggerRef = useRef<HTMLElement | null>(null);
+
+  // Motion scroll-linked intro parallax (works identically in takeover scroller and standalone window)
+  const { scrollYProgress: introScrollProgress } = useScroll({
+    container: mode === "takeover" ? scrollContainerRef : undefined,
+    target: introSectionRef,
+    offset: ["start start", "end start"],
+  });
+  const introParallaxY = useSpring(useTransform(introScrollProgress, [0, 1], [0, 72]), {
+    stiffness: 180,
+    damping: 26,
+  });
+  const introParallaxScale = useTransform(introScrollProgress, [0, 1], [1, 0.94]);
+  const introParallaxOpacity = useTransform(introScrollProgress, [0, 0.9], [1, 0.3]);
 
   const photosById = useMemo(
     () => new Map<string, WrappedPhoto>(WRAPPED_2026.photos.map((p) => [p.id, p])),
@@ -443,8 +215,27 @@ export function Wrapped2026({
     [],
   );
 
+  const visibleProjects = useMemo(() => {
+    const filtered = WRAPPED_2026.projects.filter((proj) => {
+      if (buildFilter === "all") return true;
+      if (buildFilter === "Rust") return proj.lang.includes("Rust");
+      if (buildFilter === "TypeScript") return proj.lang.includes("TypeScript");
+      return !proj.lang.includes("Rust") && !proj.lang.includes("TypeScript");
+    });
+    if (buildSort === "commits") {
+      return [...filtered].sort((a, b) => b.commits - a.commits);
+    }
+    return filtered;
+  }, [buildFilter, buildSort]);
+
+  const maxProjectCommits = useMemo(
+    () => Math.max(...WRAPPED_2026.projects.map((p) => p.commits), 1),
+    [],
+  );
+
   const openLightbox = useCallback((photo: WrappedPhoto, trigger: HTMLButtonElement | null) => {
     lightboxTriggerRef.current = trigger;
+    setLightboxDirection(1);
     setLightboxPhoto(photo);
   }, []);
 
@@ -452,12 +243,13 @@ export function Wrapped2026({
     setLightboxPhoto(null);
     const trigger = lightboxTriggerRef.current;
     lightboxTriggerRef.current = null;
-    if (trigger && trigger.isConnected) {
+    if (trigger?.isConnected) {
       window.requestAnimationFrame(() => trigger.focus());
     }
   }, []);
 
   const stepLightbox = useCallback((delta: number) => {
+    setLightboxDirection(delta >= 0 ? 1 : -1);
     setLightboxPhoto((current) => {
       if (!current) return null;
       const all = WRAPPED_2026.photos;
@@ -467,14 +259,41 @@ export function Wrapped2026({
     });
   }, []);
 
-  // Scroll-driven stage choreography + timeline-local spine progress (minimal React state updates)
+  const selectLightboxPhoto = useCallback(
+    (photo: WrappedPhoto, currentIdx: number, nextIdx: number) => {
+      setLightboxDirection(nextIdx >= currentIdx ? 1 : -1);
+      setLightboxPhoto(photo);
+    },
+    [],
+  );
+
+  const handleLightboxDragEnd = useCallback(
+    (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+      if (info.offset.x < -55 || info.velocity.x < -300) {
+        stepLightbox(1);
+      } else if (info.offset.x > 55 || info.velocity.x > 300) {
+        stepLightbox(-1);
+      }
+    },
+    [stepLightbox],
+  );
+
+  // Trigger celebratory pixel burst once when the user arrives at the Finale cartridge
+  useEffect(() => {
+    if (activeId === "wrapped-finale" && !finaleBurstFiredRef.current && !reduced) {
+      finaleBurstFiredRef.current = true;
+      setConfettiKey((k) => k + 1);
+    }
+  }, [activeId, reduced]);
+
+  // Scroll-driven stage choreography + timeline-local spine & comet progress
   useEffect(() => {
     const scroller = mode === "takeover" ? scrollContainerRef?.current : null;
     const reducedMql = window.matchMedia("(prefers-reduced-motion: reduce)");
     let raf = 0;
 
     const measure = () => {
-      const reduced = reducedMql.matches;
+      const isReduced = reducedMql.matches;
       const vh = scroller ? scroller.clientHeight : window.innerHeight;
       const scrollTop = scroller ? scroller.scrollTop : window.scrollY;
       const maxScroll = Math.max(
@@ -496,18 +315,21 @@ export function Wrapped2026({
 
       const containerTop = scroller ? scroller.getBoundingClientRect().top : 0;
 
-      // Timeline-local progress so the vertical spine aligns cleanly with JAN..DEC
+      // Timeline-local progress so the vertical spine & comet playhead align cleanly with JAN..DEC
       if (timelineWrapRef.current && spineFillRef.current) {
         const tRect = timelineWrapRef.current.getBoundingClientRect();
         const tTop = tRect.top - containerTop;
         const timelineSpan = Math.max(1, tRect.height - vh * 0.45);
         const timelineProgress = Math.min(1, Math.max(0.02, (vh * 0.45 - tTop) / timelineSpan));
         spineFillRef.current.style.transform = `scaleY(${timelineProgress.toFixed(4)})`;
+        if (spineCometRef.current) {
+          spineCometRef.current.style.top = `${(timelineProgress * 100).toFixed(2)}%`;
+        }
       }
 
       // Coarse-pointer scroll fallback parallax on intro block when deviceorientation isn't active
       if (introInnerRef.current) {
-        if (reduced) {
+        if (isReduced) {
           introInnerRef.current.style.transform = "";
         } else if (
           !window.matchMedia("(pointer: fine)").matches &&
@@ -533,7 +355,7 @@ export function Wrapped2026({
           closestDist = centerDist;
           closestId = id;
         }
-        if (reduced) {
+        if (isReduced) {
           nextPhases[id] = "active";
         } else if (relTop > vh * 0.88) {
           nextPhases[id] = "before";
@@ -643,6 +465,51 @@ export function Wrapped2026({
 
   const isLightboxOpen = lightboxPhoto !== null;
 
+  const jumpToStage = useCallback((id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: isReduced ? "auto" : "smooth", block: "start" });
+    el.focus({ preventScroll: true });
+  }, []);
+
+  // Keyboard stage stepping (j / k) when lightbox is closed and user isn't typing in a field
+  useEffect(() => {
+    if (isLightboxOpen) return;
+    const onStageKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        !target ||
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      ) {
+        return;
+      }
+      const idx = stageIds.indexOf(activeId);
+      if (idx < 0) return;
+      if (e.key === "j") {
+        const next = stageIds[Math.min(stageIds.length - 1, idx + 1)];
+        if (next && next !== activeId) {
+          e.preventDefault();
+          jumpToStage(next);
+        }
+      } else if (e.key === "k") {
+        const prev = stageIds[Math.max(0, idx - 1)];
+        if (prev && prev !== activeId) {
+          e.preventDefault();
+          jumpToStage(prev);
+        }
+      }
+    };
+    window.addEventListener("keydown", onStageKey);
+    return () => window.removeEventListener("keydown", onStageKey);
+  }, [activeId, isLightboxOpen, jumpToStage, stageIds]);
+
   // Lightbox keyboard navigation, Tab focus trap, and standalone body scroll lock
   useEffect(() => {
     if (!isLightboxOpen) return;
@@ -703,19 +570,12 @@ export function Wrapped2026({
     };
   }, [isLightboxOpen, mode, closeLightbox, stepLightbox]);
 
-  const jumpToStage = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    el.focus({ preventScroll: true });
-  }, []);
-
   const handleCopyShareLink = useCallback(async () => {
     try {
       const url = "https://www.michaelchurley.com/wrapped/2026";
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      setConfettiKey((k) => k + 1);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
       // Clipboard blocked
@@ -737,6 +597,7 @@ export function Wrapped2026({
   const lightboxIndex = lightboxPhoto
     ? WRAPPED_2026.photos.findIndex((p) => p.id === lightboxPhoto.id)
     : -1;
+  const finaleActive = hasMeasured && stagePhases["wrapped-finale"] === "active";
 
   return (
     <div
@@ -750,7 +611,7 @@ export function Wrapped2026({
         className="pointer-events-none fixed top-0 left-0 z-[5] h-[840px] w-[840px] rounded-full opacity-0 transition-opacity duration-300 motion-reduce:hidden"
         style={{
           background:
-            "radial-gradient(circle, rgba(255, 176, 0, 0.12), rgba(255, 46, 136, 0.04) 40%, transparent 70%)",
+            "radial-gradient(circle, rgba(255, 176, 0, 0.14), rgba(255, 46, 136, 0.05) 40%, transparent 70%)",
           willChange: "transform",
         }}
       />
@@ -763,31 +624,33 @@ export function Wrapped2026({
 
       {/* Minimal Floating Skip / Exit Control ONLY — zero top bar, zero header, zero sticky HUD */}
       <div className="fixed top-4 right-4 z-[60]">
-        {mode === "takeover" ? (
-          <button
-            type="button"
-            onClick={handleEnterSite}
-            data-testid="wrapped-skip-button"
-            className="border-2 border-[#ffb000] bg-[#0a0914]/92 px-3.5 py-2 font-pixel text-[11px] font-bold uppercase tracking-wider text-[#ffb000] shadow-[3px_3px_0_#241d47] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#ffb000] hover:text-[#0a0914] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
-          >
-            Skip →
-          </button>
-        ) : (
-          <Link
-            href="/?skipWrapped=1"
-            onClick={() => {
-              try {
-                window.localStorage.setItem(WRAPPED_STORAGE_KEY, "1");
-              } catch {
-                // Ignore
-              }
-            }}
-            data-testid="wrapped-home-link"
-            className="inline-flex items-center border-2 border-[#62569e] bg-[#0a0914]/92 px-3.5 py-2 font-pixel text-[11px] font-bold uppercase tracking-wider text-[#f5efe6] no-underline shadow-[3px_3px_0_#241d47] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#ffb000] hover:text-[#ffb000] hover:no-underline motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
-          >
-            ← Site
-          </Link>
-        )}
+        <ArcadeMagnetic strength={0.18}>
+          {mode === "takeover" ? (
+            <button
+              type="button"
+              onClick={handleEnterSite}
+              data-testid="wrapped-skip-button"
+              className="border-2 border-[#ffb000] bg-[#0a0914]/92 px-3.5 py-2 font-pixel text-[11px] font-bold uppercase tracking-wider text-[#ffb000] shadow-[3px_3px_0_#241d47] transition-colors hover:bg-[#ffb000] hover:text-[#0a0914] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000]"
+            >
+              Skip →
+            </button>
+          ) : (
+            <Link
+              href="/?skipWrapped=1"
+              onClick={() => {
+                try {
+                  window.localStorage.setItem(WRAPPED_STORAGE_KEY, "1");
+                } catch {
+                  // Ignore
+                }
+              }}
+              data-testid="wrapped-home-link"
+              className="inline-flex items-center border-2 border-[#62569e] bg-[#0a0914]/92 px-3.5 py-2 font-pixel text-[11px] font-bold uppercase tracking-wider text-[#f5efe6] no-underline shadow-[3px_3px_0_#241d47] transition-colors hover:border-[#ffb000] hover:text-[#ffb000] hover:no-underline"
+            >
+              ← Site
+            </Link>
+          )}
+        </ArcadeMagnetic>
       </div>
 
       {/* Optional 8-bit chiptune toggle (bottom-left, cleared above mobile progress strip until md) */}
@@ -809,18 +672,27 @@ export function Wrapped2026({
                 type="button"
                 onClick={() => jumpToStage(m.id)}
                 aria-current={isActive ? "location" : undefined}
-                className={`group flex min-h-[24px] items-center gap-2 px-1.5 py-0.5 font-pixel text-[10px] tracking-wider transition-colors ${
+                className={`group relative flex min-h-[24px] items-center gap-2 px-1.5 py-0.5 font-pixel text-[10px] tracking-wider transition-colors ${
                   isActive ? "text-[#ffb000]" : "text-[#b8aed0] hover:text-[#f5efe6]"
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="wrapped-rail-active"
+                    transition={TACTILE_SPRING}
+                    className="absolute inset-0 -z-10 border border-[#ffb000]/45 bg-[#ffb000]/10"
+                  />
+                )}
                 <span>{m.monthShort}</span>
-                <span
+                <motion.span
                   aria-hidden="true"
-                  className="inline-block h-2 w-2 transition-transform motion-reduce:transition-none"
-                  style={{
+                  animate={{
+                    scale: isActive ? 1.45 : 1,
                     backgroundColor: isActive ? m.accent : "#4d4282",
-                    transform: isActive ? "scale(1.35)" : "scale(1)",
                   }}
+                  transition={TACTILE_SPRING}
+                  className="inline-block h-2 w-2"
+                  style={isActive ? { boxShadow: `0 0 8px ${m.accent}` } : undefined}
                 />
               </button>
             );
@@ -832,6 +704,7 @@ export function Wrapped2026({
               style={{ width: "0%" }}
             />
           </div>
+          <span className="mt-1 font-pixel text-[8px] tracking-wider text-[#8f84b3]">J / K</span>
         </div>
       </nav>
 
@@ -859,6 +732,7 @@ export function Wrapped2026({
           STAGE 0: FULL-BLEED 8-BIT ARCADE INTRO
           ===================================================================== */}
       <section
+        ref={introSectionRef}
         id="wrapped-intro"
         tabIndex={-1}
         data-phase={stagePhases["wrapped-intro"] ?? "active"}
@@ -866,75 +740,131 @@ export function Wrapped2026({
       >
         <ArcadePixelField variant="wrapped" className="absolute inset-0 h-full w-full opacity-95" />
 
-        <div
+        <motion.div
           ref={introInnerRef}
+          style={
+            reduced
+              ? undefined
+              : {
+                  y: introParallaxY,
+                  scale: introParallaxScale,
+                  opacity: introParallaxOpacity,
+                }
+          }
           className="relative z-10 mx-auto flex w-full max-w-[56rem] flex-col items-center gap-6"
         >
-          <PixelWordmark
+          <InteractivePixelWordmark
             text="2026 WRAPPED"
             className="w-[300px] sm:w-[540px] md:w-[680px] max-w-full"
           />
 
-          <h1 className="font-pixel text-xl sm:text-3xl font-bold tracking-tight text-[#f5efe6]">
+          <motion.h1
+            initial={reduced ? undefined : { opacity: 0, y: 18 }}
+            animate={reduced ? undefined : { opacity: 1, y: 0 }}
+            transition={{ ...ARCADE_SPRING, delay: 0.12 }}
+            className="font-pixel text-xl sm:text-3xl font-bold tracking-tight text-[#f5efe6]"
+          >
             Michael C. Hurley — Jan to Dec 2026
-          </h1>
+          </motion.h1>
 
-          <p className="max-w-[42rem] text-xs sm:text-base leading-relaxed text-[#dfd8ee]">
+          <motion.p
+            initial={reduced ? undefined : { opacity: 0, y: 18 }}
+            animate={reduced ? undefined : { opacity: 1, y: 0 }}
+            transition={{ ...ARCADE_SPRING, delay: 0.22 }}
+            className="max-w-[42rem] text-xs sm:text-base leading-relaxed text-[#dfd8ee]"
+          >
             Twelve months out of my house on Music Drive in Canton, NC — China, Lilu, Easton, Eli,
             Blue Ridge waterfalls, Friday nights at Pisgah, our Venice Beach anniversary, four Linux
             &amp; Mac boxes humming, and {formatNumber(WRAPPED_2026.headline.humanCommits)} commits
             stitched into one 8-bit timeline.
-          </p>
+          </motion.p>
 
-          {/* Compact 4-stat preview strip */}
+          {/* Interactive 4-Stat Power-Up Tiles (click any tile to warp straight to that highlight!) */}
           <div className="grid w-full max-w-[48rem] grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             {[
               {
-                v: String(WRAPPED_2026.headline.familyMilestonesCount),
+                v: WRAPPED_2026.headline.familyMilestonesCount,
+                suffix: "",
                 k: "Family Milestones",
                 c: "#ffb000",
+                targetId: "month-01",
               },
               {
-                v: String(WRAPPED_2026.headline.peoplePhotosCount),
+                v: WRAPPED_2026.headline.peoplePhotosCount,
+                suffix: "",
                 k: "Family Photos",
                 c: "#ff2e88",
+                targetId: "month-05",
               },
               {
-                v: formatNumber(WRAPPED_2026.headline.humanCommits),
+                v: WRAPPED_2026.headline.humanCommits,
+                suffix: "",
                 k: "Local Commits",
                 c: "#00e5ff",
+                targetId: "month-10",
               },
               {
-                v: `${WRAPPED_2026.headline.longestStreakDays}d`,
+                v: WRAPPED_2026.headline.longestStreakDays,
+                suffix: "d",
                 k: "Longest Streak",
                 c: "#38f285",
+                targetId: "month-11",
               },
-            ].map((item) => (
-              <div
+            ].map((item, idx) => (
+              <motion.button
                 key={item.k}
-                className="border-2 border-[#62569e] bg-[#120f24]/90 p-3 shadow-[4px_4px_0_#241d47]"
+                type="button"
+                onClick={() => jumpToStage(item.targetId)}
+                initial={reduced ? undefined : { opacity: 0, y: 20, scale: 0.94 }}
+                animate={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
+                whileHover={
+                  reduced
+                    ? undefined
+                    : { y: -6, scale: 1.04, borderColor: item.c, boxShadow: `5px 5px 0 ${item.c}` }
+                }
+                whileTap={reduced ? undefined : { scale: 0.96 }}
+                transition={{ ...TACTILE_SPRING, delay: 0.24 + idx * 0.06 }}
+                className="border-2 border-[#62569e] bg-[#120f24]/90 p-3 text-center shadow-[4px_4px_0_#241d47] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000]"
               >
                 <div className="font-arcade text-base sm:text-lg" style={{ color: item.c }}>
-                  {item.v}
+                  <ArcadeCounter target={item.v} active={hasMeasured} suffix={item.suffix} />
                 </div>
                 <div className="mt-1 font-pixel text-[10px] uppercase tracking-wider text-[#cfc7df]">
                   {item.k}
                 </div>
-              </div>
+              </motion.button>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-            <button
-              type="button"
-              onClick={() => jumpToStage("month-01")}
-              className="arcade-btn border-[#ffb000] bg-[#ffb000] px-6 py-3 text-xs sm:text-sm font-bold text-[#0a0914] hover:text-[#0a0914]"
-            >
-              PRESS START — JAN TO DEC ↓
-            </button>
-          </div>
-        </div>
+          <motion.div
+            initial={reduced ? undefined : { opacity: 0, y: 18 }}
+            animate={reduced ? undefined : { opacity: 1, y: 0 }}
+            transition={{ ...ARCADE_SPRING, delay: 0.42 }}
+            className="flex flex-wrap items-center justify-center gap-4 pt-4"
+          >
+            <ArcadeMagnetic>
+              <button
+                type="button"
+                onClick={() => jumpToStage("month-01")}
+                className="arcade-btn border-[#ffb000] bg-[#ffb000] px-6 py-3 text-xs sm:text-sm font-bold text-[#0a0914] hover:text-[#0a0914]"
+              >
+                PRESS START — JAN TO DEC ↓
+              </button>
+            </ArcadeMagnetic>
+          </motion.div>
+
+          <p className="font-pixel text-[10px] uppercase tracking-widest text-[#8f84b3]">
+            Click sky for pixel sparks · Press J / K to step months
+          </p>
+        </motion.div>
       </section>
+
+      {/* Scroll-linked kinetic arcade ticker bridging Intro to JAN 2026 */}
+      <ArcadeScrollMarquee
+        items={MARQUEE_ITEMS}
+        direction="left"
+        scrollContainerRef={mode === "takeover" ? scrollContainerRef : undefined}
+      />
 
       {/* =====================================================================
           CHRONOLOGICAL JAN -> DEC 2026 TIMELINE
@@ -943,7 +873,7 @@ export function Wrapped2026({
         ref={timelineWrapRef}
         className="relative mx-auto w-full max-w-[64rem] px-4 sm:px-6 md:pr-24 py-12"
       >
-        {/* Continuous vertical timeline spine + timeline-local glowing scroll fill */}
+        {/* Continuous vertical timeline spine + timeline-local glowing scroll fill + comet playhead */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 bottom-0 left-[2.15rem] sm:left-[2.7rem] w-1 bg-[#2b244f]"
@@ -956,18 +886,28 @@ export function Wrapped2026({
               transform: "scaleY(0.02)",
             }}
           />
+          <div
+            ref={spineCometRef}
+            className="absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 bg-[#fff4cc] shadow-[0_0_16px_4px_#ffb000] motion-reduce:hidden"
+            style={{ top: "2%" }}
+          />
         </div>
 
         <div className="flex flex-col gap-16 sm:gap-24">
           {WRAPPED_2026.timeline.map((month) => {
             const phase = stagePhases[month.id] ?? "active";
             const isActive = phase === "active";
+            const isCurrentFocus = activeId === month.id;
             const monthMilestones = month.milestoneIds
               .map((id) => milestonesById.get(id))
               .filter((m): m is WrappedFamilyMilestone => Boolean(m));
             const monthPhotos = month.photoIds
               .map((id) => photosById.get(id))
               .filter((p): p is WrappedPhoto => Boolean(p));
+            const commitIntensityPct = Math.max(
+              6,
+              Math.round((month.localCommits / PEAK_MONTH_COMMITS) * 100),
+            );
 
             return (
               <section
@@ -978,20 +918,31 @@ export function Wrapped2026({
                 data-phase={phase}
                 className="wrapped-stage relative scroll-mt-10 pl-12 sm:pl-16 focus:outline-none"
               >
-                {/* Glowing 8-bit pixel month node centered on the timeline spine */}
-                <div
+                {/* Spring-pulsing 8-bit pixel month node centered on the timeline spine */}
+                <motion.div
                   aria-hidden="true"
-                  className="absolute left-0.5 sm:left-0.5 top-0.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center border-2 bg-[#0a0914] font-pixel text-[11px] sm:text-xs font-bold shadow-[3px_3px_0_#241d47]"
+                  animate={
+                    reduced
+                      ? undefined
+                      : {
+                          scale: isCurrentFocus ? 1.18 : 1,
+                          boxShadow: isCurrentFocus
+                            ? `0 0 18px ${month.accent}99, 3px 3px 0 #241d47`
+                            : "3px 3px 0 #241d47",
+                        }
+                  }
+                  transition={TACTILE_SPRING}
+                  className="absolute left-0.5 sm:left-0.5 top-0.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center border-2 bg-[#0a0914] font-pixel text-[11px] sm:text-xs font-bold"
                   style={{
                     borderColor: month.accent,
                     color: month.accent,
                   }}
                 >
                   {String(month.monthNumber).padStart(2, "0")}
-                </div>
+                </motion.div>
 
                 <div className="flex flex-col gap-6">
-                  {/* Month Header (zero redundant kicker pills — only factual month + commit stamp) */}
+                  {/* Month Header (zero redundant kicker pills — only factual month + commit stamp + power bar) */}
                   <div
                     className="wrapped-stagger space-y-2.5"
                     style={{ "--stagger-i": 0 } as CSSProperties}
@@ -1003,6 +954,20 @@ export function Wrapped2026({
                       </span>
                       <span className="text-[#b8aed0]">
                         {formatNumber(month.localCommits)} commits
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-2 w-16 overflow-hidden border border-[#342c57] bg-[#0c0a17]"
+                      >
+                        <motion.span
+                          initial={false}
+                          animate={{
+                            width: hasMeasured && isActive ? `${commitIntensityPct}%` : "0%",
+                          }}
+                          transition={ARCADE_SPRING}
+                          className="block h-full"
+                          style={{ backgroundColor: month.accent }}
+                        />
                       </span>
                       {month.xPosts > 0 && (
                         <>
@@ -1040,7 +1005,8 @@ export function Wrapped2026({
                           style={{ "--stagger-i": msIdx + 1 } as CSSProperties}
                         >
                           <ArcadeTiltCard
-                            maxTilt={4}
+                            maxTilt={5}
+                            spotlightColor="rgba(255, 176, 0, 0.22)"
                             className="h-full border-2 border-[#62569e] bg-[#151226]/95 p-5 shadow-[5px_5px_0_#241d47] hover:border-[#ffb000]"
                           >
                             <div className="space-y-2">
@@ -1085,12 +1051,13 @@ export function Wrapped2026({
                     </div>
                   )}
 
-                  {/* Woven-in Wrapped Stat Reveal Boss Card */}
+                  {/* Woven-in Interactive Wrapped Stat Reveal Boss Card */}
                   {month.statReveal && (
                     <StatRevealCard
                       reveal={month.statReveal}
                       active={hasMeasured && isActive}
                       staggerIndex={monthMilestones.length + monthPhotos.length + 1}
+                      onJumpToMonth={jumpToStage}
                     />
                   )}
                 </div>
@@ -1101,7 +1068,7 @@ export function Wrapped2026({
       </div>
 
       {/* =====================================================================
-          COMPACT SHIPPED BUILDS & PERSONALITY CHECKPOINT
+          INTERACTIVE SHIPPED BUILDS & PERSONALITY CARTRIDGE DECK
           ===================================================================== */}
       <section
         id="wrapped-builds"
@@ -1123,60 +1090,169 @@ export function Wrapped2026({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {WRAPPED_2026.projects.map((proj, pIdx) => (
-              <div
-                key={proj.id}
-                className="wrapped-stagger"
-                style={{ "--stagger-i": (pIdx % 4) + 1 } as CSSProperties}
-              >
-                <div className="h-full border-2 border-[#4d4282] bg-[#0c0a17] p-4 flex flex-col justify-between gap-2 hover:border-[#00e5ff] transition-colors">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-pixel text-sm font-bold text-[#f5efe6]">
-                      {proj.url ? (
-                        <a
-                          href={proj.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#f5efe6] hover:text-[#ffb000]"
-                        >
-                          {proj.name} ↗
-                        </a>
-                      ) : (
-                        proj.name
-                      )}
-                    </h3>
-                    <span className="font-pixel text-[10px] text-[#00e5ff] shrink-0">
-                      {formatNumber(proj.commits)} commits
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[#cfc7df]">{proj.note}</p>
-                  <div className="flex items-center justify-between text-[10px] text-[#b8aed0] pt-1 border-t border-[#2d2652]">
-                    <span>{proj.lang}</span>
-                    <span>{proj.releases ?? proj.dates}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
+          {/* Interactive Cartridge Deck Filter & Sort Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              className="flex flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label="Filter shipped builds by language"
+            >
+              {(
+                [
+                  { id: "all", label: `All (${WRAPPED_2026.projects.length})` },
+                  { id: "Rust", label: "Rust" },
+                  { id: "TypeScript", label: "TypeScript" },
+                  { id: "other", label: "C++ / QML" },
+                ] as const
+              ).map((tab) => {
+                const isActive = buildFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setBuildFilter(tab.id)}
+                    className={`relative border-2 px-3 py-1 font-pixel text-[10px] uppercase tracking-wider transition-colors ${
+                      isActive
+                        ? "border-[#ffb000] text-[#0a0914]"
+                        : "border-[#4d4282] bg-[#0c0a17] text-[#cfc7df] hover:border-[#00e5ff]"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="wrapped-build-filter"
+                        transition={TACTILE_SPRING}
+                        className="absolute inset-0 bg-[#ffb000]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="inline-flex border-2 border-[#4d4282] bg-[#0a0914] p-0.5">
+              {(
+                [
+                  { id: "order", label: "Default" },
+                  { id: "commits", label: "Top Commits" },
+                ] as const
+              ).map((opt) => {
+                const isActive = buildSort === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setBuildSort(opt.id)}
+                    className={`relative px-2.5 py-1 font-pixel text-[10px] uppercase tracking-wider transition-colors ${
+                      isActive ? "text-[#0a0914]" : "text-[#b8aed0] hover:text-[#f5efe6]"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="wrapped-build-sort"
+                        transition={TACTILE_SPRING}
+                        className="absolute inset-0 bg-[#00e5ff]"
+                      />
+                    )}
+                    <span className="relative z-10">{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
+          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <AnimatePresence mode="popLayout">
+              {visibleProjects.map((proj) => {
+                const barPct = Math.max(8, Math.round((proj.commits / maxProjectCommits) * 100));
+                return (
+                  <motion.div
+                    key={proj.id}
+                    layout
+                    initial={reduced ? undefined : { opacity: 0, scale: 0.94, y: 12 }}
+                    animate={reduced ? undefined : { opacity: 1, scale: 1, y: 0 }}
+                    exit={reduced ? undefined : { opacity: 0, scale: 0.94 }}
+                    transition={ARCADE_SPRING}
+                    className="h-full"
+                  >
+                    <ArcadeTiltCard
+                      maxTilt={4}
+                      spotlightColor="rgba(0, 229, 255, 0.2)"
+                      className="h-full border-2 border-[#4d4282] bg-[#0c0a17] p-4 flex flex-col justify-between gap-2.5 hover:border-[#00e5ff]"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="font-pixel text-sm font-bold text-[#f5efe6]">
+                          {proj.url ? (
+                            <a
+                              href={proj.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[#f5efe6] hover:text-[#ffb000]"
+                            >
+                              {proj.name} ↗
+                            </a>
+                          ) : (
+                            proj.name
+                          )}
+                        </h3>
+                        <span className="font-pixel text-[10px] text-[#00e5ff] shrink-0">
+                          {formatNumber(proj.commits)} commits
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[#cfc7df]">{proj.note}</p>
+                      <div className="space-y-1.5 pt-1">
+                        <div className="h-1.5 w-full bg-[#1a1533] overflow-hidden">
+                          <motion.div
+                            initial={false}
+                            animate={{ width: `${barPct}%` }}
+                            transition={ARCADE_SPRING}
+                            className="h-full bg-gradient-to-r from-[#00e5ff] to-[#ffb000]"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] text-[#b8aed0] pt-1 border-t border-[#2d2652]">
+                          <span>{proj.lang}</span>
+                          <span>{proj.releases ?? proj.dates}</span>
+                        </div>
+                      </div>
+                    </ArcadeTiltCard>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
       {/* =====================================================================
-          FINALE: 8-BIT ARCADE HIGH-SCORE CARTRIDGE + HANDOFF TO NORMAL HOME
+          FINALE: 8-BIT ARCADE HIGH-SCORE CARTRIDGE + PIXEL CONFETTI + HANDOFF
           ===================================================================== */}
       <section
         id="wrapped-finale"
         tabIndex={-1}
         aria-labelledby="wrapped-finale-heading"
         data-phase={stagePhases["wrapped-finale"] ?? "active"}
-        className="wrapped-stage mx-auto flex min-h-[80dvh] w-full max-w-[56rem] flex-col items-center justify-center px-4 md:px-24 py-16 pb-24 text-center focus:outline-none"
+        className="wrapped-stage relative mx-auto flex min-h-[80dvh] w-full max-w-[56rem] flex-col items-center justify-center px-4 md:px-24 py-16 pb-24 text-center focus:outline-none"
       >
+        <ArcadeConfettiBurst triggerKey={confettiKey} />
+
         <ArcadeTiltCard
           maxTilt={4}
+          spotlightColor="rgba(56, 242, 133, 0.2)"
           className="w-full border-4 border-[#ffb000] bg-[#131024] p-6 sm:p-10 shadow-[10px_10px_0_#241d47] space-y-6"
         >
-          <div className="font-arcade text-xl sm:text-3xl text-[#38f285]">2026 STAGE CLEAR</div>
+          <motion.button
+            type="button"
+            onClick={() => setConfettiKey((k) => k + 1)}
+            whileHover={reduced ? undefined : { scale: 1.05 }}
+            whileTap={reduced ? undefined : { scale: 0.95 }}
+            transition={TACTILE_SPRING}
+            aria-label="Replay 2026 Stage Clear confetti burst"
+            className="font-arcade text-xl sm:text-3xl text-[#38f285] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38f285]"
+          >
+            2026 STAGE CLEAR
+          </motion.button>
 
           <h2
             id="wrapped-finale-heading"
@@ -1194,78 +1270,89 @@ export function Wrapped2026({
             {[
               {
                 k: "Local Commits",
-                v: formatNumber(WRAPPED_2026.headline.humanCommits),
+                v: WRAPPED_2026.headline.humanCommits,
                 c: "#ffb000",
               },
               {
                 k: "GitHub Contribs",
-                v: formatNumber(WRAPPED_2026.headline.githubContributions),
+                v: WRAPPED_2026.headline.githubContributions,
                 c: "#00e5ff",
               },
-              { k: "Active Repos", v: String(WRAPPED_2026.headline.activeRepos), c: "#38f285" },
+              { k: "Active Repos", v: WRAPPED_2026.headline.activeRepos, c: "#38f285" },
               {
                 k: "Family Milestones",
-                v: String(WRAPPED_2026.headline.familyMilestonesCount),
+                v: WRAPPED_2026.headline.familyMilestonesCount,
                 c: "#ff2e88",
               },
               {
                 k: "Family Photos",
-                v: String(WRAPPED_2026.headline.peoplePhotosCount),
+                v: WRAPPED_2026.headline.peoplePhotosCount,
                 c: "#ffb000",
               },
               {
                 k: "X Impressions",
-                v: formatNumber(WRAPPED_2026.social.impressions),
+                v: WRAPPED_2026.social.impressions,
                 c: "#a855f7",
               },
             ].map((stat) => (
-              <div key={stat.k} className="border-2 border-[#4d4282] bg-[#0a0914] p-3">
+              <motion.div
+                key={stat.k}
+                whileHover={reduced ? undefined : { y: -3, borderColor: stat.c }}
+                transition={TACTILE_SPRING}
+                className="border-2 border-[#4d4282] bg-[#0a0914] p-3"
+              >
                 <div
                   className="font-pixel text-base sm:text-lg font-bold"
                   style={{ color: stat.c }}
                 >
-                  {stat.v}
+                  <ArcadeCounter target={stat.v} active={finaleActive} />
                 </div>
                 <div className="text-[10px] uppercase tracking-wider text-[#b8aed0]">{stat.k}</div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            {mode === "takeover" ? (
+            <ArcadeMagnetic>
+              {mode === "takeover" ? (
+                <button
+                  type="button"
+                  onClick={handleEnterSite}
+                  data-testid="wrapped-enter-site-button"
+                  className="arcade-btn border-[#ffb000] bg-[#ffb000] px-6 py-3 text-xs sm:text-sm font-bold text-[#0a0914] hover:text-[#0a0914]"
+                >
+                  Enter michaelchurley.com →
+                </button>
+              ) : (
+                <Link
+                  href="/?skipWrapped=1"
+                  onClick={handleEnterSite}
+                  className="arcade-btn border-[#ffb000] bg-[#ffb000] px-6 py-3 text-xs sm:text-sm font-bold text-[#0a0914] hover:text-[#0a0914]"
+                >
+                  Enter michaelchurley.com →
+                </Link>
+              )}
+            </ArcadeMagnetic>
+
+            <ArcadeMagnetic>
               <button
                 type="button"
-                onClick={handleEnterSite}
-                data-testid="wrapped-enter-site-button"
-                className="arcade-btn border-[#ffb000] bg-[#ffb000] px-6 py-3 text-xs sm:text-sm font-bold text-[#0a0914] hover:text-[#0a0914]"
+                onClick={handleCopyShareLink}
+                className="arcade-btn border-[#00e5ff] bg-[#0c0a17] px-5 py-3 text-xs text-[#00e5ff] hover:bg-[#00e5ff] hover:text-[#0a0914]"
               >
-                Enter michaelchurley.com →
+                {copied ? "Link Copied!" : "Copy Wrapped Link"}
               </button>
-            ) : (
-              <Link
-                href="/?skipWrapped=1"
-                onClick={handleEnterSite}
-                className="arcade-btn border-[#ffb000] bg-[#ffb000] px-6 py-3 text-xs sm:text-sm font-bold text-[#0a0914] hover:text-[#0a0914]"
+            </ArcadeMagnetic>
+
+            <ArcadeMagnetic>
+              <button
+                type="button"
+                onClick={() => jumpToStage("wrapped-intro")}
+                className="arcade-btn border-[#62569e] bg-[#0c0a17] px-5 py-3 text-xs text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
               >
-                Enter michaelchurley.com →
-              </Link>
-            )}
-
-            <button
-              type="button"
-              onClick={handleCopyShareLink}
-              className="arcade-btn border-[#00e5ff] bg-[#0c0a17] px-5 py-3 text-xs text-[#00e5ff] hover:bg-[#00e5ff] hover:text-[#0a0914]"
-            >
-              {copied ? "Link Copied!" : "Copy Wrapped Link"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => jumpToStage("wrapped-intro")}
-              className="arcade-btn border-[#62569e] bg-[#0c0a17] px-5 py-3 text-xs text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
-            >
-              ↑ Replay from Jan
-            </button>
+                ↑ Replay from Jan
+              </button>
+            </ArcadeMagnetic>
           </div>
 
           <p className="pt-2 text-[11px] leading-relaxed text-[#b8aed0]">
@@ -1274,71 +1361,157 @@ export function Wrapped2026({
         </ArcadeTiltCard>
       </section>
 
-      {/* Accessible Photo Lightbox with Focus Trap, Restore, and Prev/Next Controls */}
-      {lightboxPhoto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={lightboxPhoto.caption}
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-          onClick={closeLightbox}
-        >
-          <div
-            ref={lightboxDialogRef}
-            className="relative max-w-[56rem] w-full border-2 border-[#ffb000] bg-[#0c0a17] p-3 sm:p-4 shadow-[8px_8px_0_#241d47]"
-            onClick={(e) => e.stopPropagation()}
+      {/* Accessible Spring-Animated Swipeable Photo Lightbox with Filmstrip Scrubber */}
+      <AnimatePresence>
+        {lightboxPhoto && (
+          <motion.div
+            key="wrapped-lightbox-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={lightboxPhoto.caption}
+            initial={reduced ? undefined : { opacity: 0 }}
+            animate={reduced ? undefined : { opacity: 1 }}
+            exit={reduced ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 p-3 sm:p-4 backdrop-blur-sm"
+            onClick={closeLightbox}
           >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-pixel text-xs text-[#ffb000]">
-                {lightboxPhoto.dateLabel} · {lightboxPhoto.month}
-                {lightboxIndex >= 0
-                  ? ` (${lightboxIndex + 1} / ${WRAPPED_2026.photos.length})`
-                  : ""}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => stepLightbox(-1)}
-                  aria-label="Previous photo"
-                  className="border-2 border-[#62569e] bg-[#151226] px-2.5 py-1 font-pixel text-xs text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
-                >
-                  ← Prev
-                </button>
-                <button
-                  type="button"
-                  onClick={() => stepLightbox(1)}
-                  aria-label="Next photo"
-                  className="border-2 border-[#62569e] bg-[#151226] px-2.5 py-1 font-pixel text-xs text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
-                >
-                  Next →
-                </button>
-                <button
-                  ref={lightboxCloseRef}
-                  type="button"
-                  onClick={closeLightbox}
-                  aria-label="Close photo"
-                  className="border-2 border-[#62569e] bg-[#151226] px-3 py-1 font-pixel text-xs text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
-                >
-                  ESC ×
-                </button>
+            <motion.div
+              ref={lightboxDialogRef}
+              initial={reduced ? undefined : { opacity: 0, scale: 0.92, y: 16 }}
+              animate={reduced ? undefined : { opacity: 1, scale: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, scale: 0.94, y: 12 }}
+              transition={ARCADE_SPRING}
+              className="relative max-w-[56rem] w-full border-2 border-[#ffb000] bg-[#0c0a17] p-3 sm:p-4 shadow-[8px_8px_0_#241d47]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-pixel text-xs text-[#ffb000]">
+                  {lightboxPhoto.dateLabel} · {lightboxPhoto.month}
+                  {lightboxIndex >= 0
+                    ? ` (${lightboxIndex + 1} / ${WRAPPED_2026.photos.length})`
+                    : ""}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => stepLightbox(-1)}
+                    aria-label="Previous photo"
+                    className="border-2 border-[#62569e] bg-[#151226] px-2.5 py-1 font-pixel text-xs text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
+                  >
+                    ← Prev
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepLightbox(1)}
+                    aria-label="Next photo"
+                    className="border-2 border-[#62569e] bg-[#151226] px-2.5 py-1 font-pixel text-xs text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
+                  >
+                    Next →
+                  </button>
+                  <button
+                    ref={lightboxCloseRef}
+                    type="button"
+                    onClick={closeLightbox}
+                    aria-label="Close photo"
+                    className="border-2 border-[#62569e] bg-[#151226] px-3 py-1 font-pixel text-xs text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
+                  >
+                    ESC ×
+                  </button>
+                </div>
               </div>
-            </div>
-            <div className="max-h-[72dvh] overflow-hidden bg-[#05040a] flex items-center justify-center">
-              <picture>
-                <source srcSet={lightboxPhoto.avif} type="image/avif" />
-                <img
-                  src={lightboxPhoto.webp}
-                  alt={lightboxPhoto.caption}
-                  width={lightboxPhoto.width}
-                  height={lightboxPhoto.height}
-                  className="max-h-[72dvh] w-auto object-contain"
-                />
-              </picture>
-            </div>
-            <p className="mt-3 text-xs sm:text-sm text-[#f5efe6]">{lightboxPhoto.caption}</p>
-          </div>
-        </div>
-      )}
+
+              <div className="relative max-h-[64dvh] overflow-hidden bg-[#05040a] flex items-center justify-center select-none">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={lightboxPhoto.id}
+                    drag={reduced ? false : "x"}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.22}
+                    onDragEnd={handleLightboxDragEnd}
+                    initial={reduced ? undefined : { opacity: 0, x: lightboxDirection * 56 }}
+                    animate={reduced ? undefined : { opacity: 1, x: 0 }}
+                    exit={reduced ? undefined : { opacity: 0, x: -lightboxDirection * 56 }}
+                    transition={ARCADE_SPRING}
+                    className="flex w-full cursor-grab items-center justify-center active:cursor-grabbing"
+                  >
+                    <picture>
+                      <source srcSet={lightboxPhoto.avif} type="image/avif" />
+                      <img
+                        src={lightboxPhoto.webp}
+                        alt={lightboxPhoto.caption}
+                        width={lightboxPhoto.width}
+                        height={lightboxPhoto.height}
+                        draggable={false}
+                        className="max-h-[64dvh] w-auto object-contain"
+                      />
+                    </picture>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              <p className="mt-3 text-xs sm:text-sm text-[#f5efe6]">{lightboxPhoto.caption}</p>
+
+              {/* Interactive 20-Photo Arcade Filmstrip Scrubber */}
+              <div
+                className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1 pt-2 border-t border-[#2d2652]"
+                aria-label="Jump to photo"
+              >
+                {WRAPPED_2026.photos.map((thumb, idx) => {
+                  const isCurrent = thumb.id === lightboxPhoto.id;
+                  return (
+                    <button
+                      key={thumb.id}
+                      type="button"
+                      onClick={() => selectLightboxPhoto(thumb, lightboxIndex, idx)}
+                      aria-label={`View photo ${idx + 1}: ${thumb.dateLabel}`}
+                      aria-pressed={isCurrent}
+                      className={`relative h-10 w-12 shrink-0 overflow-hidden border-2 transition-transform ${
+                        isCurrent
+                          ? "border-[#ffb000] scale-105"
+                          : "border-[#342c57] opacity-60 hover:opacity-100 hover:border-[#00e5ff]"
+                      }`}
+                    >
+                      <picture>
+                        <source srcSet={thumb.avif} type="image/avif" />
+                        <img
+                          src={thumb.webp}
+                          alt=""
+                          width={thumb.width}
+                          height={thumb.height}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </picture>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
+  );
+}
+
+export function Wrapped2026({
+  mode,
+  onFinishTakeover,
+  scrollContainerRef,
+}: {
+  mode: WrappedMode;
+  onFinishTakeover?: () => void;
+  scrollContainerRef?: RefObject<HTMLDivElement | null>;
+}) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <Wrapped2026Inner
+        mode={mode}
+        onFinishTakeover={onFinishTakeover}
+        scrollContainerRef={scrollContainerRef}
+      />
+    </MotionConfig>
   );
 }

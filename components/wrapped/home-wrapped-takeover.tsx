@@ -213,8 +213,8 @@ export function HomeWrappedTakeover() {
       aria-label="Michael C. Hurley 2026 Wrapped"
       tabIndex={-1}
       data-testid="home-wrapped-takeover"
-      className={`fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-[#0a0914] outline-none transition-opacity duration-300 motion-reduce:transition-none ${
-        exiting ? "opacity-0 pointer-events-none" : "opacity-100"
+      className={`fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-[#0a0914] outline-none transition-all duration-300 motion-reduce:transition-none ${
+        exiting ? "opacity-0 scale-[0.985] pointer-events-none" : "opacity-100 scale-100"
       }`}
     >
       <DynamicWrapped2026

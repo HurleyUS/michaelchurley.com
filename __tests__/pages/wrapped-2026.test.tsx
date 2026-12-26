@@ -284,6 +284,11 @@ describe("Michael C. Hurley 2026 Wrapped", () => {
       expect(html).toContain(photo.webp);
       expect(html).toContain(photo.avif);
     }
+    // Interactive arcade motion widgets & controls render cleanly in SSR
+    expect(html).toContain("2026 Rhythm Visualizer");
+    expect(html).toContain("Filter shipped builds by language");
+    expect(html).toContain("Human + Agent");
+    expect(html).toContain("Replay 2026 Stage Clear confetti burst");
     expect(html).not.toMatch(/\$\s*\d/);
     expect(findPrivacyViolations(html)).toEqual([]);
     expect(findPrivacyViolations(JSON.stringify(WRAPPED_2026))).toEqual([]);
