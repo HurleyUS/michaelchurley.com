@@ -70,7 +70,7 @@ export default function Home() {
                 <Button
                   asChild
                   variant="outline"
-                  className="border-[#62569e] bg-[#151226] text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
+                  className="border-[var(--arcade-border)] bg-[var(--arcade-surface)] text-[#f5efe6] hover:border-[#ffb000] hover:text-[#ffb000]"
                 >
                   <Link href={`mailto:${PROFILE.email}`}>Email Me</Link>
                 </Button>
@@ -91,7 +91,7 @@ export default function Home() {
             </div>
 
             <div className="flex flex-col items-center lg:items-end justify-center">
-              <div className="border-2 border-[#62569e] bg-[#120f22]/92 p-5 shadow-[6px_6px_0_#241d47] w-full max-w-[300px] flex flex-col items-center justify-center gap-3">
+              <div className="border-2 border-[var(--arcade-border)] bg-[var(--arcade-surface)]/92 p-5 shadow-[6px_6px_0_var(--arcade-shadow)] w-full max-w-[300px] flex flex-col items-center justify-center gap-3">
                 <HeroABTest />
                 <div className="flex w-full items-center justify-between border-t-2 border-[#342c57] pt-3 font-pixel text-[10px] uppercase tracking-wider text-[#c2b8db]">
                   <span>CANTON, NC</span>
@@ -126,12 +126,9 @@ export default function Home() {
               20 family photos, 7,517 local commits, 45+ releases, and 553 X posts.
             </p>
           </div>
-          <Link
-            href="/wrapped/2026"
-            className="arcade-btn shrink-0 border-[#ffb000] bg-[#ffb000] px-5 py-2.5 text-xs font-bold text-[#0a0914] hover:text-[#0a0914]"
-          >
-            Replay 2026 Wrapped ▶
-          </Link>
+          <Button asChild size="lg" className="shrink-0">
+            <Link href="/wrapped/2026">Replay 2026 Wrapped ▶</Link>
+          </Button>
         </ContainerBoxedCenter>
       </section>
 
@@ -182,12 +179,12 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-left w-full">
             {RESUME.skills.map((skill, idx) => {
               const barColors = [
-                "bg-[#ffb000]",
-                "bg-[#00e5ff]",
-                "bg-[#ff2e88]",
-                "bg-[#38f285]",
-                "bg-[#a855f7]",
-                "bg-[#ff7b29]",
+                "bg-[var(--arcade-amber)]",
+                "bg-[var(--arcade-cyan)]",
+                "bg-[var(--arcade-magenta)]",
+                "bg-[var(--arcade-green)]",
+                "bg-[var(--Mauve)]",
+                "bg-[var(--Peach)]",
               ];
               return (
                 <div

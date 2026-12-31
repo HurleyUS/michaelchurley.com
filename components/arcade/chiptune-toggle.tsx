@@ -9,13 +9,36 @@ const MELODY_HZ = [
 
 /**
  * Optional zero-asset Web Audio API 8-bit chiptune square-wave synth toggle.
- * Starts muted by default; plays a soft retro arpeggio only when the user clicks ON.
+ * Starts muted by default; plays a soft retro arpeggio only when the user clicks ON,
+ * and suspends cleanly while the browser tab is hidden.
  */
 export function ChiptuneToggle({ className = "" }: { className?: string }) {
   const [playing, setPlaying] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
   const stepRef = useRef(0);
+
+  const playNote = useCallback(() => {
+    const ctx = ctxRef.current;
+    if (!ctx || ctx.state === "closed" || document.hidden) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const freq = MELODY_HZ[stepRef.current % MELODY_HZ.length] ?? 523.25;
+    stepRef.current += 1;
+
+    osc.type = "square";
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.032, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.19);
+  }, []);
 
   const stop = useCallback(() => {
     if (timerRef.current !== null) {
@@ -43,34 +66,37 @@ export function ChiptuneToggle({ className = "" }: { className?: string }) {
       ctxRef.current = ctx;
       stepRef.current = 0;
 
-      const playNote = () => {
-        if (!ctxRef.current || ctxRef.current.state === "closed") return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const freq = MELODY_HZ[stepRef.current % MELODY_HZ.length] ?? 523.25;
-        stepRef.current += 1;
-
-        osc.type = "square";
-        osc.frequency.setValueAtTime(freq, now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.032, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.19);
-      };
-
       playNote();
       timerRef.current = window.setInterval(playNote, 210);
       setPlaying(true);
     } catch {
       stop();
     }
-  }, [playing, stop]);
+  }, [playing, playNote, stop]);
+
+  // Pause audio & timer when tab goes hidden; resume cleanly on return
+  useEffect(() => {
+    if (!playing) return;
+    const onVisibility = () => {
+      const ctx = ctxRef.current;
+      if (!ctx || ctx.state === "closed") return;
+      if (document.hidden) {
+        if (timerRef.current !== null) {
+          window.clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        ctx.suspend().catch(() => {});
+      } else {
+        ctx.resume().catch(() => {});
+        if (timerRef.current === null) {
+          playNote();
+          timerRef.current = window.setInterval(playNote, 210);
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [playing, playNote]);
 
   useEffect(() => () => stop(), [stop]);
 
@@ -80,7 +106,7 @@ export function ChiptuneToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-pressed={playing}
       aria-label="8-bit chiptune SFX"
-      className={`inline-flex min-h-[36px] items-center gap-2 border-2 border-[#62569e] bg-[#131024]/92 px-3 py-1.5 font-pixel text-[11px] uppercase tracking-wider text-[#f5efe6] shadow-[3px_3px_0_#241d47] transition-transform active:translate-x-0.5 active:translate-y-0.5 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#ffb000] hover:text-[#ffb000] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 motion-reduce:active:translate-x-0 motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000] ${className}`}
+      className={`inline-flex min-h-[36px] items-center gap-2 border-2 border-[var(--arcade-border)] bg-[#131024]/92 px-3 py-1.5 font-pixel text-[11px] uppercase tracking-wider text-[#f5efe6] shadow-[3px_3px_0_var(--arcade-shadow)] transition-transform active:translate-x-0.5 active:translate-y-0.5 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#ffb000] hover:text-[#ffb000] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 motion-reduce:active:translate-x-0 motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000] ${className}`}
     >
       <span
         aria-hidden="true"

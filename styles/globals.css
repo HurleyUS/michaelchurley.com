@@ -4,87 +4,87 @@
 @layer base {
   :root {
     /* Blue Ridge Arcade — Light Mode (Retro Cartridge Paper, WCAG AA+) */
-    --Catppuccin-Latte-Rosewater: #9a2f06;
-    --Catppuccin-Latte-Flamingo: #be185d;
-    --Catppuccin-Latte-Pink: #be185d;
-    --Catppuccin-Latte-Mauve: #6d28d9;
-    --Catppuccin-Latte-Red: #dc2626;
-    --Catppuccin-Latte-Maroon: #b91c1c;
-    --Catppuccin-Latte-Peach: #9a2f06;
-    --Catppuccin-Latte-Yellow: #9a2f06;
-    --Catppuccin-Latte-Green: #166534;
-    --Catppuccin-Latte-Teal: #0f766e;
-    --Catppuccin-Latte-Sky: #0369a1;
-    --Catppuccin-Latte-Sapphire: #0369a1;
-    --Catppuccin-Latte-Blue: #1d4ed8;
-    --Catppuccin-Latte-Lavender: #4338ca;
-    --Catppuccin-Latte-Text: #14121f;
-    --Catppuccin-Latte-Subtext1: #2a2640;
-    --Catppuccin-Latte-Subtext0: #464066;
-    --Catppuccin-Latte-Overlay2: #57507a;
-    --Catppuccin-Latte-Overlay1: #5b537d;
-    --Catppuccin-Latte-Overlay0: #6b6391;
-    --Catppuccin-Latte-Surface2: #c9bfaa;
-    --Catppuccin-Latte-Surface1: #dad2bf;
-    --Catppuccin-Latte-Surface0: #e5dec9;
-    --Catppuccin-Latte-Base: #f4efe0;
-    --Catppuccin-Latte-Mantle: #ebe4d0;
-    --Catppuccin-Latte-Crust: #dfd6bc;
+    --br-light-Rosewater: #9a2f06;
+    --br-light-Flamingo: #be185d;
+    --br-light-Pink: #be185d;
+    --br-light-Mauve: #6d28d9;
+    --br-light-Red: #dc2626;
+    --br-light-Maroon: #b91c1c;
+    --br-light-Peach: #9a2f06;
+    --br-light-Yellow: #9a2f06;
+    --br-light-Green: #166534;
+    --br-light-Teal: #0f766e;
+    --br-light-Sky: #0369a1;
+    --br-light-Sapphire: #0369a1;
+    --br-light-Blue: #1d4ed8;
+    --br-light-Lavender: #4338ca;
+    --br-light-Text: #14121f;
+    --br-light-Subtext1: #2a2640;
+    --br-light-Subtext0: #464066;
+    --br-light-Overlay2: #57507a;
+    --br-light-Overlay1: #5b537d;
+    --br-light-Overlay0: #6b6391;
+    --br-light-Surface2: #c9bfaa;
+    --br-light-Surface1: #dad2bf;
+    --br-light-Surface0: #e5dec9;
+    --br-light-Base: #f4efe0;
+    --br-light-Mantle: #ebe4d0;
+    --br-light-Crust: #dfd6bc;
 
     /* Blue Ridge Arcade — Dark Mode (CRT Cabinet, WCAG AA+) */
-    --Catppuccin-Mocha-Rosewater: #ffe4b5;
-    --Catppuccin-Mocha-Flamingo: #ff7aa2;
-    --Catppuccin-Mocha-Pink: #ff2e88;
-    --Catppuccin-Mocha-Mauve: #a855f7;
-    --Catppuccin-Mocha-Red: #ff4d6d;
-    --Catppuccin-Mocha-Maroon: #f43f5e;
-    --Catppuccin-Mocha-Peach: #ff7b29;
-    --Catppuccin-Mocha-Yellow: #ffb000;
-    --Catppuccin-Mocha-Green: #38f285;
-    --Catppuccin-Mocha-Teal: #00e5ff;
-    --Catppuccin-Mocha-Sky: #38e8ff;
-    --Catppuccin-Mocha-Sapphire: #00d4ff;
-    --Catppuccin-Mocha-Blue: #56c2ff;
-    --Catppuccin-Mocha-Lavender: #a5b4fc;
-    --Catppuccin-Mocha-Text: #f5efe6;
-    --Catppuccin-Mocha-Subtext1: #d9d1e8;
-    --Catppuccin-Mocha-Subtext0: #b8aed0;
-    --Catppuccin-Mocha-Overlay2: #a89ec7;
-    --Catppuccin-Mocha-Overlay1: #8f84b3;
-    --Catppuccin-Mocha-Overlay0: #62569e;
-    --Catppuccin-Mocha-Surface2: #4b417a;
-    --Catppuccin-Mocha-Surface1: #342c57;
-    --Catppuccin-Mocha-Surface0: #1e1a33;
-    --Catppuccin-Mocha-Base: #110f1f;
-    --Catppuccin-Mocha-Mantle: #0d0b18;
-    --Catppuccin-Mocha-Crust: #080711;
+    --br-dark-Rosewater: #ffe4b5;
+    --br-dark-Flamingo: #ff7aa2;
+    --br-dark-Pink: #ff2e88;
+    --br-dark-Mauve: #a855f7;
+    --br-dark-Red: #ff4d6d;
+    --br-dark-Maroon: #f43f5e;
+    --br-dark-Peach: #ff7b29;
+    --br-dark-Yellow: #ffb000;
+    --br-dark-Green: #38f285;
+    --br-dark-Teal: #00e5ff;
+    --br-dark-Sky: #38e8ff;
+    --br-dark-Sapphire: #00d4ff;
+    --br-dark-Blue: #56c2ff;
+    --br-dark-Lavender: #a5b4fc;
+    --br-dark-Text: #f5efe6;
+    --br-dark-Subtext1: #d9d1e8;
+    --br-dark-Subtext0: #b8aed0;
+    --br-dark-Overlay2: #a89ec7;
+    --br-dark-Overlay1: #8f84b3;
+    --br-dark-Overlay0: #62569e;
+    --br-dark-Surface2: #4b417a;
+    --br-dark-Surface1: #342c57;
+    --br-dark-Surface0: #1e1a33;
+    --br-dark-Base: #110f1f;
+    --br-dark-Mantle: #0d0b18;
+    --br-dark-Crust: #080711;
 
-    --Rosewater: var(--Catppuccin-Latte-Rosewater);
-    --Flamingo: var(--Catppuccin-Latte-Flamingo);
-    --Pink: var(--Catppuccin-Latte-Pink);
-    --Mauve: var(--Catppuccin-Latte-Mauve);
-    --Red: var(--Catppuccin-Latte-Red);
-    --Maroon: var(--Catppuccin-Latte-Maroon);
-    --Peach: var(--Catppuccin-Latte-Peach);
-    --Yellow: var(--Catppuccin-Latte-Yellow);
-    --Green: var(--Catppuccin-Latte-Green);
-    --Teal: var(--Catppuccin-Latte-Teal);
-    --Sky: var(--Catppuccin-Latte-Sky);
-    --Sapphire: var(--Catppuccin-Latte-Sapphire);
-    --Blue: var(--Catppuccin-Latte-Blue);
-    --Lavender: var(--Catppuccin-Latte-Lavender);
-    --Text: var(--Catppuccin-Latte-Text);
-    --Subtext1: var(--Catppuccin-Latte-Subtext1);
-    --Subtext0: var(--Catppuccin-Latte-Subtext0);
-    --Overlay2: var(--Catppuccin-Latte-Overlay2);
-    --Overlay1: var(--Catppuccin-Latte-Overlay1);
-    --Overlay0: var(--Catppuccin-Latte-Overlay0);
-    --Surface2: var(--Catppuccin-Latte-Surface2);
-    --Surface1: var(--Catppuccin-Latte-Surface1);
-    --Surface0: var(--Catppuccin-Latte-Surface0);
-    --Base: var(--Catppuccin-Latte-Base);
-    --Mantle: var(--Catppuccin-Latte-Mantle);
-    --Crust: var(--Catppuccin-Latte-Crust);
+    --Rosewater: var(--br-light-Rosewater);
+    --Flamingo: var(--br-light-Flamingo);
+    --Pink: var(--br-light-Pink);
+    --Mauve: var(--br-light-Mauve);
+    --Red: var(--br-light-Red);
+    --Maroon: var(--br-light-Maroon);
+    --Peach: var(--br-light-Peach);
+    --Yellow: var(--br-light-Yellow);
+    --Green: var(--br-light-Green);
+    --Teal: var(--br-light-Teal);
+    --Sky: var(--br-light-Sky);
+    --Sapphire: var(--br-light-Sapphire);
+    --Blue: var(--br-light-Blue);
+    --Lavender: var(--br-light-Lavender);
+    --Text: var(--br-light-Text);
+    --Subtext1: var(--br-light-Subtext1);
+    --Subtext0: var(--br-light-Subtext0);
+    --Overlay2: var(--br-light-Overlay2);
+    --Overlay1: var(--br-light-Overlay1);
+    --Overlay0: var(--br-light-Overlay0);
+    --Surface2: var(--br-light-Surface2);
+    --Surface1: var(--br-light-Surface1);
+    --Surface0: var(--br-light-Surface0);
+    --Base: var(--br-light-Base);
+    --Mantle: var(--br-light-Mantle);
+    --Crust: var(--br-light-Crust);
 
     --cyan: #00e5ff;
     --cyan-100: #b3f7ff;
@@ -164,41 +164,41 @@
   }
 
   .dark {
-    --Rosewater: var(--Catppuccin-Mocha-Rosewater);
-    --Flamingo: var(--Catppuccin-Mocha-Flamingo);
-    --Pink: var(--Catppuccin-Mocha-Pink);
-    --Mauve: var(--Catppuccin-Mocha-Mauve);
-    --Red: var(--Catppuccin-Mocha-Red);
-    --Maroon: var(--Catppuccin-Mocha-Maroon);
-    --Peach: var(--Catppuccin-Mocha-Peach);
-    --Yellow: var(--Catppuccin-Mocha-Yellow);
-    --Green: var(--Catppuccin-Mocha-Green);
-    --Teal: var(--Catppuccin-Mocha-Teal);
-    --Sky: var(--Catppuccin-Mocha-Sky);
-    --Sapphire: var(--Catppuccin-Mocha-Sapphire);
-    --Blue: var(--Catppuccin-Mocha-Blue);
-    --Lavender: var(--Catppuccin-Mocha-Lavender);
-    --Text: var(--Catppuccin-Mocha-Text);
-    --Subtext1: var(--Catppuccin-Mocha-Subtext1);
-    --Subtext0: var(--Catppuccin-Mocha-Subtext0);
-    --Overlay2: var(--Catppuccin-Mocha-Overlay2);
-    --Overlay1: var(--Catppuccin-Mocha-Overlay1);
-    --Overlay0: var(--Catppuccin-Mocha-Overlay0);
-    --Surface2: var(--Catppuccin-Mocha-Surface2);
-    --Surface1: var(--Catppuccin-Mocha-Surface1);
-    --Surface0: var(--Catppuccin-Mocha-Surface0);
-    --Base: var(--Catppuccin-Mocha-Base);
-    --Mantle: var(--Catppuccin-Mocha-Mantle);
-    --Crust: var(--Catppuccin-Mocha-Crust);
+    --Rosewater: var(--br-dark-Rosewater);
+    --Flamingo: var(--br-dark-Flamingo);
+    --Pink: var(--br-dark-Pink);
+    --Mauve: var(--br-dark-Mauve);
+    --Red: var(--br-dark-Red);
+    --Maroon: var(--br-dark-Maroon);
+    --Peach: var(--br-dark-Peach);
+    --Yellow: var(--br-dark-Yellow);
+    --Green: var(--br-dark-Green);
+    --Teal: var(--br-dark-Teal);
+    --Sky: var(--br-dark-Sky);
+    --Sapphire: var(--br-dark-Sapphire);
+    --Blue: var(--br-dark-Blue);
+    --Lavender: var(--br-dark-Lavender);
+    --Text: var(--br-dark-Text);
+    --Subtext1: var(--br-dark-Subtext1);
+    --Subtext0: var(--br-dark-Subtext0);
+    --Overlay2: var(--br-dark-Overlay2);
+    --Overlay1: var(--br-dark-Overlay1);
+    --Overlay0: var(--br-dark-Overlay0);
+    --Surface2: var(--br-dark-Surface2);
+    --Surface1: var(--br-dark-Surface1);
+    --Surface0: var(--br-dark-Surface0);
+    --Base: var(--br-dark-Base);
+    --Mantle: var(--br-dark-Mantle);
+    --Crust: var(--br-dark-Crust);
 
-    /* Semantic Blue Ridge Arcade tokens (Dark CRT Cabinet, WCAG AA+ & 3:1 UI boundaries) */
+    /* Semantic Blue Ridge Arcade tokens (Dark CRT Cabinet, WCAG AA+ & >=3.6:1 UI boundaries) */
     --arcade-bg: #0c0a17;
     --arcade-surface: #151226;
     --arcade-surface-2: #1f1a38;
     --arcade-ink: #f5efe6;
     --arcade-muted: #c2b8db;
-    --arcade-border: #62569e;
-    --arcade-shadow: #241d47;
+    --arcade-border: #786cb8;
+    --arcade-shadow: #5a3fa8;
     --arcade-grid: rgba(255, 176, 0, 0.06);
     --arcade-amber: #ffb000;
     --arcade-amber-ink: #0a0914;
@@ -472,7 +472,7 @@
 
   .wrapped-stage[data-phase="active"] {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 
   .wrapped-stage[data-phase="after"] {
@@ -483,7 +483,7 @@
   .wrapped-stage[data-phase]:focus-within,
   .wrapped-stage:focus-within {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 
   .wrapped-stagger {
@@ -500,7 +500,7 @@
 
   .wrapped-stage[data-phase="active"] .wrapped-stagger {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 
   .wrapped-stage[data-phase="after"] .wrapped-stagger {
@@ -511,7 +511,7 @@
   .wrapped-stage[data-phase]:focus-within .wrapped-stagger,
   .wrapped-stage:focus-within .wrapped-stagger {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 
   /* Interactive mouse-move tilt & phosphor spotlight card (kept separate from .wrapped-stagger) */

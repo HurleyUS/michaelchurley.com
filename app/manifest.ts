@@ -1,5 +1,4 @@
 import { MetadataRoute } from "next";
-import { Catppuccin } from "@/tailwind.config";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "https://www.michaelchurley.com",
     scope: "/",
     display: "standalone",
-    background_color: Catppuccin.Mocha.Base,
-    theme_color: Catppuccin.Mocha.Base,
+    background_color: "#0c0a17",
+    theme_color: "#0c0a17",
     icons: [
       {
         src: "favicon.ico",

@@ -470,26 +470,45 @@ export function ArcadePixelField({
       drawFrame(reducedMotion ? 0 : simTime, 0);
     };
 
+    let lastClientX = -9999;
+    let lastClientY = -9999;
+
     const clearPointer = () => {
       pointerX = -9999;
       pointerY = -9999;
+      lastClientX = -9999;
+      lastClientY = -9999;
       targetNormX = 0;
       targetNormY = 0;
     };
 
-    const onPointerMove = (e: PointerEvent) => {
-      if (reducedMotion || !inView || isOccluded()) return;
+    const syncPointerFromClient = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
-        clearPointer();
+        pointerX = -9999;
+        pointerY = -9999;
+        targetNormX = 0;
+        targetNormY = 0;
         return;
       }
       pointerX = x;
       pointerY = y;
       targetNormX = Math.max(-1, Math.min(1, (x / Math.max(1, rect.width) - 0.5) * 2));
       targetNormY = Math.max(-1, Math.min(1, (y / Math.max(1, rect.height) - 0.5) * 2));
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (reducedMotion || !inView || isOccluded()) return;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      syncPointerFromClient(lastClientX, lastClientY);
+    };
+
+    const onScrollSync = () => {
+      if (reducedMotion || !inView || lastClientX < -9000) return;
+      syncPointerFromClient(lastClientX, lastClientY);
     };
 
     const onPointerEnd = (e: PointerEvent) => {
@@ -600,6 +619,7 @@ export function ArcadePixelField({
 
     motionQuery.addEventListener("change", onMotionChange);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("scroll", onScrollSync, { passive: true, capture: true });
     window.addEventListener("pointerup", onPointerEnd, { passive: true });
     window.addEventListener("pointercancel", onPointerEnd, { passive: true });
     document.documentElement.addEventListener("pointerleave", clearPointer, { passive: true });
@@ -612,6 +632,7 @@ export function ArcadePixelField({
       io.disconnect();
       motionQuery.removeEventListener("change", onMotionChange);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScrollSync, true);
       window.removeEventListener("pointerup", onPointerEnd);
       window.removeEventListener("pointercancel", onPointerEnd);
       document.documentElement.removeEventListener("pointerleave", clearPointer);

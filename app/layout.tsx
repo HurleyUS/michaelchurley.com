@@ -13,7 +13,7 @@ import { Providers } from "@/providers";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -30,6 +30,7 @@ const pressStart2P = Press_Start_2P({
   weight: "400",
   variable: "--font-arcade",
   display: "swap",
+  preload: false,
 });
 
 const siteUrl = "https://www.michaelchurley.com";

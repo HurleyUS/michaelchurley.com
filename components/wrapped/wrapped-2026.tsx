@@ -517,6 +517,14 @@ function Wrapped2026Inner({
   const [lightboxPhoto, setLightboxPhoto] = useState<WrappedPhoto | null>(null);
   const [lightboxDirection, setLightboxDirection] = useState<1 | -1>(1);
   const [copied, setCopied] = useState(false);
+  const [gyroPermitted, setGyroPermitted] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    const ctor = window.DeviceOrientationEvent as
+      | (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> })
+      | undefined;
+    return Boolean(ctor && typeof ctor.requestPermission !== "function");
+  });
+  const gyroRequestedRef = useRef(false);
   const [buildFilter, setBuildFilter] = useState<BuildFilter>("all");
   const [buildSort, setBuildSort] = useState<BuildSort>("order");
   const [confettiKey, setConfettiKey] = useState(0);
@@ -831,7 +839,25 @@ function Wrapped2026Inner({
     return () => window.cancelAnimationFrame(id);
   }, [buildFilter, buildSort]);
 
-  // Ref-driven cursor phosphor glow (fine pointer) + passive deviceorientation on separate gyro wrapper (coarse pointer)
+  const requestGyroPermission = useCallback(() => {
+    if (finePointer || reduced || gyroPermitted || gyroRequestedRef.current) return;
+    if (typeof window === "undefined") return;
+    const ctor = window.DeviceOrientationEvent as
+      | (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> })
+      | undefined;
+    if (!ctor || typeof ctor.requestPermission !== "function") return;
+    gyroRequestedRef.current = true;
+    ctor
+      .requestPermission()
+      .then((state) => {
+        if (state === "granted") setGyroPermitted(true);
+      })
+      .catch(() => {
+        // User denied or unsupported context; leave tilt disabled quietly
+      });
+  }, [finePointer, gyroPermitted, reduced]);
+
+  // Ref-driven cursor phosphor glow (fine pointer) + rAF-smoothed deviceorientation on separate gyro wrapper (coarse pointer, intro only)
   useEffect(() => {
     if (reduced) {
       if (cursorGlowRef.current) cursorGlowRef.current.style.opacity = "0";
@@ -879,21 +905,47 @@ function Wrapped2026Inner({
       };
     }
 
+    if (!gyroPermitted || activeId !== "wrapped-intro") {
+      if (introGyroRef.current) introGyroRef.current.style.transform = "";
+      return;
+    }
+
+    let targetX = 0;
+    let targetY = 0;
+    let currX = 0;
+    let currY = 0;
+    let gyroRaf = 0;
+
+    const tickGyro = () => {
+      currX += (targetX - currX) * 0.15;
+      currY += (targetY - currY) * 0.15;
+      const el = introGyroRef.current;
+      if (el) {
+        el.style.transform = `translate3d(${currX.toFixed(2)}px, ${currY.toFixed(2)}px, 0)`;
+      }
+      if (Math.abs(targetX - currX) > 0.05 || Math.abs(targetY - currY) > 0.05) {
+        gyroRaf = window.requestAnimationFrame(tickGyro);
+      } else {
+        gyroRaf = 0;
+      }
+    };
+
     const onOrientation = (e: DeviceOrientationEvent) => {
       if (typeof e.gamma !== "number" || typeof e.beta !== "number") return;
-      const el = introGyroRef.current;
-      if (!el) return;
-      const x = Math.max(-10, Math.min(10, e.gamma * 0.25));
-      const y = Math.max(-10, Math.min(10, (e.beta - 45) * 0.18));
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      targetX = Math.max(-10, Math.min(10, e.gamma * 0.25));
+      targetY = Math.max(-10, Math.min(10, (e.beta - 45) * 0.18));
+      if (!gyroRaf) {
+        gyroRaf = window.requestAnimationFrame(tickGyro);
+      }
     };
 
     window.addEventListener("deviceorientation", onOrientation, { passive: true });
     return () => {
+      if (gyroRaf) window.cancelAnimationFrame(gyroRaf);
       window.removeEventListener("deviceorientation", onOrientation);
       if (introGyroRef.current) introGyroRef.current.style.transform = "";
     };
-  }, [finePointer, reduced]);
+  }, [activeId, finePointer, gyroPermitted, reduced]);
 
   const isLightboxOpen = lightboxPhoto !== null;
 
@@ -915,10 +967,25 @@ function Wrapped2026Inner({
           setWarpState(null);
         }, 420);
       }
-      el.scrollIntoView({ behavior: isReduced ? "auto" : "smooth", block: "start" });
+
+      // Compute exact untransformed layout offset (ignores .wrapped-stage CSS translate/scale)
+      const scroller = mode === "takeover" ? scrollContainerRef?.current : null;
+      let layoutTop = 0;
+      let node: HTMLElement | null = el;
+      while (node && node !== scroller) {
+        layoutTop += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      const marginTop = id === "wrapped-intro" ? 0 : 40;
+      const targetTop = Math.max(0, layoutTop - marginTop);
+      if (scroller) {
+        scroller.scrollTo({ top: targetTop, behavior: isReduced ? "auto" : "smooth" });
+      } else {
+        window.scrollTo({ top: targetTop, behavior: isReduced ? "auto" : "smooth" });
+      }
       el.focus({ preventScroll: true });
     },
-    [stageWarpMeta],
+    [mode, scrollContainerRef, stageWarpMeta],
   );
 
   // Case-insensitive keyboard stage stepping (J / K) when lightbox is closed
@@ -1264,12 +1331,12 @@ function Wrapped2026Inner({
       data-testid="wrapped-2026-experience"
       className="dark relative min-h-dvh w-full overflow-x-clip bg-[#0a0914] text-[#f5efe6] font-mono selection:bg-[#ffb000] selection:text-[#0a0914]"
     >
-      {/* Interactive cursor-reactive phosphor glow (mounted on fine pointers only so mobile allocates zero 840px GPU layer) */}
+      {/* Interactive cursor-reactive phosphor glow (mounted on fine pointers only, sits behind stage content so it never tints text) */}
       {finePointer && !reduced && (
         <div
           ref={cursorGlowRef}
           aria-hidden="true"
-          className="pointer-events-none fixed top-0 left-0 z-[5] h-[840px] w-[840px] rounded-full opacity-0 transition-opacity duration-300"
+          className="pointer-events-none fixed top-0 left-0 z-[1] h-[840px] w-[840px] rounded-full opacity-0 transition-opacity duration-300"
           style={{
             background:
               "radial-gradient(circle, rgba(255, 176, 0, 0.14), rgba(255, 46, 136, 0.05) 40%, transparent 70%)",
@@ -1287,19 +1354,10 @@ function Wrapped2026Inner({
       {/* Non-blocking 8-bit pixel scan-blinds transition on stage warps */}
       <ArcadeWarpOverlay warp={warpState} />
 
-      {/* Minimal Floating Skip / Exit Control ONLY — zero top bar, zero header, zero sticky HUD */}
-      <div className="fixed top-4 right-4 z-[60]">
-        <ArcadeMagnetic strength={0.18}>
-          {mode === "takeover" ? (
-            <button
-              type="button"
-              onClick={handleEnterSite}
-              data-testid="wrapped-skip-button"
-              className="min-h-[36px] border-2 border-[#ffb000] bg-[#0a0914]/92 px-3.5 py-2 font-pixel text-[11px] font-bold uppercase tracking-wider text-[#ffb000] shadow-[3px_3px_0_#241d47] transition-colors hover:bg-[#ffb000] hover:text-[#0a0914] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000]"
-            >
-              Skip →
-            </button>
-          ) : (
+      {/* Minimal Floating Exit Control on standalone route ONLY (takeover renders its own Skip button from frame 1) */}
+      {mode === "standalone" && (
+        <div className="fixed top-4 right-4 z-[60]">
+          <ArcadeMagnetic strength={0.18}>
             <Link
               href="/?skipWrapped=1"
               onClick={() => {
@@ -1314,9 +1372,9 @@ function Wrapped2026Inner({
             >
               ← Site
             </Link>
-          )}
-        </ArcadeMagnetic>
-      </div>
+          </ArcadeMagnetic>
+        </div>
+      )}
 
       {/* Optional 8-bit chiptune toggle (bottom-left, cleared above mobile safe-area progress strip) */}
       <div className="fixed bottom-[calc(3.25rem+env(safe-area-inset-bottom))] md:bottom-4 left-4 z-[55]">
@@ -1412,14 +1470,15 @@ function Wrapped2026Inner({
         tabIndex={-1}
         aria-labelledby="wrapped-intro-heading"
         data-phase={stagePhases["wrapped-intro"] ?? "active"}
-        className="wrapped-stage relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-4 md:px-24 py-16 text-center focus:outline-none"
+        onClick={requestGyroPermission}
+        className="wrapped-stage relative z-[2] flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-4 md:px-24 py-16 text-center focus:outline-none"
       >
         <ArcadePixelField variant="wrapped" className="absolute inset-0 h-full w-full opacity-95" />
 
         <motion.div
           style={
             reduced
-              ? undefined
+              ? { y: 0, scale: 1, opacity: 1 }
               : {
                   y: introParallaxY,
                   scale: introParallaxScale,
@@ -1430,21 +1489,9 @@ function Wrapped2026Inner({
         >
           {/* Separate child wrapper for coarse-pointer gyro offset so transforms never fight Motion */}
           <div ref={introGyroRef} className="flex w-full flex-col items-center gap-6">
-            {/* Ambient arcade coin-op status header with animated sprites */}
-            <div className="arcade-hero-rise inline-flex max-w-full items-center gap-2 border-2 border-[#4d4282] bg-[#0c0a17]/90 px-3 py-1.5 font-pixel text-[10px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.2em] text-[#38f285] shadow-[3px_3px_0_#241d47]">
-              <ArcadeSprite kind="mountain" size={16} />
-              <span>
-                PLAYER 1 READY · BLUE RIDGE ARCADE
-                <span
-                  aria-hidden="true"
-                  className="arcade-cursor ml-1.5 inline-block h-2.5 w-1.5 align-middle bg-[#38f285] motion-reduce:hidden"
-                />
-              </span>
-            </div>
-
             {/* Wordmark flanked by idle animated 8-bit sprites with depth parallax & breakpoint-safe clamping */}
             <motion.div
-              style={reduced ? undefined : { y: introWordmarkY }}
+              style={reduced ? { y: 0 } : { y: introWordmarkY }}
               className="relative w-full min-w-0"
             >
               <div className="arcade-hero-rise flex w-full min-w-0 items-center justify-center gap-3 sm:gap-4">
@@ -1481,7 +1528,7 @@ function Wrapped2026Inner({
 
             {/* Interactive 4-Stat Power-Up Tiles (instant 0ms hover/tap physics, CSS entrance stagger) */}
             <motion.div
-              style={reduced ? undefined : { y: introTilesY }}
+              style={reduced ? { y: 0 } : { y: introTilesY }}
               className="grid w-full max-w-[48rem] grid-cols-2 sm:grid-cols-4 gap-3 pt-2"
             >
               {(
@@ -1537,7 +1584,12 @@ function Wrapped2026Inner({
                       <ArcadeSprite kind={item.sprite} size={16} accent={item.c} />
                     </span>
                     <div className="font-arcade text-base sm:text-lg" style={{ color: item.c }}>
-                      <ArcadeCounter target={item.v} active={hasMeasured} suffix={item.suffix} />
+                      <ArcadeCounter
+                        target={item.v}
+                        active={hasMeasured}
+                        suffix={item.suffix}
+                        skipIfLateMs={900}
+                      />
                     </div>
                     <div className="mt-1 font-pixel text-[10px] uppercase tracking-wider text-[#cfc7df]">
                       {item.k}
@@ -1561,7 +1613,7 @@ function Wrapped2026Inner({
                     aria-hidden="true"
                     className="arcade-pulse-ring pointer-events-none absolute -inset-1.5 border-2 border-[#ffb000] motion-reduce:hidden"
                   />
-                  <span>PRESS START — JAN TO DEC</span>
+                  <span>PRESS START</span>
                   <span aria-hidden="true" className="arcade-caret-bounce inline-block">
                     ↓
                   </span>
@@ -1591,7 +1643,7 @@ function Wrapped2026Inner({
           ===================================================================== */}
       <div
         ref={timelineWrapRef}
-        className="relative mx-auto w-full max-w-[64rem] px-4 sm:px-6 md:pr-24 py-12"
+        className="relative z-[2] mx-auto w-full max-w-[64rem] px-4 sm:px-6 md:pr-24 py-12"
       >
         {/* Multi-depth GPU scroll-parallax pixel star & glyph field */}
         <TimelineParallaxBackdrop scrollContainerRef={containerRef} />
@@ -1672,7 +1724,7 @@ function Wrapped2026Inner({
         tabIndex={-1}
         aria-labelledby="wrapped-builds-heading"
         data-phase={stagePhases["wrapped-builds"] ?? "active"}
-        className="wrapped-stage mx-auto w-full max-w-[64rem] px-4 sm:px-6 md:pr-24 py-12 focus:outline-none"
+        className="wrapped-stage relative z-[2] mx-auto w-full max-w-[64rem] px-4 sm:px-6 md:pr-24 py-12 focus:outline-none"
       >
         <div className="mb-8">
           <ArcadeActDivider
@@ -1680,7 +1732,6 @@ function Wrapped2026Inner({
             title="ARCADE CARTRIDGE DECK"
             accent="#00e5ff"
             sprite="cartridge"
-            clearTag="JAN–DEC CLEAR"
             scrollContainerRef={containerRef}
           />
         </div>
@@ -1867,7 +1918,7 @@ function Wrapped2026Inner({
         tabIndex={-1}
         aria-labelledby="wrapped-finale-heading"
         data-phase={stagePhases["wrapped-finale"] ?? "active"}
-        className="wrapped-stage relative mx-auto flex min-h-[80dvh] w-full max-w-[56rem] flex-col items-center justify-center px-4 md:px-24 py-16 pb-24 text-center focus:outline-none"
+        className="wrapped-stage relative z-[2] mx-auto flex min-h-[80dvh] w-full max-w-[56rem] flex-col items-center justify-center px-4 md:px-24 py-16 pb-24 text-center focus:outline-none"
       >
         <div className="mb-8 w-full text-left">
           <ArcadeActDivider
@@ -1875,7 +1926,6 @@ function Wrapped2026Inner({
             title="HIGH SCORE SUMMARY"
             accent="#38f285"
             sprite="spark"
-            clearTag="ALL STAGES CLEAR"
             scrollContainerRef={containerRef}
           />
         </div>
@@ -1909,7 +1959,7 @@ function Wrapped2026Inner({
             </motion.button>
 
             <ArcadeStampBadge active={finaleActive} accent="#38f285" tiltDeg={-1.5}>
-              NEW HIGH SCORE · TAP FOR CONFETTI
+              TAP FOR CONFETTI
             </ArcadeStampBadge>
           </div>
 

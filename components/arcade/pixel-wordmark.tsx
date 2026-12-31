@@ -92,8 +92,8 @@ export function PixelWordmark({
       className={`block h-auto select-none ${className}`}
       style={style}
     >
-      {/* Visible stepped deep-indigo pixel drop shadow */}
-      <g fill="#2b215a" opacity="0.95">
+      {/* Visible stepped indigo pixel drop shadow */}
+      <g fill="#5a3fa8" opacity="0.95">
         {rects.map((r) => (
           <rect key={`s-${r.x}-${r.y}`} x={r.x + 0.45} y={r.y + 0.55} width={0.96} height={0.96} />
         ))}

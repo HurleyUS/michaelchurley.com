@@ -285,7 +285,10 @@ describe("Michael C. Hurley 2026 Wrapped", () => {
       expect(html).toContain(photo.avif);
     }
     // Interactive arcade motion widgets, chronological act dividers, & semantic SSR text
-    expect(html).toContain("PLAYER 1 READY");
+    expect(html).not.toContain("PLAYER 1 READY");
+    expect(html).not.toContain("ALL STAGES CLEAR");
+    expect(html).not.toContain("JAN–DEC CLEAR");
+    expect(html).toContain("PRESS START");
     expect(html).toContain("ACT I · WINTER LAUNCH");
     expect(html).toContain("ACT II · SPRING SURGE");
     expect(html).toContain("ACT III · LAKE, PORCH &amp; OMARCHY");

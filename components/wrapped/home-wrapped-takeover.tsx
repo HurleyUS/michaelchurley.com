@@ -17,7 +17,7 @@ const DynamicWrapped2026 = dynamic(() => import("./wrapped-2026").then((mod) => 
   ssr: false,
   loading: () => (
     <div className="min-h-dvh w-full flex items-center justify-center bg-[#0a0914] text-[#ffb000] font-pixel text-xs tracking-wider uppercase">
-      LOADING 2026 WRAPPED… (ESC TO SKIP)
+      LOADING 2026 WRAPPED…
     </div>
   ),
 });
@@ -245,6 +245,18 @@ export function HomeWrappedTakeover() {
         exiting ? "pointer-events-none" : ""
       }`}
     >
+      {/* Minimal floating Skip control — rendered in the takeover wrapper so touch/mobile users can skip from frame 1 even while Wrapped loads */}
+      <div className="fixed top-4 right-4 z-[60]">
+        <button
+          type="button"
+          onClick={handleFinish}
+          data-testid="wrapped-skip-button"
+          className="min-h-[36px] border-2 border-[#ffb000] bg-[#0a0914]/92 px-3.5 py-2 font-pixel text-[11px] font-bold uppercase tracking-wider text-[#ffb000] shadow-[3px_3px_0_#241d47] transition-colors hover:bg-[#ffb000] hover:text-[#0a0914] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb000]"
+        >
+          Skip →
+        </button>
+      </div>
+
       <DynamicWrapped2026
         mode="takeover"
         onFinishTakeover={handleFinish}

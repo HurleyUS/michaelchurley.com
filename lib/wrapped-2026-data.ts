@@ -849,7 +849,7 @@ export const WRAPPED_2026 = {
       monthShort: "APR",
       monthName: "April",
       accent: "#a855f7",
-      headline: "A quiet 93-commit month in Canton",
+      headline: "A quiet spring month in Canton",
       story:
         "Backed off the code big time in April — just 93 commits all month — and took the breather around the Music Drive house with China and the kids instead of chasing green squares.",
       localCommits: 93,
@@ -887,7 +887,7 @@ export const WRAPPED_2026 = {
       monthShort: "JUN",
       monthName: "June",
       accent: "#ff2e88",
-      headline: "Kids out of school and 92 posts on X",
+      headline: "Kids out of school and getting chatty on X",
       story:
         "Summer break started for Lilu, Easton, and Eli, local commits slowed to 150, and I got chatty on @MichaelH_rley with 92 posts — including a Jun 13 reply that hit 86 likes (my most-liked post of the year) and 6,214 views.",
       localCommits: 150,
@@ -932,7 +932,7 @@ export const WRAPPED_2026 = {
       monthShort: "SEP",
       monthName: "September",
       accent: "#38f285",
-      headline: "Back to school, The Grey Album, and 190 X posts",
+      headline: "Back to school, The Grey Album, and Omadesign 0.5.0",
       story:
         "Lilu, Easton, and Eli settled into fall classes, I made the whole house listen to The Grey Album on a Friday afternoon, started my daily /nightly stand-up log, and launched Omadesign 0.5.0 on Product Hunt.",
       localCommits: 1087,

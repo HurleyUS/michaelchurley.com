@@ -321,10 +321,12 @@ export function ArcadeCounter({
   target,
   active,
   suffix = "",
+  skipIfLateMs,
 }: {
   target: number;
   active: boolean;
   suffix?: string;
+  skipIfLateMs?: number;
 }) {
   const reduced = useSafeReducedMotion();
   const numRef = useRef<HTMLSpanElement | null>(null);
@@ -335,7 +337,12 @@ export function ArcadeCounter({
   useEffect(() => {
     const formatted = `${target.toLocaleString("en-US")}${suffix}`;
     if (!active || playedRef.current) return;
-    if (reduced) {
+    if (
+      reduced ||
+      (typeof skipIfLateMs === "number" &&
+        typeof performance !== "undefined" &&
+        performance.now() > skipIfLateMs)
+    ) {
       playedRef.current = true;
       completedRef.current = true;
       if (numRef.current) numRef.current.textContent = formatted;
