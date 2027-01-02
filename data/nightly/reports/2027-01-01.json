@@ -1,0 +1,181 @@
+{
+  "date": "2027-01-01",
+  "label": "5am–5am ET",
+  "timezone": "America/New_York",
+  "meta": {
+    "windowEt": "Jan 1, 2027 · 5:00 AM EST → Jan 2, 2027 · 5:00 AM EST",
+    "windowUtc": "2027-01-01T10:00:00Z → 2027-01-02T10:00:00Z",
+    "tldr": "Fourteen public commits across seven projects: getat.me comparison, template, and use-case pages; HustleMail accessibility and buyer pages; and local CI parity updates on Omadesign, Editbay, Omatainer, Flea Omadesign, and Naarchy."
+  },
+  "shipped": [
+    {
+      "title": "Omadesign · Local CI parity update",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script and its tests to the shared fleet CI baseline, while keeping the existing Omadesign CI stages.",
+      "when": "Jan 1 · 5:42 AM EST",
+      "links": [
+        {
+          "label": "Commit fd30c87",
+          "href": "https://github.com/HurleyUS/omadesign/commit/fd30c87"
+        }
+      ]
+    },
+    {
+      "title": "Editbay · Local CI parity update",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script and its tests to the shared fleet CI baseline, while keeping the existing Editbay CI stages.",
+      "when": "Jan 1 · 6:31 AM EST",
+      "links": [
+        {
+          "label": "Commit fb9d5f3",
+          "href": "https://github.com/michaelmonetized/editbay/commit/fb9d5f3"
+        }
+      ]
+    },
+    {
+      "title": "HustleMail · Marketing accessibility and buyer pages",
+      "kind": "shipped",
+      "summary": "Improved marketing contrast for WCAG 1.4.11, single-sourced plan copy, and added two buyer pages.",
+      "when": "Jan 1 · 8:28 AM EST",
+      "links": [
+        {
+          "label": "Commit 4b9c7e1",
+          "href": "https://github.com/Hustle-Launch/hustlemail/commit/4b9c7e1"
+        }
+      ]
+    },
+    {
+      "title": "getat.me · Popl comparison and field-service pages",
+      "kind": "shipped",
+      "summary": "Added a Popl comparison page, a pool, pest, and exterior-service bio template, and a mobile and field-service use-case page.",
+      "when": "Jan 1 · 9:25 AM EST",
+      "links": [
+        {
+          "label": "Commit ba0be61",
+          "href": "https://github.com/HurleyUS/getat.me/commit/ba0be61"
+        }
+      ]
+    },
+    {
+      "title": "Omatainer · Local CI parity update",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script and its tests to the shared fleet CI baseline, while keeping the existing Omatainer CI stages.",
+      "when": "Jan 1 · 9:30 AM EST",
+      "links": [
+        {
+          "label": "Commit c7908fa",
+          "href": "https://github.com/michaelmonetized/omatainer/commit/c7908fa"
+        }
+      ]
+    },
+    {
+      "title": "HustleMail · Docs and demo accessibility",
+      "kind": "shipped",
+      "summary": "Improved contrast on the public shell, demo, and core docs pages, single-sourced plan copy, and added two buyer pages.",
+      "when": "Jan 1 · 12:29 PM EST",
+      "links": [
+        {
+          "label": "Commit 7e7a924",
+          "href": "https://github.com/Hustle-Launch/hustlemail/commit/7e7a924"
+        }
+      ]
+    },
+    {
+      "title": "getat.me · Blinq comparison and moving pages",
+      "kind": "shipped",
+      "summary": "Added a Blinq comparison page, a moving, junk-removal, and delivery bio template, and a moving, hauling, and delivery use-case page.",
+      "when": "Jan 1 · 1:28 PM EST",
+      "links": [
+        {
+          "label": "Commit 4463177",
+          "href": "https://github.com/HurleyUS/getat.me/commit/4463177"
+        }
+      ]
+    },
+    {
+      "title": "HustleMail · Docs and legal accessibility",
+      "kind": "shipped",
+      "summary": "Improved contrast on the remaining docs and legal pages, single-sourced plan copy, and added two buyer pages.",
+      "when": "Jan 1 · 7:28 PM EST",
+      "links": [
+        {
+          "label": "Commit 1083305",
+          "href": "https://github.com/Hustle-Launch/hustlemail/commit/1083305"
+        }
+      ]
+    },
+    {
+      "title": "getat.me · Dot comparison and notary pages",
+      "kind": "shipped",
+      "summary": "Added a Dot comparison page, a notary and mobile signing-agent bio template, and a notaries and mobile signing use-case page.",
+      "when": "Jan 1 · 8:27 PM EST",
+      "links": [
+        {
+          "label": "Commit 05b1dca",
+          "href": "https://github.com/HurleyUS/getat.me/commit/05b1dca"
+        }
+      ]
+    },
+    {
+      "title": "HustleMail · Marketing widget accessibility",
+      "kind": "shipped",
+      "summary": "Improved contrast on four marketing widgets, single-sourced plan copy, and added two buyer pages.",
+      "when": "Jan 1 · 10:47 PM EST",
+      "links": [
+        {
+          "label": "Commit 844fb8e",
+          "href": "https://github.com/Hustle-Launch/hustlemail/commit/844fb8e"
+        }
+      ]
+    },
+    {
+      "title": "getat.me · Linq comparison and bookkeeper pages",
+      "kind": "shipped",
+      "summary": "Added a Linq comparison page, a bookkeeper and CPA bio template, and a bookkeepers use-case page.",
+      "when": "Jan 2 · 12:26 AM EST",
+      "links": [
+        {
+          "label": "Commit ced3313",
+          "href": "https://github.com/HurleyUS/getat.me/commit/ced3313"
+        }
+      ]
+    },
+    {
+      "title": "Flea Omadesign · Local CI parity update",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI and offline scripts to the shared fleet CI baseline, while keeping the existing fail-closed scan policy.",
+      "when": "Jan 2 · 1:24 AM EST",
+      "links": [
+        {
+          "label": "Commit 8d5c9c4",
+          "href": "https://github.com/michaelmonetized/flea-omadesign/commit/8d5c9c4"
+        }
+      ]
+    },
+    {
+      "title": "Naarchy · Local CI parity update",
+      "kind": "shipped",
+      "summary": "Upgraded the local CI script and its tests to the shared fleet CI baseline, while keeping the existing Naarchy CI stages.",
+      "when": "Jan 2 · 2:24 AM EST",
+      "links": [
+        {
+          "label": "Commit 9526574",
+          "href": "https://github.com/michaelmonetized/naarchy/commit/9526574"
+        }
+      ]
+    },
+    {
+      "title": "HustleMail · Remaining widget accessibility",
+      "kind": "shipped",
+      "summary": "Improved contrast and focus rings on the remaining four marketing widgets and added two buyer pages.",
+      "when": "Jan 2 · 3:29 AM EST",
+      "links": [
+        {
+          "label": "Commit 8ec0114",
+          "href": "https://github.com/Hustle-Launch/hustlemail/commit/8ec0114"
+        }
+      ]
+    }
+  ],
+  "landed": []
+}
